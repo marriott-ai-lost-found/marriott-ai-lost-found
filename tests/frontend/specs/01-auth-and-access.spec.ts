@@ -40,19 +40,13 @@ test.describe('Authentication & route protection', () => {
     expectNoErrors(errs);
   });
 
-  test('registration form validates input and exposes role restrictions note', async ({ page }) => {
+  test('guest registration route is replaced by public report page (tanpa akun)', async ({ page }) => {
+    const errs = trackErrors(page);
     await page.goto('/register');
-    await page.getByRole('button', { name: /Create account/i }).click();
-    await expect(page.getByText('Nama lengkap minimal 2 karakter')).toBeVisible();
-    await expect(page.getByText('Masukkan email yang valid')).toBeVisible();
-    await page.locator('#reg-name').fill('Test Guest');
-    await page.locator('#reg-email').fill('not-an-email');
-    await page.locator('#reg-password').fill('weak');
-    await page.locator('#reg-confirm').fill('weak');
-    await page.getByRole('button', { name: /Create account/i }).click();
-    await expect(page.getByText(/Password belum memenuhi syarat/i)).toBeVisible();
-    await expect(page.getByText(/Akun baru selalu terdaftar sebagai Guest/i)).toBeVisible();
-    await shot(page, '01-register-validation');
+    await expect(page).toHaveURL(/\/report$/);
+    await expect(page.getByRole('heading', { name: 'Report a lost item' })).toBeVisible();
+    await expect(page.getByText(/Tanpa akun\./i)).toBeVisible();
+    expectNoErrors(errs);
   });
 
   test('forgot password page sends reset request safely', async ({ page }) => {

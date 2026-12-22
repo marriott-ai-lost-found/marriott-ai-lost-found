@@ -32,7 +32,6 @@ const DEMO_ACCOUNTS = [
   { label: 'Global Manager', email: 'manager@marriott-demo.test', icon: <Globe2 className="h-4 w-4" /> },
   { label: 'Property Admin', email: 'admin.bali@marriott-demo.test', icon: <Building2 className="h-4 w-4" /> },
   { label: 'Housekeeping', email: 'hk.bali@marriott-demo.test', icon: <Users className="h-4 w-4" /> },
-  { label: 'Guest', email: 'guest.ayu@marriott-demo.test', icon: <UserRound className="h-4 w-4" /> },
 ];
 
 function AuthShell({ children, heading, subheading }: { children: React.ReactNode; heading: string; subheading: string }) {
@@ -183,7 +182,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell heading="Welcome back" subheading="Sign in to access your Lost & Found workspace.">
+    <AuthShell heading="Welcome back" subheading="Portal staf hotel — masuk dengan akun properti Anda. Tamu tidak perlu akun untuk melapor atau melacak laporan.">
       <form onSubmit={submit} noValidate className="space-y-5">
         {errors.form && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
@@ -208,16 +207,16 @@ export function LoginPage() {
         <Button type="submit" size="lg" loading={submitting} className="w-full" icon={!submitting ? <ArrowRight className="h-4 w-4" /> : undefined}>
           {submitting ? 'Signing in...' : 'Sign in'}
         </Button>
-        <p className="text-center text-sm text-slate-500">
-          New guest?{' '}
-          <Link to="/register" className="font-semibold text-ink hover:underline underline-offset-4">
-            Create an account
+        <p className="text-center text-sm text-[#707070]">
+          Tamu?{' '}
+          <Link to="/report" className="font-semibold text-ink hover:underline underline-offset-4">
+            Laporkan barang hilang tanpa akun
           </Link>
         </p>
 
         <div className="pt-1">
           <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[1.2px] text-[#8A8A8A]">
-            <span className="h-px flex-1 bg-[#E5E5E5]" /> Demo accounts · one click <span className="h-px flex-1 bg-[#E5E5E5]" />
+            <span className="h-px flex-1 bg-[#E5E5E5]" /> Demo staf · satu klik <span className="h-px flex-1 bg-[#E5E5E5]" />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {DEMO_ACCOUNTS.map((d) => (

@@ -11,6 +11,7 @@ from ..middleware.auth import require_auth, require_roles
 from ..services import storage
 from ..services.audit import add_audit, add_notification
 from ..services.matching import precompute_embeddings, run_matching
+from ..utils.public_display import apply_guest_contact
 from ..utils.validation import (
     clean_str,
     is_uuid,
@@ -194,6 +195,7 @@ def list_reports():
     urls = storage.create_signed_urls("lost-item-images", [it.get("image_url") for it in items], g.token)
     for it in items:
         it["image_signed_url"] = urls.get(it.get("image_url")) if it.get("image_url") else None
+        apply_guest_contact(it)
     return {"items": items, "total": total, "page": page, "per_page": per_page}
 
 
@@ -212,6 +214,7 @@ def get_report(report_id: str):
         (report_id,),
     )
     detail["image_signed_url"] = storage.create_signed_url("lost-item-images", detail.get("image_url"), g.token) if detail.get("image_url") else None
+    apply_guest_contact(detail)
     return {"item": detail}
 
 

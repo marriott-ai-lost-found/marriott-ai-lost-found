@@ -7,6 +7,7 @@ from ..errors import bad_request, conflict, forbidden, not_found
 from ..middleware.auth import require_auth, require_roles
 from ..services import storage
 from ..services.audit import add_audit, add_notification, notify_property_admins
+from ..utils.public_display import apply_guest_contact
 from ..utils.validation import clean_str, is_uuid, parse_int
 
 bp = Blueprint("claims", __name__, url_prefix="/claims")
@@ -27,6 +28,7 @@ def _claim_detail(claim_id: str, token: str) -> dict | None:
     detail = fetch_one(
         """select c.*, lr.report_code, lr.item_name as lost_item_name, lr.description as lost_description,
                   lr.property_id as lost_property_id, lr.guest_id as report_guest_id,
+                  lr.is_anonymous, lr.contact_information,
                   fi.item_code, fi.item_name as found_item_name, fi.description as found_description, fi.color, fi.brand,
                   fi.image_url as found_image_path, fi.property_id as found_property_id, fi.status as found_item_status,
                   fp.property_name as found_property_name, fp.city as found_city, fp.country as found_country,
@@ -45,7 +47,7 @@ def _claim_detail(claim_id: str, token: str) -> dict | None:
     )
     if detail and detail.get("found_image_path"):
         detail["found_image_url"] = storage.create_signed_url("found-item-images", detail["found_image_path"], token)
-    return detail
+    return apply_guest_contact(detail)
 
 
 def _can_admin_claim(claim: dict, found_property_id: str, user: dict) -> bool:
@@ -173,6 +175,7 @@ def list_claims():
         f"""select c.id, c.lost_report_id, c.found_item_id, c.guest_id, c.verification_details, c.status,
                    c.reviewed_by, c.review_notes, c.reviewed_at, c.created_at, c.updated_at,
                    lr.report_code, lr.item_name as lost_item_name, lr.description as lost_description,
+                   lr.is_anonymous, lr.contact_information,
                    fi.item_code, fi.item_name as found_item_name, fi.description as found_description,
                    fi.image_url as found_image_path, fi.status as found_item_status,
                    fp.property_name as found_property_name, fp.city as found_city, fp.country as found_country,
@@ -189,6 +192,7 @@ def list_claims():
     urls = storage.create_signed_urls("found-item-images", [it.get("found_image_path") for it in items], g.token)
     for it in items:
         it["found_image_url"] = urls.get(it.get("found_image_path")) if it.get("found_image_path") else None
+        apply_guest_contact(it)
     return {"items": items, "total": total, "page": page, "per_page": per_page}
 
 
@@ -260,41 +264,43 @@ def review_claim(claim_id: str):
                            values (%s, %s, %s, %s, %s) returning id""",
                         (claim_id, return_method, initial_status, tracking_number, g.user["id"]),
                     )
-                add_notification(
-                    cur,
-                    claim["guest_id"],
-                    "Claim approved",
-                    f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui.",
-                    "claim_approved",
-                    claim["lost_report_id"],
-                )
-                if initial_status == "ready_for_collection":
+                # Tamu tanpa akun memantau status lewat halaman /track/:token (tidak punya inbox).
+                if not report.get("is_anonymous"):
                     add_notification(
                         cur,
                         claim["guest_id"],
-                        "Item ready for collection",
-                        f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found.get('storage_location') or 'penerimaan properti'}. Tunjukkan kode laporan Anda.",
-                        "return_ready_for_collection",
+                        "Claim approved",
+                        f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui.",
+                        "claim_approved",
                         claim["lost_report_id"],
                     )
-                elif initial_status == "shipped":
-                    add_notification(
-                        cur,
-                        claim["guest_id"],
-                        "Return status updated",
-                        f"Barang {found['item_name']} sedang dikirim. Nomor resi: {tracking_number}.",
-                        "return_shipped",
-                        claim["lost_report_id"],
-                    )
-                elif initial_status == "preparing_for_return":
-                    add_notification(
-                        cur,
-                        claim["guest_id"],
-                        "Item being prepared for return",
-                        f"Barang {found['item_name']} sedang disiapkan untuk pengembalian ({return_method}).",
-                        "return_preparing_for_return",
-                        claim["lost_report_id"],
-                    )
+                    if initial_status == "ready_for_collection":
+                        add_notification(
+                            cur,
+                            claim["guest_id"],
+                            "Item ready for collection",
+                            f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found.get('storage_location') or 'penerimaan properti'}. Tunjukkan kode laporan Anda.",
+                            "return_ready_for_collection",
+                            claim["lost_report_id"],
+                        )
+                    elif initial_status == "shipped":
+                        add_notification(
+                            cur,
+                            claim["guest_id"],
+                            "Return status updated",
+                            f"Barang {found['item_name']} sedang dikirim. Nomor resi: {tracking_number}.",
+                            "return_shipped",
+                            claim["lost_report_id"],
+                        )
+                    elif initial_status == "preparing_for_return":
+                        add_notification(
+                            cur,
+                            claim["guest_id"],
+                            "Item being prepared for return",
+                            f"Barang {found['item_name']} sedang disiapkan untuk pengembalian ({return_method}).",
+                            "return_preparing_for_return",
+                            claim["lost_report_id"],
+                        )
             else:
                 cur.execute("update public.lost_reports set status = 'match_found' where id = %s", (claim["lost_report_id"],))
                 cur.execute(
@@ -302,13 +308,14 @@ def review_claim(claim_id: str):
                        where id = %s and status = 'claim_pending'""",
                     (claim["found_item_id"],),
                 )
-                add_notification(
-                    cur,
-                    claim["guest_id"],
-                    "Claim rejected",
-                    f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) ditolak. Catatan petugas: {review_notes}",
-                    "claim_rejected",
-                    claim["lost_report_id"],
-                )
+                if not report.get("is_anonymous"):
+                    add_notification(
+                        cur,
+                        claim["guest_id"],
+                        "Claim rejected",
+                        f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) ditolak. Catatan petugas: {review_notes}",
+                        "claim_rejected",
+                        claim["lost_report_id"],
+                    )
             add_audit(cur, g.user["id"], "review_claim", "claims", claim_id, {"decision": decision, "return_method": return_method if decision == "approved" else None, "initial_return_status": initial_status if decision == "approved" else None})
     return {"item": _claim_detail(claim_id, g.token)}

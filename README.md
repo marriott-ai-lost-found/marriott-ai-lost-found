@@ -50,6 +50,7 @@ cd ..\ai-service-onnx; python build_models.py; vercel deploy --prod --archive=tg
 
 ## 0. Fitur Baru (Persingkat Tahapan & Maksimalkan MVP)
 
+- **Alur tamu tanpa akun (alur utama)**: pengunjung yang membuka `/` langsung melihat **navbar publik** (Beranda · Lapor Barang · Cari Barang Temuan · Lacak Laporan) dan **bar utama** (tab *Cari Barang Temuan* / *Lacak Laporan*) tanpa login atau Supabase Auth. Rute publik: `/report` (wizard lapor tanpa akun), `/found` (katalog barang temuan publik), `/track` (lacak dengan kode laporan + email/telepon), `/track/:token` (status laporan, kandidat AI, ajukan klaim, status pengembalian). Laporan tamu tanpa akun disimpan atas nama profil tamu internal (env backend `GUEST_EMAIL`/`GUEST_PASSWORD`) + token pelacakan acak (`tracking_token`, migrasi `008_public_guest_reporting.sql`). Halaman `/login` hanya untuk staf hotel dan area kerja staf terpisah di `/admin/*` (serta `/hk/*`, `/gm/*`).
 - **Cari Barang Temuan (Guest)** — `/guest/search`: katalog barang temuan yang masih tersedia (`stored`/`matched`) dari seluruh properti, dengan pencarian teks & filter kategori. Tombol **"Ini barang saya — buat laporan"** membuka wizard lapor yang **terisi otomatis** dari data barang temuan tersebut; AI lalu mencocokkan dan petugas memverifikasi klaim. Endpoint: `GET /api/found-catalog`, `GET /api/found-catalog/:id` (tanpa data pribadi/lokasi penyimpanan internal). Migrasi `007` membuka foto barang temuan tersedia untuk guest yang login.
 - **Satu langkah lebih singkat untuk Admin**: di modal verifikasi klaim, setelah memilih Approve admin dapat langsung menetapkan status pengembalian — **Ready for Collection (default)**, **Shipped (+ resi)**, **Preparing**, atau Claim Approved — sehingga barang bisa langsung siap diambil/dikirim tanpa langkah tambahan di halaman Returns. Tersedia **Quick fill** catatan verifikasi.
 - **Klaim lebih cepat**: guest bisa klaim kandidat yang belum ditolak; tombol klaim muncul langsung di kartu kandidat; setelah klaim otomatis diarahkan ke Claims & Returns.
@@ -60,9 +61,10 @@ cd ..\ai-service-onnx; python build_models.py; vercel deploy --prod --archive=tg
 
 Aplikasi ini sengaja dibuat **sempit tetapi tuntas** untuk kebutuhan inti: **melaporkan barang hilang/temuan dan mencarinya kembali lewat AI matching**. Tidak ada dashboard statistik, grafik, atau analitik di area pengguna.
 
-| Role | Halaman (langsung setelah login) | Tugas inti |
+| Role | Halaman | Tugas inti |
 |---|---|---|
-| **Guest** | `/guest/reports` (My lost reports) | Lapor barang hilang (wizard 3 langkah) → lihat kandidat AI → ajukan klaim → lacak pengembalian |
+| **Tamu / pengunjung (tanpa akun)** | `/`, `/report`, `/found`, `/track`, `/track/:token` | Lapor barang hilang, cari katalog barang temuan, lacak status, ajukan klaim — tanpa login |
+| **Guest (akun lama, opsional)** | `/guest/reports` (My lost reports) | Tetap didukung untuk kompatibilitas: lapor, lihat kandidat AI, klaim, lacak |
 | **Housekeeping** | `/hk/found` (Found items) | Catat barang temuan + foto, perbarui lokasi & status penyimpanan |
 | **Admin** | `/admin/matches` (AI matching results) | Setujui/tolak kandidat, verifikasi klaim, proses pengembalian, kelola barang temuan & laporan |
 | **Global Manager** | `/gm/properties` | Kelola properti & penugasan role staf (tanpa dashboard) |

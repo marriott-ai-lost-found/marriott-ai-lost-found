@@ -270,8 +270,8 @@ def run_matching(report_id: str, user: dict, token: str, weights: dict | None = 
                     (new_status, report_id),
                 )
 
-            # Notifikasi "potential match found" (sekali per laporan)
-            if has_potential and old_status in ("submitted", "matching"):
+            # Notifikasi "potential match found" (sekali per laporan; laporan tamu tanpa akun tidak punya inbox)
+            if has_potential and old_status in ("submitted", "matching") and not report.get("is_anonymous"):
                 cur.execute(
                     """select 1 from public.notifications
                        where related_report_id = %s and notification_type = 'potential_match' limit 1""",

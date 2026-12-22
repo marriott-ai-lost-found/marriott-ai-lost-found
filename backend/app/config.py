@@ -16,6 +16,11 @@ class Config:
     SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     DATABASE_URL = os.getenv("DATABASE_URL", "")
 
+    # Akun tamu internal (role guest) untuk laporan tamu tanpa akun: unggah foto & signed URL.
+    # Nama lama PUBLIC_GUEST_* tetap didukung agar konfigurasi lokal lama tidak rusak.
+    PUBLIC_GUEST_EMAIL = os.getenv("GUEST_EMAIL") or os.getenv("PUBLIC_GUEST_EMAIL", "")
+    PUBLIC_GUEST_PASSWORD = os.getenv("GUEST_PASSWORD") or os.getenv("PUBLIC_GUEST_PASSWORD", "")
+
     AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
     AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "180"))
 

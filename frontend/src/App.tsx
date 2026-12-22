@@ -4,7 +4,9 @@ import { Compass } from 'lucide-react';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import Landing from './pages/Landing';
-import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/auth/AuthPages';
+import PublicLayout, { PublicContainer } from './components/public/PublicLayout';
+import { PublicTrackPage, TrackLookupPage } from './pages/public/TrackPages';
+import { ForgotPasswordPage, LoginPage, ResetPasswordPage } from './pages/auth/AuthPages';
 import NewReport from './pages/guest/NewReport';
 import FoundCatalog from './pages/guest/FoundCatalog';
 import MyReports from './pages/guest/MyReports';
@@ -45,12 +47,22 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Landing />} />
+        {/* Publik — tanpa login: beranda, lapor, katalog temuan, lacak laporan */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/report" element={<PublicContainer><NewReport publicMode /></PublicContainer>} />
+          <Route path="/found" element={<PublicContainer><FoundCatalog publicMode /></PublicContainer>} />
+          <Route path="/track" element={<TrackLookupPage />} />
+          <Route path="/track/:token" element={<PublicTrackPage />} />
+        </Route>
+
+        {/* Staf hotel — autentikasi hanya untuk area kerja internal */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/register" element={<Navigate to="/report" replace />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+        {/* Area kerja staf (admin/housekeeping/global manager) + rute guest lama (opsional) */}
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           {/* Guest — fokus: lapor barang hilang, lihat kandidat AI, klaim & lacak pengembalian */}
           <Route path="/guest" element={<Navigate to="/guest/reports" replace />} />

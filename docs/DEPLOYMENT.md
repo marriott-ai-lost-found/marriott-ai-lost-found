@@ -17,6 +17,7 @@
 | `SUPABASE_URL` | ya | — | `https://<ref>.supabase.co` |
 | `SUPABASE_ANON_KEY` | ya | — | publishable/anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | tidak | kosong | hanya backend; tidak dipakai untuk fitur inti saat ini |
+| `GUEST_EMAIL` / `GUEST_PASSWORD` | ya (untuk alur publik) | akun walk-in demo | akun tamu internal (role guest) untuk unggah foto & signed URL laporan tamu tanpa akun; jangan diekspos ke frontend |
 | `DATABASE_URL` | ya | — | connection string **session pooler** |
 | `AI_SERVICE_URL` | tidak | `http://127.0.0.1:8001` | |
 | `AI_VISUAL_WEIGHT` / `AI_TEXT_WEIGHT` | tidak | `0.6` / `0.4` | dinormalisasi otomatis |
@@ -63,7 +64,7 @@ cd frontend; npm run build          # hasil: frontend/dist
 | `marriott-ai-service` | `ai-service-onnx/` | https://marriott-ai-service.vercel.app | Flask + ONNX Runtime (CLIP vision + MiniLM INT8), region `fra1`, `maxDuration` 60 dtk |
 
 Environment variable produksi yang di-set via `vercel env add`:
-- Backend: `DATABASE_URL` (pooler), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS=https://marriott-ai-lost-found.vercel.app,http://localhost:5173,http://127.0.0.1:5173`, `AI_SERVICE_URL=https://marriott-ai-service.vercel.app`, `AI_TIMEOUT=50`, `MAX_UPLOAD_MB=5`.
+- Backend: `DATABASE_URL` (pooler), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS=https://marriott-ai-lost-found.vercel.app,http://localhost:5173,http://127.0.0.1:5173`, `AI_SERVICE_URL=https://marriott-ai-service.vercel.app`, `AI_TIMEOUT=50`, `MAX_UPLOAD_MB=5`, `GUEST_EMAIL` & `GUEST_PASSWORD` (secret; akun tamu internal walk-in).
 - Frontend (build-time): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://marriott-ai-lost-found-api.vercel.app/api`.
 - AI service: `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (fungsi Python dengan model ONNX > batas standar), `VERCEL_ANALYZE_BUILD_OUTPUT=1` (opsional untuk log ukuran).
 

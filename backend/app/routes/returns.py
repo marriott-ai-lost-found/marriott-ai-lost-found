@@ -7,6 +7,7 @@ from ..errors import bad_request, conflict, forbidden, not_found
 from ..middleware.auth import require_auth, require_roles
 from ..services import storage
 from ..services.audit import add_audit, add_notification
+from ..utils.public_display import apply_guest_contact
 from ..utils.validation import clean_str, is_uuid, parse_int
 
 bp = Blueprint("returns", __name__, url_prefix="/returns")
@@ -51,6 +52,7 @@ def _detail(return_id: str, token: str) -> dict | None:
         """select rr.*, c.status as claim_status, c.guest_id, c.lost_report_id, c.found_item_id,
                   c.verification_details, c.review_notes, c.reviewed_at,
                   lr.report_code, lr.item_name as lost_item_name, lr.status as lost_report_status,
+                  lr.is_anonymous, lr.contact_information,
                   fi.item_code, fi.item_name as found_item_name, fi.image_url as found_image_path, fi.status as found_item_status,
                   fp.property_name as found_property_name, fp.city as found_city, fp.country as found_country,
                   fp.address as found_property_address,
@@ -68,7 +70,7 @@ def _detail(return_id: str, token: str) -> dict | None:
     )
     if d and d.get("found_image_path"):
         d["found_image_url"] = storage.create_signed_url("found-item-images", d["found_image_path"], token)
-    return d
+    return apply_guest_contact(d)
 
 
 @bp.get("")
@@ -114,6 +116,7 @@ def list_returns():
                    rr.processed_by, rr.returned_at, rr.created_at, rr.updated_at,
                    c.guest_id, c.lost_report_id, c.found_item_id, c.status as claim_status,
                    lr.report_code, lr.item_name as lost_item_name, lr.status as lost_report_status,
+                   lr.is_anonymous, lr.contact_information,
                    fi.item_code, fi.item_name as found_item_name, fi.image_url as found_image_path,
                    fi.status as found_item_status, fi.storage_location,
                    fp.property_name as found_property_name, fp.city as found_city, fp.country as found_country,
@@ -128,6 +131,7 @@ def list_returns():
     urls = storage.create_signed_urls("found-item-images", [it.get("found_image_path") for it in items], g.token)
     for it in items:
         it["found_image_url"] = urls.get(it.get("found_image_path")) if it.get("found_image_path") else None
+        apply_guest_contact(it)
     return {"items": items, "total": total, "page": page, "per_page": per_page, "status_labels": LABELS}
 
 
@@ -205,6 +209,7 @@ def update_return(return_id: str):
             else:
                 title = "Return status updated"
                 msg = f"Status pengembalian {found['item_name']} diperbarui menjadi {LABELS[new_status]}."
-            add_notification(cur, claim["guest_id"], title, msg, f"return_{new_status}", report["id"])
+            if not report.get("is_anonymous"):
+                add_notification(cur, claim["guest_id"], title, msg, f"return_{new_status}", report["id"])
             add_audit(cur, g.user["id"], "update_return_status", "return_records", return_id, {"from": current, "to": new_status, "tracking_number": tracking})
     return {"item": _detail(return_id, g.token)}

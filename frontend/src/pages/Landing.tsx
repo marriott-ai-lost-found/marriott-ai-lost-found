@@ -1,34 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BellRing,
-  CalendarDays,
   Check,
   ClipboardCheck,
-  Facebook,
   Globe2,
-  Instagram,
   MapPin,
   ScanSearch,
   Search,
   ShieldCheck,
   Sparkles,
-  Twitter,
   UserRoundCheck,
-  Youtube,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { homeForRole, FullScreenLoader } from '../components/ProtectedRoute';
 import PropertyImage from '../components/PropertyImage';
-import BrandLogo from '../components/BrandLogo';
 import ScoreRing from '../components/ScoreRing';
-import { Marquee, Reveal, ScrollProgress } from '../components/motion';
+import { Marquee, Reveal } from '../components/motion';
+import { api, ApiError } from '../lib/api';
 
 const STEPS = [
-  { icon: <ClipboardCheck className="h-5 w-5" />, title: 'Lapor barang', text: 'Tamu menuliskan ciri barang, lokasi, dan foto. Housekeeping mencatat barang temuan di propertinya.' },
+  { icon: <ClipboardCheck className="h-5 w-5" />, title: 'Lapor barang', text: 'Tamu menuliskan ciri barang, lokasi, dan foto — tanpa perlu membuat akun. Housekeeping mencatat barang temuan di propertinya.' },
   { icon: <ScanSearch className="h-5 w-5" />, title: 'Dicocokkan AI', text: 'CLIP membandingkan foto dan model multibahasa memahami deskripsi lintas properti serta lintas bahasa.' },
-  { icon: <UserRoundCheck className="h-5 w-5" />, title: 'Verifikasi & kembali', text: 'Petugas menyetujui kandidat, tamu mengajukan klaim, lalu pengembalian dilacak sampai barang diterima.' },
+  { icon: <UserRoundCheck className="h-5 w-5" />, title: 'Verifikasi & klaim', text: 'Petugas menyetujui kandidat, tamu mengajukan klaim lewat tautan pelacakan, lalu pengembalian dilacak sampai diterima.' },
 ];
 
 const PROPERTIES = [
@@ -40,125 +33,62 @@ const PROPERTIES = [
   { code: 'MAR-LON', name: 'London Kensington Hotel', city: 'London', country: 'United Kingdom' },
 ];
 
-const BENEFITS = ['AI photo matching (CLIP)', 'Multilingual description search', 'Cross-property network', 'Human-verified claims'];
+const BENEFITS = ['Tanpa akun & tanpa aplikasi', 'AI photo matching (CLIP)', 'Multilingual description search', 'Cross-property network', 'Human-verified claims', 'Lacak status kapan saja'];
 const BRANDS = ['Ritz-Carlton', 'St. Regis', 'JW Marriott', 'W Hotels', 'Westin', 'Sheraton', 'Le Méridien', 'Renaissance', 'Courtyard', 'Fairfield', 'Aloft', 'Moxy'];
 const TRUST = [
   { icon: <ScanSearch className="h-4 w-4" />, label: 'CLIP + multilingual MiniLM' },
   { icon: <Globe2 className="h-4 w-4" />, label: 'Lintas properti · 6 hotel · 4 negara' },
   { icon: <ShieldCheck className="h-4 w-4" />, label: 'RLS & private storage' },
-  { icon: <BellRing className="h-4 w-4" />, label: 'Notifikasi status real-time' },
+  { icon: <BellRing className="h-4 w-4" />, label: 'Pelacakan status tanpa akun' },
 ];
 
-function FooterCol({ title, links }: { title: string; links: { label: string; to?: string; href?: string }[] }) {
-  return (
-    <div>
-      <p className="text-[12px] font-bold uppercase tracking-[1.296px] text-white/90">{title}</p>
-      <ul className="mt-4 space-y-2.5 text-[14px]">
-        {links.map((l) => (
-          <li key={l.label}>
-            {l.to ? (
-              <Link to={l.to} className="inline-block text-white/65 transition-all duration-300 hover:translate-x-1 hover:text-white">
-                {l.label}
-              </Link>
-            ) : (
-              <a href={l.href} className="inline-block text-white/65 transition-all duration-300 hover:translate-x-1 hover:text-white">
-                {l.label}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function Landing() {
-  const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const [destination, setDestination] = useState('');
-  const [date, setDate] = useState('');
-  const [keyword, setKeyword] = useState('');
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  if (loading) return <FullScreenLoader />;
-  if (user) return <Navigate to={homeForRole(user.role)} replace />;
+  const [tab, setTab] = useState<'search' | 'track'>('search');
+  const [query, setQuery] = useState('');
+  const [code, setCode] = useState('');
+  const [contact, setContact] = useState('');
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // Katalog barang temuan memerlukan login; pengguna diarahkan ke halaman masuk lalu ke katalog.
-    navigate('/login', { state: { from: '/guest/search' } });
+    const q = query.trim();
+    navigate(q ? `/found?search=${encodeURIComponent(q)}` : '/found');
+  };
+
+  const goFound = (term: string) => navigate(`/found?search=${encodeURIComponent(term)}`);
+
+  const submitTrack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLookupError(null);
+    const rawCode = code.trim();
+    // Boleh menempel tautan pelacakan penuh (…/track/<token>) atau token UUID langsung.
+    const urlMatch = rawCode.match(/\/track\/([0-9a-f-]{36})/i);
+    const tokenCandidate = urlMatch ? urlMatch[1] : rawCode;
+    if (UUID_RE.test(tokenCandidate)) {
+      navigate(`/track/${tokenCandidate}`);
+      return;
+    }
+    if (!rawCode || !contact.trim()) {
+      setLookupError('Isi kode laporan dan email atau nomor telepon yang Anda pakai saat melapor.');
+      return;
+    }
+    setLookupBusy(true);
+    try {
+      const res = await api.post<{ tracking_token: string }>('/public/track/lookup', { report_code: rawCode, contact: contact.trim() });
+      navigate(`/track/${res.tracking_token}`);
+    } catch (err) {
+      setLookupError(err instanceof ApiError ? err.message : 'Laporan tidak ditemukan. Periksa kembali kode laporan dan kontak Anda.');
+    } finally {
+      setLookupBusy(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-white text-ink">
-      <ScrollProgress />
-
-      {/* ANNOUNCEMENT TICKER */}
-      <div className="relative z-40 bg-[#101010] text-white">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-          <Marquee duration={32} ariaHidden>
-            <span className="flex h-9 items-center gap-8 pr-8 text-[11px] font-bold uppercase tracking-[1.4px] text-white/75">
-              <span className="inline-flex items-center gap-2"><span className="relative flex h-1.5 w-1.5"><span className="ring-pulse absolute inline-flex h-full w-full rounded-full bg-[#FF8D6B]" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#FF8D6B]" /></span> AI Matching Engine · Online</span>
-              <span className="text-white/25">/</span>
-              <span>Cross-property Lost &amp; Found</span>
-              <span className="text-white/25">/</span>
-              <span>CLIP Vision + Multilingual MiniLM</span>
-              <span className="text-white/25">/</span>
-              <span>Human-in-the-loop verification</span>
-              <span className="text-white/25">/</span>
-            </span>
-          </Marquee>
-        </div>
-      </div>
-
-      {/* HEADER */}
-      <header
-        className={`sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl transition-all duration-500 ${
-          scrolled ? 'h-[64px] border-[#E5E5E5] shadow-[0_18px_50px_-36px_rgba(28,28,28,0.55)]' : 'h-[76px] border-transparent'
-        }`}
-      >
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
-          <Link to="/" className="group flex shrink-0 items-center" aria-label="Marriott Bonvoy — Lost & Found AI, ke beranda">
-            <BrandLogo variant="dark" size="md" tagline="Lost & Found AI" />
-          </Link>
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
-            {[
-              ['Cara Kerja', '#how-it-works'],
-              ['Properti', '#properties'],
-              ['Keanggotaan', '#member'],
-              ['Merek Kami', '#brands'],
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                className="group relative py-1 text-[14px] font-medium text-ink/75 transition-colors hover:text-ink"
-              >
-                {label}
-                <span className="absolute -bottom-0.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8] transition-transform duration-300 group-hover:scale-x-100" />
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link to="/login" className="inline-flex h-10 items-center rounded-full px-3 text-sm font-bold text-ink transition-colors hover:bg-[#F5F5F5] sm:px-4">
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="btn-sheen group hidden h-11 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-5 text-sm font-bold text-white transition-all duration-300 hover:shadow-[0_14px_34px_-14px_rgba(255,141,107,0.65)] sm:inline-flex"
-            >
-              Report a lost item <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-white text-ink">
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-[#101010] text-white">
         <img
@@ -173,40 +103,40 @@ export default function Landing() {
         <div className="aurora-coral -z-10 right-[-10%] top-[-12%] h-[420px] w-[420px] opacity-70" />
         <div className="aurora-champagne -z-10 bottom-[-18%] left-[-8%] h-[380px] w-[380px] opacity-50" />
 
-        <div className="relative mx-auto grid min-h-[600px] max-w-[1280px] items-end gap-10 px-5 pb-36 pt-20 sm:min-h-[660px] sm:px-8 sm:pb-40 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="relative mx-auto grid min-h-[440px] max-w-[1280px] items-end gap-10 px-5 pb-28 pt-10 sm:min-h-[520px] sm:px-8 sm:pb-36 sm:pt-20 lg:min-h-[590px] lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <p className="animate-[fade-slide-up_0.8s_cubic-bezier(0.22,0.61,0.36,1)_both] inline-flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[1.5px] text-white/85">
+            <p className="animate-[fade-slide-up_0.8s_cubic-bezier(0.22,0.61,0.36,1)_both] inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[1.5px] text-white/85 sm:text-[12px]">
               <span className="relative flex h-2 w-2">
                 <span className="ring-pulse absolute inline-flex h-full w-full rounded-full bg-[#FF8D6B]" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF8D6B]" />
               </span>
               Marriott Bonvoy · Lost &amp; Found Matching
             </p>
-            <h1 className="mt-4 max-w-3xl text-[40px] font-bold leading-[1.04] tracking-[-0.025em] sm:text-[58px]">
+            <h1 className="mt-3 max-w-3xl text-[34px] font-bold leading-[1.05] tracking-[-0.025em] sm:mt-4 sm:text-[52px] lg:text-[58px]">
               <span className="block animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.1s_both]">Every lost item</span>
               <span className="block animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.22s_both]">
                 has a <span className="shimmer-text">way home.</span>
               </span>
             </h1>
-            <p className="mt-5 max-w-xl animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.34s_both] text-[15px] leading-relaxed text-white/85 sm:text-base">
-              Lapor barang hilang atau temuan, lalu biarkan AI mencocokkan foto dan deskripsi Anda dengan barang temuan di seluruh properti. Petugas hotel memverifikasi setiap klaim.
+            <p className="mt-4 max-w-xl animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.34s_both] text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base">
+              Lapor barang hilang tanpa membuat akun, cari katalog barang temuan, dan lacak status klaim kapan saja. AI mencocokkan foto dan deskripsi Anda di seluruh properti; petugas hotel memverifikasi setiap klaim.
             </p>
-            <div className="mt-8 flex animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.46s_both] flex-wrap items-center gap-3">
+            <div className="mt-6 flex animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.46s_both] flex-wrap items-center gap-3 sm:mt-8">
               <Link
-                to="/register"
-                className="btn-sheen group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-[15px] font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.85)]"
+                to="/report"
+                className="btn-sheen group inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.85)] sm:h-[52px] sm:px-7 sm:text-[15px]"
               >
-                Report a lost item <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                Laporkan Barang Hilang <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
               <Link
-                to="/login"
-                className="btn-sheen btn-sheen-outline inline-flex h-[52px] items-center gap-2 rounded-full border border-white/60 bg-white/5 px-7 text-[15px] font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white/10"
+                to="/found"
+                className="btn-sheen btn-sheen-outline inline-flex h-12 items-center gap-2 rounded-full border border-white/60 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white/10 sm:h-[52px] sm:px-7 sm:text-[15px]"
               >
-                Sign in
+                Cari Barang Temuan
               </Link>
             </div>
-            <div className="mt-8 flex animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.58s_both] flex-wrap gap-x-5 gap-y-2 text-[12px] font-medium text-white/80">
-              {['AI photo matching', 'Multilingual description', 'Cross-property', 'Human-verified claim'].map((t) => (
+            <div className="mt-8 hidden animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.58s_both] flex-wrap gap-x-5 gap-y-2 text-[12px] font-medium text-white/80 sm:flex">
+              {['Tanpa akun', 'AI photo matching', 'Multilingual description', 'Cross-property', 'Human-verified claim'].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#FFB59F]" /> {t}</span>
               ))}
             </div>
@@ -233,11 +163,11 @@ export default function Landing() {
               <div className="mt-4 space-y-2.5">
                 <div>
                   <div className="mb-1 flex items-center justify-between text-[11px]"><span className="text-white/55">Visual · CLIP</span><span className="font-bold tabular-nums text-white">73.4%</span></div>
-                  <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[73.4%] rounded-full bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8] transition-all duration-700" /></div>
+                  <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[73.4%] rounded-full bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8]" /></div>
                 </div>
                 <div>
                   <div className="mb-1 flex items-center justify-between text-[11px]"><span className="text-white/55">Text · MiniLM</span><span className="font-bold tabular-nums text-white">89.4%</span></div>
-                  <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[89.4%] rounded-full bg-gradient-to-r from-[#FFD2B8] to-white transition-all duration-700" /></div>
+                  <div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[89.4%] rounded-full bg-gradient-to-r from-[#FFD2B8] to-white" /></div>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[10px] font-bold uppercase tracking-[1.2px] text-white/45">
@@ -250,34 +180,105 @@ export default function Landing() {
         <div className="lux-line absolute inset-x-0 bottom-0 opacity-70" />
       </section>
 
-      {/* SEARCH BAND */}
-      <div className="relative z-10 mx-auto -mt-16 max-w-[1120px] px-5 sm:px-8">
-        <form onSubmit={submitSearch} className="lux-border glass-lux grid gap-4 rounded-[22px] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.15fr_0.9fr_1.15fr_auto] lg:items-end">
-          <div>
-            <label htmlFor="hero-destination" className="label-base">Destinasi</label>
-            <div className="group relative">
-              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070] transition-colors group-focus-within:text-[#C95A3A]" />
-              <input id="hero-destination" value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Bali, Jakarta, Tokyo…" className="input-base bg-white/90 pl-10 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]" autoComplete="off" />
+      {/* MAIN ACTION BAR: Cari Barang Temuan / Lacak Laporan */}
+      <div className="relative z-10 mx-auto -mt-20 max-w-[1120px] px-5 sm:px-8">
+        <div className="lux-border glass-lux rounded-[22px] p-4 sm:p-5" role="region" aria-label="Pencarian dan pelacakan laporan">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1" role="tablist" aria-label="Menu utama">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'search'}
+                onClick={() => setTab('search')}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] transition-all duration-300 sm:gap-2 sm:px-4 sm:text-sm ${tab === 'search' ? 'bg-[#1C1C1C] font-bold text-white' : 'font-medium text-[#555] hover:bg-white/70 hover:text-ink'}`}
+              >
+                <Search className="hidden h-4 w-4 sm:block" /> Cari Barang Temuan
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'track'}
+                onClick={() => { setTab('track'); setLookupError(null); }}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] transition-all duration-300 sm:gap-2 sm:px-4 sm:text-sm ${tab === 'track' ? 'bg-[#1C1C1C] font-bold text-white' : 'font-medium text-[#555] hover:bg-white/70 hover:text-ink'}`}
+              >
+                <BellRing className="hidden h-4 w-4 sm:block" /> Lacak Laporan
+              </button>
             </div>
+            <span className="hidden text-[11px] font-bold uppercase tracking-[1.2px] text-[#707070] sm:inline-flex">Tanpa login · gratis</span>
           </div>
-          <div>
-            <label htmlFor="hero-date" className="label-base">Tanggal</label>
-            <div className="group relative">
-              <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070] transition-colors group-focus-within:text-[#C95A3A]" />
-              <input id="hero-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="input-base bg-white/90 pl-10 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]" />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="hero-keyword" className="label-base">Kata kunci barang</label>
-            <div className="group relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070] transition-colors group-focus-within:text-[#C95A3A]" />
-              <input id="hero-keyword" value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Jam tangan, tas, kamera…" className="input-base bg-white/90 pl-10 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]" autoComplete="off" />
-            </div>
-          </div>
-          <button type="submit" className="btn-sheen group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-7 text-sm font-bold text-white transition-all duration-300 hover:shadow-[0_16px_36px_-14px_rgba(255,141,107,0.7)]">
-            <Search className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Cari Barang
-          </button>
-        </form>
+
+          {tab === 'search' ? (
+            <form onSubmit={submitSearch} className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
+              <div>
+                <label htmlFor="hero-search" className="label-base">Cari barang temuan di seluruh properti</label>
+                <div className="group relative">
+                  <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707070] transition-colors group-focus-within:text-[#C95A3A]" />
+                  <input
+                    id="hero-search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Nama barang, warna, merek, atau kota…"
+                    className="input-base bg-white/95 pl-12 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]"
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+              <button type="submit" className="btn-sheen group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-7 text-sm font-bold text-white transition-all duration-300 hover:shadow-[0_16px_36px_-14px_rgba(255,141,107,0.7)]">
+                <Search className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" /> Cari Barang
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={submitTrack} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
+              <div>
+                <label htmlFor="hero-track-code" className="label-base">Kode laporan</label>
+                <input
+                  id="hero-track-code"
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value); if (lookupError) setLookupError(null); }}
+                  placeholder="mis. LST-2026-0050 atau tempel tautan"
+                  className="input-base bg-white/95 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label htmlFor="hero-track-contact" className="label-base">Email atau nomor telepon</label>
+                <input
+                  id="hero-track-contact"
+                  value={contact}
+                  onChange={(e) => { setContact(e.target.value); if (lookupError) setLookupError(null); }}
+                  placeholder="Kontak yang dipakai saat melapor"
+                  className="input-base bg-white/95 transition-shadow focus:shadow-[0_0_0_4px_rgba(255,141,107,0.14)]"
+                  autoComplete="email"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={lookupBusy}
+                className="btn-sheen inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-7 text-sm font-bold text-white transition-all duration-300 hover:shadow-[0_16px_36px_-14px_rgba(255,141,107,0.7)] disabled:opacity-60"
+              >
+                {lookupBusy ? 'Mencari…' : 'Lacak Status'}
+              </button>
+            </form>
+          )}
+          {tab === 'search' ? (
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#707070]">
+              Populer:
+              {['wallet', 'tas', 'kamera', 'payung'].map((term) => (
+                <button key={term} type="button" onClick={() => goFound(term)} className="font-semibold text-[#C95A3A] underline-offset-4 hover:underline">
+                  {term}
+                </button>
+              ))}
+              <span className="text-[#BDBDBD]">·</span>
+              <Link to="/found" className="font-semibold text-ink underline-offset-4 hover:underline">Lihat semua barang temuan</Link>
+            </p>
+          ) : lookupError ? (
+            <p role="alert" className="mt-3 rounded-xl bg-[#FDF2F2] px-3 py-2 text-xs font-semibold text-[#A0101F]">{lookupError}</p>
+          ) : (
+            <p className="mt-3 text-xs text-[#707070]">
+              Masukkan kode laporan (mis. <span className="font-mono font-semibold text-ink">LST-2026-0050</span>) dan kontak yang Anda pakai saat melapor, atau tempel tautan pelacakan yang Anda simpan.
+            </p>
+          )}
+        </div>
       </div>
 
       {/* TRUST MARQUEE */}
@@ -295,7 +296,7 @@ export default function Landing() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how-it-works" className="relative bg-white py-16 sm:py-24">
+      <section id="how-it-works" className="relative scroll-mt-24 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-5">
@@ -305,7 +306,7 @@ export default function Landing() {
                 </p>
                 <h2 className="mt-3 text-[28px] font-bold leading-[1.18] tracking-[-0.015em] sm:text-[36px]">Lapor. Dicocokkan AI. Diambil kembali.</h2>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-[#555]">Tiga langkah sederhana dari laporan pertama hingga barang kembali ke tangan tamu.</p>
+              <p className="max-w-md text-sm leading-relaxed text-[#555]">Tanpa akun dan tanpa antre di telepon: tiga langkah sederhana dari laporan pertama hingga barang kembali ke tangan Anda.</p>
             </div>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -329,7 +330,7 @@ export default function Landing() {
       </section>
 
       {/* PROPERTIES */}
-      <section id="properties" className="relative overflow-hidden border-y border-[#EEEEEE] bg-[#FAFAFA] py-16 sm:py-24">
+      <section id="properties" className="relative scroll-mt-24 overflow-hidden border-y border-[#EEEEEE] bg-[#FAFAFA] py-16 sm:py-24">
         <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,141,107,0.10),transparent_65%)] blur-2xl" />
         <div className="relative mx-auto max-w-[1280px] px-5 sm:px-8">
           <Reveal>
@@ -363,11 +364,16 @@ export default function Landing() {
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-10 flex justify-center">
+            <Link to="/found" className="btn-sheen btn-sheen-outline group inline-flex h-12 items-center gap-2 rounded-full border border-[#1C1C1C] px-6 text-sm font-bold text-ink transition-all duration-300 hover:bg-[#1C1C1C] hover:text-white">
+              Cari barang temuan di katalog <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
         </div>
       </section>
 
       {/* MEMBER BAND — dark luxury section */}
-      <section id="member" className="relative isolate overflow-hidden bg-[#0F0F0F] py-20 text-white sm:py-28">
+      <section id="member" className="relative isolate scroll-mt-24 overflow-hidden bg-[#0F0F0F] py-20 text-white sm:py-28">
         <div className="aurora-coral -z-10 left-[-10%] top-[-30%] h-[420px] w-[420px] opacity-60" />
         <div className="aurora-champagne -z-10 bottom-[-35%] right-[-6%] h-[380px] w-[380px] opacity-40" />
         <div className="lux-line absolute inset-x-0 top-0 opacity-60" />
@@ -387,7 +393,7 @@ export default function Landing() {
                 <div className="glass-ink absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-[14px] px-4 py-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[1.2px] text-[#FFB59F]">Bonvoy member experience</p>
-                    <p className="text-[13px] font-bold text-white">Satu akun untuk seluruh perjalanan</p>
+                    <p className="text-[13px] font-bold text-white">Satu laporan untuk seluruh perjalanan</p>
                   </div>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white"><ShieldCheck className="h-4 w-4" /></span>
                 </div>
@@ -397,13 +403,13 @@ export default function Landing() {
           <Reveal delay={120}>
             <div>
               <p className="inline-flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[1.296px] text-white/60">
-                <span className="h-px w-7 bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8]" /> Keanggotaan
+                <span className="h-px w-7 bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8]" /> Pengalaman Tamu
               </p>
               <h2 className="mt-3 text-[30px] font-bold leading-[1.16] tracking-[-0.015em] sm:text-[38px]">
-                Lebih dari sekadar <span className="shimmer-text">mencari barang.</span>
+                Tanpa akun, tanpa ribet — <span className="shimmer-text">barang Anda tetap terlacak.</span>
               </h2>
               <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/75">
-                Satu akun tamu untuk melapor, mencari katalog barang temuan, mengajukan klaim, dan melacak pengembalian di seluruh properti.
+                Cukup isi data barang dan kontak Anda, lalu simpan kode laporan serta tautan pelacakan. Lihat kandidat AI, ajukan klaim, dan pantau pengembalian kapan pun tanpa membuat kata sandi.
               </p>
               <ul className="mt-7 grid gap-3.5 sm:grid-cols-2">
                 {BENEFITS.map((b) => (
@@ -414,11 +420,11 @@ export default function Landing() {
                 ))}
               </ul>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link to="/register" className="btn-sheen group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.8)]">
-                  Create guest account <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <Link to="/report" className="btn-sheen group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.8)]">
+                  Laporkan Barang Hilang <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
-                <Link to="/login" className="btn-sheen btn-sheen-outline inline-flex h-[52px] items-center rounded-full border border-white/50 px-7 text-sm font-bold text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-ink">
-                  Sign in
+                <Link to="/track" className="btn-sheen btn-sheen-outline inline-flex h-[52px] items-center rounded-full border border-white/50 px-7 text-sm font-bold text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-ink">
+                  Lacak Laporan
                 </Link>
               </div>
             </div>
@@ -427,7 +433,7 @@ export default function Landing() {
       </section>
 
       {/* BRAND MARQUEE */}
-      <section id="brands" className="border-b border-[#EEEEEE] bg-white py-12">
+      <section id="brands" className="scroll-mt-24 border-b border-[#EEEEEE] bg-white py-12">
         <div className="mx-auto max-w-[1280px] px-5 text-center sm:px-8">
           <p className="text-[12px] font-medium uppercase tracking-[1.296px] text-[#707070]">Mitra setiap perjalanan Anda, seumur hidup</p>
         </div>
@@ -461,70 +467,18 @@ export default function Landing() {
             Kehilangan sesuatu? <span className="shimmer-text">Mari bantu kembalikan.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/80">
-            Buat akun guest untuk melapor, atau masuk dengan akun demo untuk melihat alur lengkapnya.
+            Tidak perlu membuat akun. Laporkan sekarang, dapatkan kode laporan dan tautan pelacakan dalam hitungan detik.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className="btn-sheen group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.8)]">
-              Create guest account <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Link to="/report" className="btn-sheen group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-7 text-sm font-bold text-ink transition-all duration-300 hover:shadow-[0_18px_44px_-16px_rgba(255,141,107,0.8)]">
+              Laporkan Barang Hilang <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link to="/login" className="btn-sheen btn-sheen-outline inline-flex h-[52px] items-center rounded-full border border-white/60 px-7 text-sm font-bold text-white transition-all duration-300 hover:border-white hover:bg-white/10">
-              Sign in
+            <Link to="/found" className="btn-sheen btn-sheen-outline inline-flex h-[52px] items-center rounded-full border border-white/60 px-7 text-sm font-bold text-white transition-all duration-300 hover:border-white hover:bg-white/10">
+              Cari Barang Temuan
             </Link>
           </div>
         </Reveal>
       </section>
-
-      {/* FOOTER */}
-      <footer className="relative overflow-hidden bg-[#0F0F0F] text-white">
-        <div className="lux-line absolute inset-x-0 top-0 opacity-50" />
-        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-              <BrandLogo variant="light" size="md" />
-              <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-white/60">
-                Academic prototype untuk UAS AI dalam Bisnis. Dikembangkan secara independen dan bukan sistem resmi Marriott International. Seluruh data adalah simulasi.
-              </p>
-              <div className="mt-5 flex items-center gap-3 text-white/55">
-                {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-                  <span key={i} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition-all duration-300 hover:border-[#FF8D6B] hover:bg-[#FF8D6B]/10 hover:text-[#FFB59F]">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                ))}
-              </div>
-            </div>
-            <FooterCol
-              title="Untuk Tamu"
-              links={[
-                { label: 'Sign in', to: '/login' },
-                { label: 'Create guest account', to: '/register' },
-                { label: 'Report a lost item', to: '/register' },
-                { label: 'Search Found Items', to: '/login' },
-              ]}
-            />
-            <FooterCol
-              title="Jelajahi"
-              links={[
-                { label: 'Cara Kerja', href: '#how-it-works' },
-                { label: 'Properti', href: '#properties' },
-                { label: 'Keanggotaan', href: '#member' },
-                { label: 'Merek Kami', href: '#brands' },
-              ]}
-            />
-            <FooterCol
-              title="Akademik"
-              links={[
-                { label: 'Source code (GitHub)', href: 'https://github.com/marriott-ai-lost-found/marriott-ai-lost-found' },
-                { label: 'Laporan proyek (PDF)', href: 'https://github.com/marriott-ai-lost-found/marriott-ai-lost-found/blob/main/docs/LAPORAN_UAS.pdf' },
-                { label: 'Panduan pengguna (PDF)', href: 'https://github.com/marriott-ai-lost-found/marriott-ai-lost-found/blob/main/docs/GUIDEBOOK.pdf' },
-              ]}
-            />
-          </div>
-          <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 1996 – 2026 Marriott International, Inc. · Academic prototype, data simulasi.</p>
-            <p>Bukan sistem resmi Marriott International.</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, MapPin, Search, Sparkles, Tag } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { FoundCatalogItem, Paged } from '../../types';
@@ -27,27 +27,30 @@ function CatalogSkeleton() {
   );
 }
 
-export default function FoundCatalog() {
+export default function FoundCatalog({ publicMode = false }: { publicMode?: boolean }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
   const [data, setData] = useState<Paged<FoundCatalogItem> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
-  const [category, setCategory] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [appliedSearch, setAppliedSearch] = useState(initialSearch);
+  const [category, setCategory] = useState(searchParams.get('category') || '');
+  const basePath = publicMode ? '/public/found-catalog' : '/found-catalog';
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setData(await api.get<Paged<FoundCatalogItem>>('/found-catalog', { page, per_page: PER_PAGE, search: appliedSearch, category }));
+      setData(await api.get<Paged<FoundCatalogItem>>(basePath, { page, per_page: PER_PAGE, search: appliedSearch, category }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat barang temuan');
     } finally {
       setLoading(false);
     }
-  }, [page, appliedSearch, category]);
+  }, [basePath, page, appliedSearch, category]);
 
   useEffect(() => {
     void load();
@@ -58,9 +61,10 @@ export default function FoundCatalog() {
       <HeroBanner
         size="sm"
         image="/images/hero-lobby.jpg"
-        eyebrow="Guest Portal · Cari Barang Temuan"
+        eyebrow={publicMode ? 'Katalog Terbuka · Tanpa Akun' : 'Guest Portal · Cari Barang Temuan'}
         title="Search found items"
         subtitle="Lihat barang temuan yang masih tersimpan di seluruh properti. Jika Anda menemukan milik Anda, buat laporan dalam sekali klik — AI akan mencocokkannya dan petugas memverifikasi klaim Anda."
+        actions={publicMode ? <Button variant="outline" className="border-white/40 bg-white/5 text-white hover:bg-white/15 hover:text-white" onClick={() => navigate('/report')}>Laporkan barang hilang</Button> : undefined}
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
           <Sparkles className="h-4 w-4 text-[#FFB59F]" /> {data ? data.total : '…'} barang temuan tersedia
@@ -141,7 +145,7 @@ export default function FoundCatalog() {
                         <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[#FF8D6B]" /> {it.property_name}{it.property_city ? `, ${it.property_city}` : ''}{it.property_country ? `, ${it.property_country}` : ''}</p>
                         <p className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-[#FF8D6B]" /> Ditemukan {formatDate(it.found_date)}</p>
                       </div>
-                      <Button variant="gold" size="sm" className="mt-1 w-full" icon={<ArrowRight className="h-3.5 w-3.5" />} onClick={() => navigate(`/guest/new?from=${it.id}`)}>
+                      <Button variant="gold" size="sm" className="mt-1 w-full" icon={<ArrowRight className="h-3.5 w-3.5" />} onClick={() => navigate(publicMode ? `/report?from=${it.id}` : `/guest/new?from=${it.id}`)}>
                         Ini barang saya — buat laporan
                       </Button>
                     </div>

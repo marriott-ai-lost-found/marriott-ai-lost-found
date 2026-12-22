@@ -46,10 +46,10 @@ const AI_PIPELINE = [
   { icon: <CheckCircle2 className="h-4 w-4" />, title: 'Report saved', text: 'Laporan mendapat kode unik dan tercatat di properti.' },
   { icon: <Camera className="h-4 w-4" />, title: 'CLIP vision embedding', text: 'Foto dibandingkan dengan foto barang temuan di seluruh properti.' },
   { icon: <Languages className="h-4 w-4" />, title: 'Multilingual text embedding', text: 'Deskripsi dipahami lintas bahasa dan dicocokkan secara semantik.' },
-  { icon: <BrainCircuit className="h-4 w-4" />, title: 'Human review', text: 'Petugas meninjau kandidat sebelum Anda dapat mengajukan klaim.' },
+  { icon: <BrainCircuit className="h-4 w-4" />, title: 'Human review', text: 'Petugas meninjau kandidat; Anda mengajukan klaim lewat tautan pelacakan.' },
 ];
 
-export default function NewReport() {
+export default function NewReport({ publicMode = false }: { publicMode?: boolean }) {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -68,14 +68,17 @@ export default function NewReport() {
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   useEffect(() => {
-    api.get<{ items: Property[] }>('/properties').then((d) => setProperties(d.items)).catch(() => undefined);
-  }, []);
+    api
+      .get<{ items: Property[] }>(publicMode ? '/public/properties' : '/properties')
+      .then((d) => setProperties(d.items))
+      .catch(() => undefined);
+  }, [publicMode]);
 
   // Fitur "Cari Barang Temuan": prefill wizard dari barang temuan yang dipilih guest.
   useEffect(() => {
     if (!fromFoundId) return;
     api
-      .get<{ item: FoundCatalogItem }>(`/found-catalog/${fromFoundId}`)
+      .get<{ item: FoundCatalogItem }>(`${publicMode ? '/public/found-catalog' : '/found-catalog'}/${fromFoundId}`)
       .then(({ item }) => {
         setForm((f) => ({
           ...f,
@@ -93,7 +96,7 @@ export default function NewReport() {
         toast.push('Barang temuan tidak lagi tersedia — silakan isi laporan secara manual.', 'info');
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromFoundId]);
+  }, [fromFoundId, publicMode]);
 
   useEffect(() => {
     if (!file) {
@@ -125,6 +128,9 @@ export default function NewReport() {
     if (target >= 3) {
       if (form.contact_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.contact_email)) e.contact_email = 'Format email tidak valid';
       if (form.contact_phone && !/^[0-9+\-()\s]{6,25}$/.test(form.contact_phone)) e.contact_phone = 'Format nomor telepon tidak valid';
+      if (publicMode && !form.contact_email.trim() && !form.contact_phone.trim()) {
+        e.contact_email = 'Isi email atau nomor telepon agar petugas dapat menghubungi Anda';
+      }
       if (file) {
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) e.image = 'Format gambar harus JPEG, PNG, atau WEBP';
         else if (file.size > 5 * 1024 * 1024) e.image = 'Ukuran gambar maksimal 5 MB';
@@ -156,8 +162,19 @@ export default function NewReport() {
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => v && fd.append(k, v));
+      if (file) {
+        const prepared = await compressImageForUpload(file);
+        fd.append('image', prepared);
+      }
+      if (publicMode) {
+        fd.append('contact_information', JSON.stringify({ email: form.contact_email.trim() || undefined, phone: form.contact_phone.trim() || undefined }));
+        setStage('matching');
+        const res = await api.post<{ tracking_token: string; report_code: string; matches_found: number }>('/public/lost-reports', fd);
+        toast.push(`Laporan ${res.report_code} berhasil dikirim. Simpan tautan pelacakan untuk melihat kandidat & mengajukan klaim.`, 'success');
+        navigate(`/track/${res.tracking_token}`, { state: { justSubmitted: true } });
+        return;
+      }
       fd.append('contact_information', JSON.stringify({ email: form.contact_email || user?.email, phone: form.contact_phone || undefined }));
-      if (file) fd.append('image', await compressImageForUpload(file));
       const created = await api.post<{ item: LostReport }>('/lost-reports', fd);
       toast.push(`Laporan ${created.item.report_code} berhasil dikirim.`, 'success');
       setStage('matching');
@@ -180,9 +197,10 @@ export default function NewReport() {
       if (err instanceof ApiError && err.details && typeof err.details === 'object') {
         const fields = (err.details as { fields?: string[] }).fields;
         if (fields?.length) {
-          setErrors(Object.fromEntries(fields.map((f) => [f, msg])));
-          const step1 = fields.some((f) => ['item_name', 'category', 'description'].includes(f));
-          const step2 = fields.some((f) => ['lost_date', 'property_id'].includes(f));
+          const mapped = fields.map((f) => (f === 'email' ? 'contact_email' : f === 'phone' ? 'contact_phone' : f));
+          setErrors(Object.fromEntries(mapped.map((f) => [f, msg])));
+          const step1 = mapped.some((f) => ['item_name', 'category', 'description'].includes(f));
+          const step2 = mapped.some((f) => ['lost_date', 'property_id'].includes(f));
           setStep(step1 ? 1 : step2 ? 2 : 3);
         }
       }
@@ -201,15 +219,34 @@ export default function NewReport() {
       <HeroBanner
         size="sm"
         image="/images/hero-suite.jpg"
-        eyebrow="Guest Portal · New lost report"
+        eyebrow={publicMode ? 'Lapor Barang Hilang · Tanpa Akun' : 'Guest Portal · New lost report'}
         title="Report a lost item"
-        subtitle="Semakin detail deskripsi dan foto yang Anda berikan, semakin akurat AI mencocokkan barang Anda dengan temuan di seluruh properti."
+        subtitle={
+          publicMode
+            ? 'Tidak perlu login atau membuat akun. Semakin detail deskripsi dan foto yang Anda berikan, semakin akurat AI mencocokkan barang Anda dengan temuan di seluruh properti.'
+            : 'Semakin detail deskripsi dan foto yang Anda berikan, semakin akurat AI mencocokkan barang Anda dengan temuan di seluruh properti.'
+        }
         actions={
-          <Button variant="outline" className="border-white/25 bg-white/10 text-white hover:border-gold-300 hover:bg-white/20 hover:text-white" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate('/guest/reports')}>
-            My reports
-          </Button>
+          publicMode ? (
+            <Button variant="outline" className="border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate('/')}>
+              Beranda
+            </Button>
+          ) : (
+            <Button variant="outline" className="border-white/25 bg-white/10 text-white hover:border-gold-300 hover:bg-white/20 hover:text-white" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate('/guest/reports')}>
+              My reports
+            </Button>
+          )
         }
       />
+
+      {publicMode && (
+        <div className="flex items-start gap-2.5 rounded-[14px] border border-[#FFD0C2] bg-[#FFF5F1] p-3.5 text-xs leading-relaxed text-ink">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C95A3A]" />
+          <p>
+            <b>Tanpa akun.</b> Cukup isi data barang, lokasi, foto (opsional), dan salah satu kontak (email atau nomor telepon). Setelah terkirim Anda langsung mendapat <b>kode laporan</b> dan <b>tautan pelacakan</b> untuk melihat kandidat AI, mengajukan klaim, dan memantau pengembalian.
+          </p>
+        </div>
+      )}
 
       <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
@@ -331,13 +368,16 @@ export default function NewReport() {
                 </div>
               </Card>
               <Card>
-                <CardHeader title="Contact information" subtitle="Digunakan petugas untuk menghubungi Anda terkait klaim." />
+                <CardHeader
+                  title="Contact information"
+                  subtitle={publicMode ? 'Wajib salah satu (email atau nomor telepon). Petugas memakai kontak ini untuk verifikasi klaim & pengembalian — tanpa membuat akun.' : 'Digunakan petugas untuk menghubungi Anda terkait klaim.'}
+                />
                 <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
-                  <Field label="Email" htmlFor="contact_email" error={errors.contact_email}>
-                    <Input id="contact_email" type="email" value={form.contact_email} onChange={(e) => set('contact_email', e.target.value)} invalid={!!errors.contact_email} placeholder="you@example.com" />
+                  <Field label="Email" htmlFor="contact_email" error={errors.contact_email} required={publicMode} hint={publicMode ? 'Bisa diganti nomor telepon di samping' : undefined}>
+                    <Input id="contact_email" type="email" value={form.contact_email} onChange={(e) => set('contact_email', e.target.value)} invalid={!!errors.contact_email} placeholder="you@example.com" autoComplete="email" />
                   </Field>
-                  <Field label="Phone" htmlFor="contact_phone" error={errors.contact_phone} hint="Opsional">
-                    <Input id="contact_phone" placeholder="+62 812 3456 7890" value={form.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} invalid={!!errors.contact_phone} />
+                  <Field label="Phone" htmlFor="contact_phone" error={errors.contact_phone} hint={publicMode ? 'Wajib jika email dikosongkan' : 'Opsional'}>
+                    <Input id="contact_phone" placeholder="+62 812 3456 7890" value={form.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} invalid={!!errors.contact_phone} autoComplete="tel" />
                   </Field>
                 </div>
               </Card>
@@ -373,7 +413,13 @@ export default function NewReport() {
                   void submit(e);
                 }}
               >
-                {stage === 'uploading' ? 'Mengunggah laporan...' : stage === 'matching' ? 'AI sedang mencocokkan...' : 'Submit report & run AI matching'}
+                {stage === 'uploading'
+                  ? 'Mengunggah laporan...'
+                  : stage === 'matching'
+                    ? 'AI sedang mencocokkan...'
+                    : publicMode
+                      ? 'Kirim laporan & lihat kandidat AI'
+                      : 'Submit report & run AI matching'}
               </Button>
             )}
           </div>
