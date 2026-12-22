@@ -62,7 +62,6 @@ blockquote{margin:14px 0;padding:12px 16px;background:#FBF7EE;border-left:4px so
 blockquote p{margin:0}
 .footer{max-width:1120px;margin:0 auto;padding:0 20px 50px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:960px){.wrap{grid-template-columns:1fr;padding-top:20px}nav.toc{position:static;max-height:none}article{padding:24px 18px 34px}h2{font-size:22px}}
-@page{size:A4;margin:0}
 @media print{
   html,body{background:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;font-size:11.6px;line-height:1.58}
   .cover{padding:42px 44px 36px !important;border-radius:0}

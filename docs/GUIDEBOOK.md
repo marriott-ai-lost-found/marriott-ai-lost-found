@@ -167,6 +167,7 @@ Setelah login Anda langsung berada di sini:
 Klik **Report Lost Item** di menu atau **Report a lost item** di hero.
 
 **Langkah 1 — Item details**
+
 | Field | Wajib | Tips |
 |---|---|---|
 | Item name | ✅ | Spesifik: "Tas ransel hitam kanvas" lebih baik dari "tas" |
@@ -177,6 +178,7 @@ Klik **Report Lost Item** di menu atau **Report a lost item** di hero.
 Klik **Continue**. Jika ada yang kurang, pesan error muncul di bawah field.
 
 **Langkah 2 — Where & when**
+
 | Field | Wajib | Keterangan |
 |---|---|---|
 | Lost date | ✅ | Tidak boleh di masa depan |
