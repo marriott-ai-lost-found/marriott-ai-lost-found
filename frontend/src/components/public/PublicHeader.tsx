@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowRight, LockKeyhole, Menu, X } from 'lucide-react';
+import { ArrowRight, BellRing, LockKeyhole, Menu, X } from 'lucide-react';
 import BrandLogo from '../BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../ProtectedRoute';
@@ -15,16 +15,8 @@ const NAV = [
 
 export default function PublicHeader() {
   const { user } = useAuth();
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const staffTarget = user ? homeForRole(user.role) : '/login';
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -40,63 +32,50 @@ export default function PublicHeader() {
 
   return (
     <>
-      <header
-        className={cn(
-          'sticky top-0 z-40 border-b bg-white/90 backdrop-blur-xl transition-all duration-500',
-          scrolled ? 'h-[64px] border-[#E5E5E5] shadow-[0_18px_50px_-36px_rgba(28,28,28,0.55)]' : 'h-[72px] border-[#EEEEEE]',
-        )}
-      >
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-5 sm:px-8">
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Marriott Bonvoy — Lost & Found, ke beranda">
-            <BrandLogo variant="dark" size="md" tagline="Lost & Found AI" />
+      <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-white">
+        <div className="mx-auto flex h-[84px] max-w-[1280px] items-stretch px-5 sm:px-8">
+          <Link to="/" className="flex shrink-0 items-center py-2" aria-label="Marriott Bonvoy — beranda">
+            <BrandLogo variant="dark" size="md" />
           </Link>
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'group relative py-1 text-[14px] transition-colors',
-                    isActive ? 'font-bold text-ink' : 'font-medium text-ink/75 hover:text-ink',
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {item.label}
-                    <span
-                      className={cn(
-                        'absolute -bottom-0.5 left-0 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-[#FF8D6B] to-[#FFD2B8] transition-transform duration-300',
-                        isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
-                      )}
-                    />
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
+          {/* Header dua baris ala marriott.com: baris utilitas + navigasi utama */}
+          <div className="ml-6 hidden flex-1 flex-col justify-center gap-2 lg:flex">
+            <div className="flex items-center justify-end gap-6 text-[12px] font-medium text-[#3D3D3D]">
+              <Link to="/track" className="inline-flex items-center gap-1.5 transition-colors hover:text-black hover:underline underline-offset-4">
+                <BellRing className="h-3.5 w-3.5" /> Status Laporan
+              </Link>
+              <Link to={staffTarget} className="inline-flex items-center gap-1.5 transition-colors hover:text-black hover:underline underline-offset-4">
+                <LockKeyhole className="h-3.5 w-3.5" /> Portal Staf
+              </Link>
+            </div>
+            <nav className="flex items-center gap-7" aria-label="Navigasi utama">
+              {NAV.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'relative py-0.5 text-[14px] font-semibold transition-colors',
+                      isActive ? 'text-ink' : 'text-[#3D3D3D] hover:text-ink',
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {item.label}
+                      {isActive && <span className="absolute -bottom-1 left-0 h-[2px] w-full rounded-full bg-[#1C1C1C]" />}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to={staffTarget}
-              className="hidden items-center gap-1.5 rounded-full px-2 py-2 text-xs font-semibold text-[#707070] transition-colors hover:text-ink lg:inline-flex"
-            >
-              <LockKeyhole className="h-3.5 w-3.5" /> Portal Staf
-            </Link>
-            <Link
-              to="/report"
-              className="btn-sheen group inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1C1C1C] px-4 text-xs font-bold text-white transition-all duration-300 hover:shadow-[0_14px_34px_-14px_rgba(255,141,107,0.65)] sm:h-11 sm:px-5 sm:text-sm"
-            >
-              <span className="sm:hidden">Lapor</span>
-              <span className="hidden sm:inline">Lapor Barang Hilang</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:h-4 sm:w-4" />
-            </Link>
+          <div className="ml-auto flex items-center lg:hidden">
             <button
               onClick={() => setOpen(true)}
-              className="rounded-full p-2 text-ink transition-colors hover:bg-[#F2F2F2] lg:hidden"
+              className="rounded-full p-2 text-ink transition-colors hover:bg-[#F2F2F2]"
               aria-label="Buka menu navigasi"
             >
               <Menu className="h-5 w-5" />
@@ -110,7 +89,7 @@ export default function PublicHeader() {
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col bg-white shadow-[-24px_0_60px_-30px_rgba(28,28,28,0.45)] animate-fade-in">
             <div className="flex items-center justify-between border-b border-[#EEEEEE] px-4 py-3.5">
-              <BrandLogo variant="dark" size="sm" tagline="Lost & Found AI" />
+              <BrandLogo variant="dark" size="sm" />
               <button onClick={() => setOpen(false)} className="rounded-full p-2 text-ink hover:bg-[#F2F2F2]" aria-label="Tutup menu">
                 <X className="h-5 w-5" />
               </button>
@@ -125,7 +104,7 @@ export default function PublicHeader() {
                   className={({ isActive }) =>
                     cn(
                       'flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] transition-colors',
-                      isActive ? 'bg-[#F2F2F2] font-bold text-ink' : 'font-medium text-[#555] hover:bg-[#FAFAFA] hover:text-ink',
+                      isActive ? 'bg-[#F2F2F2] font-bold text-ink' : 'font-medium text-[#3D3D3D] hover:bg-[#FAFAFA] hover:text-ink',
                     )
                   }
                 >
@@ -137,7 +116,7 @@ export default function PublicHeader() {
               <Link
                 to="/report"
                 onClick={() => setOpen(false)}
-                className="btn-sheen flex h-12 items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 text-sm font-bold text-white"
+                className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-5 text-sm font-bold text-white transition-colors hover:bg-black/85"
               >
                 Lapor Barang Hilang <ArrowRight className="h-4 w-4" />
               </Link>

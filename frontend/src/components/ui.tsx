@@ -15,13 +15,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 // Gaya tombol resmi Marriott: pil (radius 52px), CTA utama hitam pekat #1C1C1C,
 // sekunder outline hitam, tanpa gradien/shadow. Varian "gold" disamakan dengan primary.
+// Gaya tombol resmi Marriott: pil, CTA utama hitam pekat, outline hitam yang
+// berbalik gelap saat hover, tanpa gradien/efek dekoratif.
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'btn-sheen bg-[#1C1C1C] text-white hover:bg-black/85 hover:shadow-[0_14px_34px_-14px_rgba(255,141,107,0.6)] disabled:bg-[#C4C4C4] disabled:shadow-none',
-  gold: 'btn-sheen bg-[#1C1C1C] text-white hover:bg-black/85 hover:shadow-[0_14px_34px_-14px_rgba(255,141,107,0.6)] disabled:bg-[#C4C4C4] disabled:shadow-none',
-  outline: 'btn-sheen btn-sheen-outline border border-[#1C1C1C] bg-transparent text-ink hover:bg-[#1C1C1C] hover:text-white disabled:opacity-50',
+  primary: 'bg-[#1C1C1C] text-white hover:bg-black/85 disabled:bg-[#C4C4C4]',
+  gold: 'bg-[#1C1C1C] text-white hover:bg-black/85 disabled:bg-[#C4C4C4]',
+  outline: 'border border-[#1C1C1C] bg-transparent text-ink hover:bg-[#1C1C1C] hover:text-white disabled:opacity-50',
   ghost: 'text-ink hover:underline underline-offset-4',
-  danger: 'btn-sheen bg-[#D0021B] text-white hover:bg-[#B00217] disabled:bg-[#E59AA5]',
-  subtle: 'btn-sheen btn-sheen-outline bg-[#EEEEEE] text-ink hover:bg-[#E2E2E2] disabled:opacity-50',
+  danger: 'bg-[#D0021B] text-white hover:bg-[#B00217] disabled:bg-[#E59AA5]',
+  subtle: 'bg-[#EEEEEE] text-ink hover:bg-[#E2E2E2] disabled:opacity-50',
 };
 const buttonSizes = { sm: 'h-9 px-4 text-xs gap-1.5', md: 'h-11 px-5 text-sm gap-2', lg: 'h-[52px] px-6 text-base gap-2' };
 
@@ -35,7 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-full font-bold tracking-[0.01em] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8D6B] focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-full font-bold tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1C1C] focus-visible:ring-offset-2 disabled:cursor-not-allowed',
         buttonVariants[variant],
         buttonSizes[size],
         className,

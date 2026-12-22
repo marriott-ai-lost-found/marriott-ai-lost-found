@@ -24,11 +24,8 @@
 @layer components {
   /* Form fields Marriott: 1px hairline #c4c4c4, radius 14px, tinggi 52px, label uppercase 12px/700. */
   .input-base {
-    @apply w-full rounded-[14px] border border-[#C4C4C4] bg-white px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-[#8A8A8A] transition-all duration-300 focus:border-[#1C1C1C] focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:bg-[#F4F4F4] disabled:text-[#8A8A8A];
+    @apply w-full rounded-[14px] border border-[#C4C4C4] bg-white px-4 py-3 text-[15px] font-medium text-ink placeholder:font-normal placeholder:text-[#8A8A8A] transition-colors duration-200 focus:border-[#1C1C1C] focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:bg-[#F4F4F4] disabled:text-[#8A8A8A];
     min-height: 52px;
-  }
-  .input-base:focus {
-    box-shadow: 0 0 0 4px rgba(255, 141, 107, 0.14), 0 8px 24px -18px rgba(28, 28, 28, 0.4);
   }
   .label-base {
     @apply mb-1.5 block text-[11px] font-bold uppercase text-[#707070];

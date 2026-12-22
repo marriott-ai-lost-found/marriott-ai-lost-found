@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { ScrollProgress } from '../motion';
 import PublicHeader from './PublicHeader';
 import PublicFooter from './PublicFooter';
 
@@ -27,7 +26,6 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <ScrollProgress />
       <PublicHeader />
       <main className="flex-1">
         <Outlet />

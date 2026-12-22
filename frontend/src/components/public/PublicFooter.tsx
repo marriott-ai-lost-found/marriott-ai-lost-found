@@ -30,28 +30,27 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
 
 export default function PublicFooter() {
   return (
-    <footer className="relative overflow-hidden bg-[#0F0F0F] text-white">
-      <div className="lux-line absolute inset-x-0 top-0 opacity-50" />
+    <footer className="border-t border-[#E5E5E5] bg-[#F4F4F4] text-[#2B2B2B]">
       <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div>
-            <BrandLogo variant="light" size="md" />
-            <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-white/60">
+            <BrandLogo variant="dark" size="sm" />
+            <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-[#6B6B6B]">
               Academic prototype untuk UAS AI dalam Bisnis. Dikembangkan secara independen dan bukan sistem resmi Marriott International. Seluruh data adalah simulasi.
             </p>
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <p className="text-[12px] font-bold uppercase tracking-[1.296px] text-white/90">{col.title}</p>
+              <p className="text-[12px] font-bold uppercase tracking-[1.2px] text-[#6B6B6B]">{col.title}</p>
               <ul className="mt-4 space-y-2.5 text-[14px]">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.to ? (
-                      <Link to={l.to} className="inline-block text-white/65 transition-all duration-300 hover:translate-x-1 hover:text-white">
+                      <Link to={l.to} className="text-[#2B2B2B] underline-offset-4 transition-colors hover:text-black hover:underline">
                         {l.label}
                       </Link>
                     ) : (
-                      <a href={l.href} className="inline-block text-white/65 transition-all duration-300 hover:translate-x-1 hover:text-white">
+                      <a href={l.href} className="text-[#2B2B2B] underline-offset-4 transition-colors hover:text-black hover:underline">
                         {l.label}
                       </a>
                     )}
@@ -61,7 +60,7 @@ export default function PublicFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-[12px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-[#DDDDDD] pt-6 text-[12px] text-[#6B6B6B] sm:flex-row sm:items-center sm:justify-between">
           <p>© 1996 – 2026 Marriott International, Inc. · Academic prototype, data simulasi.</p>
           <p>Bukan sistem resmi Marriott International.</p>
         </div>

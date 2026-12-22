@@ -1,41 +1,41 @@
 import { cn } from '../lib/format';
 
 interface BrandLogoProps {
-  /** light = untuk latar gelap (wordmark putih), dark = untuk latar terang (wordmark navy). */
+  /** dark = kotak hitam teks putih (header terang, sesuai marriott.com); light = kotak putih teks gelap. */
   variant?: 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
-  /** Teks kecil di bawah lockup, mis. "Lost & Found AI". */
+  /** Teks kecil opsional di bawah logo. */
   tagline?: string;
 }
 
-const WORDMARK_HEIGHT = { sm: 16, md: 22, lg: 30 };
-const BONVOY_SIZE = { sm: 'text-[6.5px] tracking-[0.4em]', md: 'text-[8px] tracking-[0.42em]', lg: 'text-[10px] tracking-[0.44em]' };
+const BOX = { sm: 'px-2.5 py-1.5', md: 'px-3 py-2', lg: 'px-4 py-2.5' };
+const TOP = { sm: 'text-[5.5px] tracking-[0.24em]', md: 'text-[6.5px] tracking-[0.24em]', lg: 'text-[8px] tracking-[0.26em]' };
+const MAIN = { sm: 'text-[11px] tracking-[0.12em]', md: 'text-[13px] tracking-[0.12em]', lg: 'text-[17px] tracking-[0.12em]' };
+const BAR = { sm: 'w-3', md: 'w-3.5', lg: 'w-4' };
 
 /**
- * Lockup merek Marriott Bonvoy bergaya situs resmi: wordmark Marriott (SVG vektor)
- * dengan label "BONVOY" uppercase letter-spaced tepat di bawahnya, satu warna.
+ * Logo Marriott Bonvoy bergaya situs resmi: kotak hitam dengan wordmark bertumpuk
+ * "MARRIOTT" kecil di atas "BONVOY" besar berwarna putih dan aksen garis coral kecil.
  */
-export default function BrandLogo({ variant = 'light', size = 'md', className, tagline }: BrandLogoProps) {
-  const light = variant === 'light';
+export default function BrandLogo({ variant = 'dark', size = 'md', className, tagline }: BrandLogoProps) {
+  const dark = variant === 'dark';
   return (
-    <span className={cn('inline-flex select-none flex-col leading-none', className)}>
-      <img
-        src={`/images/marriott-wordmark-${light ? 'white' : 'navy'}.svg`}
-        alt="Marriott Bonvoy"
-        style={{ height: WORDMARK_HEIGHT[size] }}
-        className="w-auto self-start"
-      />
+    <span className={cn('inline-flex select-none flex-col items-start leading-none', className)}>
       <span
-        className={cn('mt-[3px] self-start pl-[0.42em] font-sans font-bold uppercase', BONVOY_SIZE[size], light ? 'text-white' : 'text-[#1C1C1C]')}
+        role="img"
+        aria-label="Marriott Bonvoy"
+        className={cn(
+          'inline-flex flex-col items-center justify-center rounded-none',
+          dark ? 'bg-[#141414] text-white' : 'bg-white text-ink',
+          BOX[size],
+        )}
       >
-        Bonvoy
+        <span className={cn('font-sans font-medium uppercase', dark ? 'text-white/90' : 'text-ink/80', TOP[size])}>Marriott</span>
+        <span className={cn('mt-[3px] font-sans font-bold uppercase', dark ? 'text-white' : 'text-ink', MAIN[size])}>Bonvoy</span>
+        <span className={cn('mt-[3px] h-[2px] bg-[#FF6B4A]', BAR[size])} aria-hidden />
       </span>
-      {tagline && (
-        <span className={cn('mt-1.5 block self-start text-[8px] font-bold uppercase tracking-[0.24em]', light ? 'text-white/65' : 'text-[#707070]')}>
-          {tagline}
-        </span>
-      )}
+      {tagline && <span className={cn('mt-1.5 block text-[8px] font-bold uppercase tracking-[0.24em]', dark ? 'text-[#707070]' : 'text-white/65')}>{tagline}</span>}
     </span>
   );
 }
