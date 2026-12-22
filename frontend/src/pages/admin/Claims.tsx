@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
-import { Check, ClipboardCheck, Eye, Search, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, ClipboardCheck, Eye, Search, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
@@ -28,6 +29,7 @@ export default function ClaimsPage() {
   const [method, setMethod] = useState<'pickup' | 'shipping'>('pickup');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [lastApproved, setLastApproved] = useState<{ item: string; guest: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,6 +74,9 @@ export default function ClaimsPage() {
     try {
       await api.patch(`/claims/${active.id}/review`, { decision, review_notes: notes.trim() || undefined, return_method: decision === 'approved' ? method : undefined });
       toast.push(decision === 'approved' ? 'Klaim disetujui. Data pengembalian dibuat dan tamu mendapat notifikasi.' : 'Klaim ditolak. Tamu mendapat notifikasi.', 'success');
+      if (decision === 'approved') {
+        setLastApproved({ item: active.found_item_name || active.item_code || 'item', guest: active.guest_name || 'tamu' });
+      }
       setActive(null);
       await load();
     } catch (err) {
@@ -88,6 +93,23 @@ export default function ClaimsPage() {
         title="Claim verification"
         subtitle="Tinjau detail identifikasi dari tamu, lalu setujui atau tolak klaim. Keputusan tercatat beserta reviewer dan waktunya."
       />
+      {lastApproved && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-gold-50/60 p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-400 text-white shadow-lg shadow-emerald-500/25">
+              <Check className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-navy-900">Klaim {lastApproved.item} disetujui — lanjutkan pengembalian</p>
+              <p className="mt-0.5 text-xs text-slate-600">Langkah terakhir: atur metode pengambilan/pengiriman hingga barang diterima {lastApproved.guest}. Kasus otomatis ditutup setelah barang diserahkan.</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Link to="/admin/returns"><Button size="sm" variant="gold" icon={<ArrowRight className="h-3.5 w-3.5" />}>Buka Returns</Button></Link>
+            <Button size="sm" variant="ghost" onClick={() => setLastApproved(null)}>Tutup</Button>
+          </div>
+        </div>
+      )}
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center">
           <form

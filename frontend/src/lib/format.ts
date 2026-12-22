@@ -91,12 +91,13 @@ export const RETURN_STATUS_LABELS: Record<string, string> = {
   closed: 'Closed',
 };
 
+// Alur pengembalian ringkas: tahap persiapan opsional, "Returned to Guest" langsung menutup kasus.
 export const RETURN_FLOW: Record<string, string[]> = {
-  claim_approved: ['preparing_for_return'],
-  preparing_for_return: ['ready_for_collection', 'shipped'],
+  claim_approved: ['ready_for_collection', 'shipped', 'returned_to_guest', 'preparing_for_return'],
+  preparing_for_return: ['ready_for_collection', 'shipped', 'returned_to_guest'],
   ready_for_collection: ['returned_to_guest'],
   shipped: ['returned_to_guest'],
-  returned_to_guest: ['closed'],
+  returned_to_guest: [],
   closed: [],
 };
 

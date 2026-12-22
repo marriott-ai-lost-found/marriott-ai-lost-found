@@ -81,8 +81,10 @@ def create_claim():
     )
     if not match:
         raise bad_request("Barang temuan ini bukan kandidat hasil AI matching untuk laporan Anda")
-    if str(match["review_status"]) != "approved":
-        raise conflict("Kandidat ini belum disetujui petugas untuk proses klaim")
+    # Alur disederhanakan: tamu boleh langsung mengajukan klaim pada kandidat AI yang belum ditolak.
+    # Verifikasi kepemilikan tetap dilakukan Admin saat meninjau klaim (step manusia tetap ada).
+    if str(match["review_status"]) == "rejected":
+        raise conflict("Kandidat ini sudah ditolak petugas dan tidak dapat diklaim")
     if str(found["status"]) in ("returned", "unclaimed"):
         raise conflict("Barang temuan ini sudah tidak tersedia untuk diklaim")
     existing = fetch_one(

@@ -96,6 +96,12 @@ Yang membedakan dari buku catatan Lost & Found biasa:
 - Kandidat disimpan maksimal **6 teratas** per laporan, diurutkan dari skor tertinggi.
 - AI **tidak** menetapkan kepemilikan; hanya memberi rekomendasi.
 
+> **Alur ringkas (versi terbaru):**
+> - Guest dapat **langsung mengajukan klaim** pada kandidat AI yang belum ditolak petugas — tidak perlu menunggu persetujuan kandidat. Verifikasi manusia tetap terjadi saat Admin meninjau klaim.
+> - Pengembalian lebih sederhana: *Preparing for Return* bersifat **opsional**; Admin bisa langsung memilih *Ready for Collection* (pickup) atau *Shipped* (shipping, wajib resi).
+> - Status **Returned to Guest** otomatis **menutup kasus** (`closed`) — tidak ada langkah tambahan.
+> - Jika kandidat AI ditolak atau klaim ditolak, tamu tetap dapat mengklaim kandidat lain yang belum ditolak (selama belum ada klaim aktif).
+
 ### 2.2 Arti Status
 
 | Objek | Status | Arti |
@@ -206,7 +212,7 @@ Klik **Submit report & run AI matching**. Sistem akan:
   - nama barang, kode (`FND-YYYY-NNNN`), properti/kota/negara, tanggal ditemukan,
   - status barang temuan + status review (`Pending review` / `Approved` / `Rejected`),
   - **ring skor gabungan** dan bar **Visual similarity (CLIP)** serta **Text similarity (multilingual)**,
-  - tombol **Submit claim** muncul **hanya jika** kandidat sudah **Approved** oleh petugas dan belum ada klaim aktif.
+  - tombol **Submit claim** muncul pada kandidat yang belum ditolak petugas (**Pending review** maupun **Approved**), selama belum ada klaim aktif dan barang belum dikembalikan.
 - **Ringkasan barang** di sisi kanan: status, kategori, properti, lokasi terakhir, tanggal hilang, warna/merek, deskripsi.
 - **Review timeline**: riwayat kandidat yang disetujui/ditolak.
 
@@ -221,7 +227,7 @@ Klik **Submit report & run AI matching**. Sistem akan:
 
 Aturan:
 - Satu laporan hanya boleh memiliki **satu klaim aktif** (pending/approved).
-- Klaim hanya untuk kandidat hasil AI matching yang sudah disetujui petugas.
+- Klaim hanya untuk kandidat hasil AI matching yang belum ditolak petugas (kandidat berstatus *Pending review* atau *Approved*). Petugas tetap memverifikasi bukti kepemilikan sebelum menyetujui klaim.
 - Klaim bisa **disetujui** atau **ditolak** (dengan alasan) oleh admin properti tempat barang ditemukan.
 
 ### 4.5 Halaman "Claims & returns"
@@ -229,8 +235,9 @@ Aturan:
 Dua tab:
 - **My claims** — daftar klaim Anda: foto & nama barang temuan, kode laporan, properti, status klaim (`Pending Verification` / `Claim Approved` / `Claim Rejected`), detail verifikasi Anda, catatan petugas (bila ada), waktu submit/review.
 - **Return tracking** — timeline visual pengembalian:
-  - Pickup: *Claim Approved → Preparing for Return → Ready for Collection → Returned to Guest → Closed*
-  - Shipping: *Claim Approved → Preparing for Return → Shipped → Returned to Guest → Closed*
+  - Pickup: *Claim Approved → Ready for Collection → Returned to Guest* (selesai otomatis)
+  - Shipping: *Claim Approved → Shipped → Returned to Guest* (selesai otomatis)
+  - Tahap *Preparing for Return* bersifat opsional jika barang perlu disiapkan lebih dulu.
   - Bila status **Ready for Collection**, muncul instruksi pengambilan di properti (alamat & kode laporan).
   - Bila **Shipped**, nomor resi tampil.
 
@@ -379,14 +386,16 @@ Klik **Update status** untuk membuka modal **Return processing**:
 
 | Dari | Ke | Catatan |
 |---|---|---|
-| Claim Approved | Preparing for Return | Barang mulai disiapkan |
-| Preparing for Return | Ready for Collection | Untuk metode *pickup*; tamu diberi tahu untuk mengambil di properti |
-| Preparing for Return | Shipped | Untuk *shipping*; **wajib nomor resi** |
+| Claim Approved | Ready for Collection | Langsung untuk *pickup*; tamu diberi tahu mengambil di properti |
+| Claim Approved | Shipped | Langsung untuk *shipping*; **wajib nomor resi** |
+| Claim Approved | Preparing for Return | Opsional, bila barang perlu disiapkan dulu |
+| Claim Approved | Returned to Guest | Barang sudah diserahkan langsung ke tamu |
+| Preparing for Return | Ready for Collection / Shipped / Returned to Guest | Tahap persiapan selesai |
 | Ready for Collection | Returned to Guest | Barang sudah diterima tamu |
 | Shipped | Returned to Guest | Paket sudah diterima tamu |
-| Returned to Guest | Closed | Kasus selesai |
+| Returned to Guest | *(otomatis `closed`)* | Kasus selesai otomatis — tidak perlu langkah tambahan |
 
-Efek otomatis: saat **Returned to Guest**, found item menjadi `returned`, laporan `resolved`, `returned_at` terisi; saat **Closed**, laporan menjadi `closed`. Setiap perubahan mengirim notifikasi ke tamu.
+Efek otomatis: saat **Returned to Guest**, found item menjadi `returned`, `returned_at` terisi, dan laporan langsung **`closed`** (kasus otomatis ditutup). Setiap perubahan mengirim notifikasi ke tamu.
 
 ### 6.5 Mengelola Barang Temuan (Found Items — mode Admin)
 

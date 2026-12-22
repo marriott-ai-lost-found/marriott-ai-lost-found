@@ -12,7 +12,9 @@ const SHIPPING_STEPS = ['claim_approved', 'preparing_for_return', 'shipped', 're
 
 function ReturnProgress({ record }: { record: ReturnRecord }) {
   const steps = record.return_method === 'shipping' ? SHIPPING_STEPS : RETURN_STEPS;
-  const currentIdx = steps.indexOf(record.return_status);
+  // "Returned to Guest" langsung menutup kasus, jadi semua langkah dianggap selesai.
+  const done = record.return_status === 'returned_to_guest' || record.return_status === 'closed';
+  const currentIdx = done ? steps.length - 1 : steps.indexOf(record.return_status);
   return (
     <div className="mt-4">
       <div className="flex items-center">

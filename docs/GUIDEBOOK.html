@@ -257,6 +257,13 @@ Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott Int
 <li>Kandidat disimpan maksimal <strong>6 teratas</strong> per laporan, diurutkan dari skor tertinggi.</li>
 <li>AI <strong>tidak</strong> menetapkan kepemilikan; hanya memberi rekomendasi.</li>
 </ul>
+<blockquote>
+<p><strong>Alur ringkas (versi terbaru):</strong>
+- Guest dapat <strong>langsung mengajukan klaim</strong> pada kandidat AI yang belum ditolak petugas — tidak perlu menunggu persetujuan kandidat. Verifikasi manusia tetap terjadi saat Admin meninjau klaim.
+- Pengembalian lebih sederhana: <em>Preparing for Return</em> bersifat <strong>opsional</strong>; Admin bisa langsung memilih <em>Ready for Collection</em> (pickup) atau <em>Shipped</em> (shipping, wajib resi).
+- Status <strong>Returned to Guest</strong> otomatis <strong>menutup kasus</strong> (<code>closed</code>) — tidak ada langkah tambahan.
+- Jika kandidat AI ditolak atau klaim ditolak, tamu tetap dapat mengklaim kandidat lain yang belum ditolak (selama belum ada klaim aktif).</p>
+</blockquote>
 <h3 id="22-arti-status">2.2 Arti Status</h3>
 <table>
 <thead>
@@ -492,7 +499,7 @@ Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott Int
 <li>nama barang, kode (<code>FND-YYYY-NNNN</code>), properti/kota/negara, tanggal ditemukan,</li>
 <li>status barang temuan + status review (<code>Pending review</code> / <code>Approved</code> / <code>Rejected</code>),</li>
 <li><strong>ring skor gabungan</strong> dan bar <strong>Visual similarity (CLIP)</strong> serta <strong>Text similarity (multilingual)</strong>,</li>
-<li>tombol <strong>Submit claim</strong> muncul <strong>hanya jika</strong> kandidat sudah <strong>Approved</strong> oleh petugas dan belum ada klaim aktif.</li>
+<li>tombol <strong>Submit claim</strong> muncul pada kandidat yang belum ditolak petugas (<strong>Pending review</strong> maupun <strong>Approved</strong>), selama belum ada klaim aktif dan barang belum dikembalikan.</li>
 <li><strong>Ringkasan barang</strong> di sisi kanan: status, kategori, properti, lokasi terakhir, tanggal hilang, warna/merek, deskripsi.</li>
 <li><strong>Review timeline</strong>: riwayat kandidat yang disetujui/ditolak.</li>
 </ul>
@@ -506,14 +513,15 @@ Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott Int
 </ol>
 <p>Aturan:
 - Satu laporan hanya boleh memiliki <strong>satu klaim aktif</strong> (pending/approved).
-- Klaim hanya untuk kandidat hasil AI matching yang sudah disetujui petugas.
+- Klaim hanya untuk kandidat hasil AI matching yang belum ditolak petugas (kandidat berstatus <em>Pending review</em> atau <em>Approved</em>). Petugas tetap memverifikasi bukti kepemilikan sebelum menyetujui klaim.
 - Klaim bisa <strong>disetujui</strong> atau <strong>ditolak</strong> (dengan alasan) oleh admin properti tempat barang ditemukan.</p>
 <h3 id="45-halaman-claims-returns">4.5 Halaman "Claims &amp; returns"</h3>
 <p>Dua tab:
 - <strong>My claims</strong> — daftar klaim Anda: foto &amp; nama barang temuan, kode laporan, properti, status klaim (<code>Pending Verification</code> / <code>Claim Approved</code> / <code>Claim Rejected</code>), detail verifikasi Anda, catatan petugas (bila ada), waktu submit/review.
 - <strong>Return tracking</strong> — timeline visual pengembalian:
-  - Pickup: <em>Claim Approved → Preparing for Return → Ready for Collection → Returned to Guest → Closed</em>
-  - Shipping: <em>Claim Approved → Preparing for Return → Shipped → Returned to Guest → Closed</em>
+  - Pickup: <em>Claim Approved → Ready for Collection → Returned to Guest</em> (selesai otomatis)
+  - Shipping: <em>Claim Approved → Shipped → Returned to Guest</em> (selesai otomatis)
+  - Tahap <em>Preparing for Return</em> bersifat opsional jika barang perlu disiapkan lebih dulu.
   - Bila status <strong>Ready for Collection</strong>, muncul instruksi pengambilan di properti (alamat &amp; kode laporan).
   - Bila <strong>Shipped</strong>, nomor resi tampil.</p>
 <h3 id="46-notifications">4.6 Notifications</h3>
@@ -703,18 +711,28 @@ Aksi untuk kandidat <strong>Pending</strong>:
 <tbody>
 <tr>
 <td>Claim Approved</td>
-<td>Preparing for Return</td>
-<td>Barang mulai disiapkan</td>
-</tr>
-<tr>
-<td>Preparing for Return</td>
 <td>Ready for Collection</td>
-<td>Untuk metode <em>pickup</em>; tamu diberi tahu untuk mengambil di properti</td>
+<td>Langsung untuk <em>pickup</em>; tamu diberi tahu mengambil di properti</td>
+</tr>
+<tr>
+<td>Claim Approved</td>
+<td>Shipped</td>
+<td>Langsung untuk <em>shipping</em>; <strong>wajib nomor resi</strong></td>
+</tr>
+<tr>
+<td>Claim Approved</td>
+<td>Preparing for Return</td>
+<td>Opsional, bila barang perlu disiapkan dulu</td>
+</tr>
+<tr>
+<td>Claim Approved</td>
+<td>Returned to Guest</td>
+<td>Barang sudah diserahkan langsung ke tamu</td>
 </tr>
 <tr>
 <td>Preparing for Return</td>
-<td>Shipped</td>
-<td>Untuk <em>shipping</em>; <strong>wajib nomor resi</strong></td>
+<td>Ready for Collection / Shipped / Returned to Guest</td>
+<td>Tahap persiapan selesai</td>
 </tr>
 <tr>
 <td>Ready for Collection</td>
@@ -728,12 +746,12 @@ Aksi untuk kandidat <strong>Pending</strong>:
 </tr>
 <tr>
 <td>Returned to Guest</td>
-<td>Closed</td>
-<td>Kasus selesai</td>
+<td><em>(otomatis <code>closed</code>)</em></td>
+<td>Kasus selesai otomatis — tidak perlu langkah tambahan</td>
 </tr>
 </tbody>
 </table>
-<p>Efek otomatis: saat <strong>Returned to Guest</strong>, found item menjadi <code>returned</code>, laporan <code>resolved</code>, <code>returned_at</code> terisi; saat <strong>Closed</strong>, laporan menjadi <code>closed</code>. Setiap perubahan mengirim notifikasi ke tamu.</p>
+<p>Efek otomatis: saat <strong>Returned to Guest</strong>, found item menjadi <code>returned</code>, <code>returned_at</code> terisi, dan laporan langsung <strong><code>closed</code></strong> (kasus otomatis ditutup). Setiap perubahan mengirim notifikasi ke tamu.</p>
 <h3 id="65-mengelola-barang-temuan-found-items-mode-admin">6.5 Mengelola Barang Temuan (Found Items — mode Admin)</h3>
 <ul>
 <li>Melihat barang temuan di properti sendiri + membuat barang temuan baru (sama seperti housekeeping).</li>

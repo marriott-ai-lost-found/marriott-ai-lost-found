@@ -79,8 +79,7 @@ def main() -> None:
         for status, extra in [
             ("preparing_for_return", {"notes": "Barang sedang dikemas dan dicek ulang oleh tim Lost & Found."}),
             ("shipped", {"tracking_number": "JNE-0099887766", "notes": "Dikirim ke alamat tamu di Bali melalui JNE."}),
-            ("returned_to_guest", {"notes": "Paket diterima tamu dan dikonfirmasi melalui telepon."}),
-            ("closed", {"notes": "Kasus selesai."}),
+            ("returned_to_guest", {"notes": "Paket diterima tamu dan dikonfirmasi melalui telepon; kasus otomatis ditutup."}),
         ]:
             try:
                 s.api_patch(f"/returns/{ret}", admin, {"return_status": status, **extra})

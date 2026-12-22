@@ -25,6 +25,7 @@ Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashbo
 
 - **Landing page publik ringan** (`/`) dengan hero foto resort, preview kartu AI match ilustratif, alur inti 3 langkah (Lapor → Dicocokkan AI → Verifikasi & kembali), dan showcase 6 properti (foto Bali, Jakarta, Singapore, Tokyo, Sydney, London).
 - **Auth berfoto**: latar hotel/resort dengan overlay navy sinematik, kartu kaca (glassmorphism), dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
+- **Nuansa futuristik & dinamis**: HUD grid halus di latar/hero, aurora blob beranimasi (gold + cyan), orbit ring berputar di landing/login/hero, holographic frame (`holo-frame`), sweep cahaya, teks gradien beranimasi, sidebar gelap dengan indikator neon, kartu AI match dengan glow skor — semuanya CSS murni (tanpa library tambahan, tetap ringan).
 - **Halaman tugas tiap role** memakai hero banner berfoto yang ringkas (tanpa dashboard): Guest di My lost reports, Housekeeping di Found items, Admin di AI matching results, Global Manager di Property management. Thumbnail foto properti dan animasi halus (float, fade-up) tetap dipertahankan.
 - **Wizard lapor barang hilang 3 langkah** (Item details → Where & when → Photo & contact) dengan indikator progres, validasi per langkah, live summary, dan penjelasan pipeline AI. Klik "Continue" tidak lagi memicu submit dini (bug tombol berganti fungsi di posisi yang sama sudah diperbaiki).
 - **Halaman detail laporan** memakai hero berfoto dari foto barang (atau foto suite), ringkasan status, aksi Run/Re-run AI matching, kartu kandidat, ringkasan barang, timeline, dan modal klaim. Setelah klaim berhasil, tamu otomatis diarahkan ke **Claims & returns** agar statusnya langsung terlihat.
@@ -40,7 +41,7 @@ Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashbo
 | **Admin (Lost & Found Admin)** | Dashboard properti, laporan kehilangan properti, menjalankan/meninjau AI matching (approve/reject), verifikasi klaim (approve/reject + metode pengembalian), memproses pengembalian bertahap, mengelola barang temuan, notifikasi |
 | **Global Manager** | Dashboard global lintas properti, Reports & Analytics (filter tanggal/negara/properti, tren bulanan, per negara, per properti, performa AI, ekspor CSV), manajemen properti (CRUD), manajemen pengguna & role/properti, audit logs |
 
-**Alur utama:** `Lost Report Submitted → AI Matching → Admin Review → Guest Claim → Claim Verification → Approved/Rejected → Return Processing → Returned to Guest → Closed`.
+**Alur utama (ringkas):** `Lapor (Guest/Housekeeping) → AI Matching otomatis → Guest klaim langsung pada kandidat yang belum ditolak → Admin verifikasi klaim → Return Processing (Preparing opsional → Ready for Collection / Shipped) → Returned to Guest (otomatis Closed)`. Jika klaim/kandidat ditolak, tamu tetap bisa mengklaim kandidat lain.
 
 **AI Matching**
 - Image: **CLIP** `openai/clip-vit-base-patch32` (embedding visual).

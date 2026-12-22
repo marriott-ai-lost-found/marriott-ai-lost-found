@@ -107,6 +107,11 @@ Sesuai arahan, aplikasi difokuskan ke inti: **lapor barang hilang/temuan → AI 
 **Verifikasi ulang:** pytest **32 passed** (15 unit + 17 security), Playwright **19 passed**, `tsc --noEmit` + `npm run build` lulus, health check backend/DB/AI/frontend OK.
 **Ketahanan tambahan:** log backend menunjukkan koneksi pooler Supabase yang idle terlalu lama pernah ditutup server (`server closed the connection unexpectedly` → 500 pada `/api/me`). `backend/app/db.py` kini memakai pool `min_size=0`, `max_idle=90s`, `max_lifetime=900s` dan retry satu kali untuk operasi baca; logout juga mengosongkan sesi sebelum proses sign-out agar polling notifikasi berhenti lebih awal.
 
+## 6e. Penyederhanaan Alur & Redesign Futuristik
+- **Alur lebih ringkas:** Guest dapat langsung mengajukan klaim pada kandidat AI yang belum ditolak (tidak perlu menunggu approval kandidat); verifikasi manusia tetap di tahap verifikasi klaim oleh Admin. Pengembalian: *Preparing for Return* opsional, admin bisa langsung *Ready for Collection* / *Shipped* / *Returned to Guest*, dan **Returned to Guest otomatis menutup kasus** (`closed`). Setelah approve klaim, halaman Claims menampilkan banner "Buka Returns".
+- **Desain futuristik–dinamis:** HUD grid, aurora blob beranimasi (gold/cyan), orbit ring berputar, holographic frame, light sweep, gradient text beranimasi, glow pada skor MatchCard, sidebar HUD — CSS murni (tanpa library baru; bundle tetap ±590 kB JS).
+- **Verifikasi:** Playwright 19 skenario lulus (17 pada run penuh + 4/4 spec 02 setelah perbaikan selektor `.first()`); pytest 32 lulus; `tsc` + `npm run build` lulus; health check backend/DB/AI/frontend OK.
+
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell
 python -m pytest tests/backend tests/security -q

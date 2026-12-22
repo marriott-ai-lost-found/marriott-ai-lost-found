@@ -41,8 +41,12 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
       <img src="/images/hero-lobby.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover animate-kenburns" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
       <div className="absolute inset-0 hero-shade" />
       <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/25 to-navy-950/70" />
-      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-navy-500/40 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 hud-grid-dark opacity-45" />
+      <div className="aurora-blob aurora-gold -right-24 -top-24 h-96 w-96 opacity-60" />
+      <div className="aurora-blob aurora-cyan -bottom-32 -left-24 h-96 w-96 opacity-45" style={{ animationDelay: '-7s' }} />
+      <div className="orbit-ring right-[6%] top-[14%] hidden h-64 w-64 lg:block" />
+      <div className="orbit-ring reverse right-[10%] top-[20%] hidden h-40 w-40 lg:block" />
+      <div className="pointer-events-none absolute inset-0 sweep-host opacity-40" />
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-6">
         <header className="flex items-center justify-between">
@@ -64,7 +68,7 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
               <Sparkles className="h-3.5 w-3.5" /> Luxury hospitality · AI matching
             </p>
             <h2 className="mt-6 max-w-xl font-display text-5xl font-semibold leading-[1.08] tracking-tight xl:text-[54px]">
-              Reunite guests with what matters <span className="text-gradient-gold italic">most.</span>
+              Reunite guests with what matters <span className="gradient-anim-text italic text-glow-gold">most.</span>
             </h2>
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-navy-100">
               An intelligent lost &amp; found workspace for Marriott properties — from the first report to the final handover.
@@ -89,8 +93,9 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-md">
-            <div className="glass-card p-6 text-ink sm:p-8">
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[32px] bg-gradient-to-br from-gold-400/25 via-cyan-400/15 to-transparent blur-2xl" />
+            <div className="glass-card holo-frame relative p-6 text-ink sm:p-8">
               <div className="mb-6 flex items-center gap-2.5 lg:hidden">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 font-display text-lg font-bold text-gold-400">M</span>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-700">Marriott · Lost &amp; Found AI</span>

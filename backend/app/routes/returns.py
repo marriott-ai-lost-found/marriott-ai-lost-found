@@ -15,12 +15,14 @@ RETURN_STATUSES = (
     "claim_approved", "claim_rejected", "preparing_for_return", "ready_for_collection",
     "shipped", "returned_to_guest", "closed",
 )
+# Alur pengembalian disederhanakan: admin boleh melewati tahap persiapan (langsung siap diambil /
+# dikirim / diserahkan), dan "Returned to Guest" otomatis menutup kasus (tidak perlu klik Closed).
 ALLOWED_TRANSITIONS = {
-    "claim_approved": {"preparing_for_return"},
-    "preparing_for_return": {"ready_for_collection", "shipped"},
+    "claim_approved": {"preparing_for_return", "ready_for_collection", "shipped", "returned_to_guest"},
+    "preparing_for_return": {"ready_for_collection", "shipped", "returned_to_guest"},
     "ready_for_collection": {"returned_to_guest"},
     "shipped": {"returned_to_guest"},
-    "returned_to_guest": {"closed"},
+    "returned_to_guest": set(),
     "closed": set(),
 }
 
@@ -186,7 +188,8 @@ def update_return(return_id: str):
             updated = row(cur.fetchone())
             if new_status == "returned_to_guest":
                 cur.execute("update public.found_items set status = 'returned' where id = %s", (found["id"],))
-                cur.execute("update public.lost_reports set status = 'resolved' where id = %s", (report["id"],))
+                # Otomatis tutup kasus setelah barang diterima tamu (satu langkah lebih sedikit untuk admin).
+                cur.execute("update public.lost_reports set status = 'closed' where id = %s", (report["id"],))
             if new_status == "closed":
                 cur.execute("update public.lost_reports set status = 'closed' where id = %s", (report["id"],))
             # Notifikasi tamu

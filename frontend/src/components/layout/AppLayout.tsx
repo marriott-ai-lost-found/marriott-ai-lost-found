@@ -207,6 +207,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const items = navForRole(user.role);
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-navy-950 text-white">
+      <div className="pointer-events-none absolute inset-0 hud-grid-dark opacity-40" aria-hidden />
+      <div className="pointer-events-none absolute -left-16 top-1/3 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" aria-hidden />
+      <div className="pointer-events-none absolute -right-16 bottom-24 h-56 w-56 rounded-full bg-gold-500/15 blur-3xl" aria-hidden />
       <div className="relative overflow-hidden px-5 pb-6 pt-6">
         <img src="/images/hero-hotel-night.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-40" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/50 via-navy-950/80 to-navy-950" />
@@ -247,9 +250,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             {({ isActive }) => (
               <>
-                <span className={cn('transition', isActive ? 'text-gold-400' : 'text-navy-200 group-hover:text-gold-300')}>{item.icon}</span>
+                <span className={cn('transition', isActive ? 'text-gold-300 drop-shadow-[0_0_6px_rgba(213,187,133,0.8)]' : 'text-navy-200 group-hover:text-cyan-300')}>{item.icon}</span>
                 {item.label}
-                {isActive && !item.to.includes('?') && <span className="absolute right-2 h-1.5 w-1.5 rounded-full bg-gold-400" />}
+                {isActive && !item.to.includes('?') && (
+                  <>
+                    <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-gold-300 to-cyan-300 shadow-[0_0_10px_rgba(213,187,133,0.9)]" />
+                    <span className="absolute right-2 h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
+                  </>
+                )}
               </>
             )}
           </NavLink>
@@ -299,7 +307,8 @@ export default function AppLayout() {
       )}
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/80 px-4 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/75 px-4 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-xl sm:px-6 lg:px-8">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-cyan-400/50" />
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileOpen(true)} className="rounded-xl p-2 text-navy-800 hover:bg-navy-50 lg:hidden" aria-label="Buka menu navigasi">
               <Menu className="h-5 w-5" />
@@ -325,7 +334,8 @@ export default function AppLayout() {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="pointer-events-none absolute inset-0 -z-10 hud-grid opacity-60" aria-hidden />
           <Outlet />
         </main>
         <footer className="border-t border-slate-200/70 px-6 py-4 text-center text-xs text-slate-400">

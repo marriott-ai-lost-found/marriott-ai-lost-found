@@ -45,7 +45,7 @@ export default function MyReports() {
         image="/images/hero-resort.jpg"
         eyebrow="Guest Portal · Lost & Found"
         title="My lost reports"
-        subtitle="Lacak laporan kehilangan Anda, lihat kandidat AI, dan ajukan klaim setelah petugas menyetujui kecocokan."
+        subtitle="Lacak laporan kehilangan Anda, lihat kandidat AI, lalu ajukan klaim — petugas memverifikasi bukti sebelum barang dikembalikan."
         actions={
           <Link to="/guest/new">
             <Button variant="gold" icon={<PlusCircle className="h-4 w-4" />}>Report a lost item</Button>

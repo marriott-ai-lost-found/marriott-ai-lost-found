@@ -238,9 +238,9 @@ export default function ReportDetail() {
             </Card>
           )}
 
-          {isGuest && !matches.some((m) => m.review_status === 'approved') && (
+          {isGuest && (
             <p className="px-1 text-xs leading-relaxed text-slate-400">
-              Tombol klaim muncul setelah petugas menyetujui salah satu kandidat. Anda dapat memantau status klaim di halaman{' '}
+              Anda dapat langsung mengajukan klaim pada kandidat yang belum ditolak petugas. Petugas tetap memverifikasi bukti kepemilikan sebelum barang dikembalikan. Pantau status di halaman{' '}
               <Link to="/guest/claims" className="font-medium text-navy-600 hover:underline">Claims &amp; Returns</Link>.
             </p>
           )}

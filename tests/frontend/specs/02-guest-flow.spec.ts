@@ -49,6 +49,8 @@ test.describe.serial('Guest lost & found flow', () => {
     // harus ada minimal satu kartu kandidat dengan skor
     await expect(page.locator('text=/Combined score/i').first()).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('text=/Visual similarity \\(CLIP\\)/i').first()).toBeVisible();
+    // Alur ringkas: tamu bisa langsung klaim kandidat (pending/approved) tanpa menunggu approval kandidat.
+    await expect(page.getByRole('button', { name: 'Submit claim' }).first()).toBeVisible({ timeout: 20_000 });
     await shot(page, '04-report-detail-matches');
     expectNoErrors(errs);
   });
@@ -98,7 +100,7 @@ test.describe.serial('Guest lost & found flow', () => {
       await expect(page.getByText(/Klaim berhasil diajukan/i)).toBeVisible({ timeout: 20_000 });
     }
 
-    await page.getByRole('link', { name: 'Claims & Returns' }).click();
+    await page.getByRole('link', { name: 'Claims & Returns' }).first().click();
     await expect(page).toHaveURL(/\/guest\/claims$/);
     await expect(page.getByRole('heading', { name: 'Claims & returns' })).toBeVisible();
     // Klaim bisa baru dibuat pada run ini, atau sudah ada dari run sebelumnya (spec dirancang idempotent).

@@ -16,9 +16,9 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
   const ringColor = match.match_level === 'high' ? '#059669' : match.match_level === 'medium' ? '#B9975B' : '#64748B';
   const pct = Math.max(0, Math.min(100, combined));
   return (
-    <div className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-gold-200 hover:shadow-lifted">
+    <div className="group holo-frame overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_26px_60px_-28px_rgba(56,189,248,0.55)]">
       <div className="grid gap-0 sm:grid-cols-[210px_1fr]">
-        <div className="relative h-48 bg-gradient-to-br from-navy-100 to-slate-100 sm:h-full sm:min-h-[220px]">
+        <div className="sweep-host relative h-48 overflow-hidden bg-gradient-to-br from-navy-100 to-slate-100 sm:h-full sm:min-h-[220px]">
           {match.found_image_url ? (
             <img src={match.found_image_url} alt={match.found_item_name || 'Found item'} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
           ) : (
@@ -33,7 +33,7 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
           <div className="absolute bottom-3 left-3 flex items-center gap-2.5">
             <div
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-lg"
-              style={{ background: `conic-gradient(${ringColor} ${pct * 3.6}deg, rgba(255,255,255,0.28) 0deg)` }}
+              style={{ background: `conic-gradient(${ringColor} ${pct * 3.6}deg, rgba(255,255,255,0.28) 0deg)`, boxShadow: `0 0 22px 2px ${ringColor}80` }}
               title="Combined similarity"
             >
               <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/95 text-[13px] font-bold tabular-nums text-navy-900">
@@ -99,12 +99,12 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
                 <>
                   {match.active_claim_id ? (
                     <Badge tone="amber">Claim in progress</Badge>
-                  ) : match.review_status === 'approved' && match.found_status !== 'returned' && match.found_status !== 'unclaimed' ? (
+                  ) : match.review_status !== 'rejected' && match.found_status !== 'returned' && match.found_status !== 'unclaimed' ? (
                     <Button size="sm" variant="gold" onClick={() => onClaim(match)}>
                       Submit claim
                     </Button>
-                  ) : match.review_status === 'pending' ? (
-                    <span className="text-xs text-slate-500">Awaiting staff review</span>
+                  ) : match.review_status === 'rejected' ? (
+                    <span className="text-xs text-slate-500">Not a match</span>
                   ) : null}
                 </>
               )}
