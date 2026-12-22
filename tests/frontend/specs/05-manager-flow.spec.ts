@@ -1,58 +1,15 @@
 import { test, expect } from '@playwright/test';
-import * as fs from 'node:fs';
 import { MANAGER, login, expectNoErrors, shot, trackErrors } from './helpers';
 
-test.describe.serial('Global Manager flow', () => {
-  test('global dashboard shows cross-property statistics from database', async ({ page }) => {
+test.describe.serial('Global Manager flow (MVP: properties & assignments)', () => {
+  test('global manager lands directly on property management with data from database', async ({ page }) => {
     const errs = trackErrors(page);
     await login(page, MANAGER);
-    await expect(page).toHaveURL(/\/gm$/);
-    await expect(page.getByRole('heading', { name: 'Global operations' })).toBeVisible();
-    await expect(page.getByText('Reports by country')).toBeVisible();
-    await expect(page.getByText('Recent system activity')).toBeVisible();
-    const statValue = page.locator('.card-base p.tabular-nums').first();
-    await expect(statValue).toBeVisible();
-    const num = Number((await statValue.innerText()).replace(/,/g, ''));
-    expect(num).toBeGreaterThan(0);
-    await shot(page, '22-global-dashboard');
-    expectNoErrors(errs);
-  });
-
-  test('reports & analytics page renders charts, applies filters, and exports CSV', async ({ page }) => {
-    const errs = trackErrors(page);
-    await login(page, MANAGER);
-    await page.getByRole('link', { name: 'Reports & Analytics' }).click();
-    await expect(page).toHaveURL(/\/gm\/reports$/);
-    await expect(page.getByRole('heading', { name: 'Reports & analytics' })).toBeVisible();
-    await expect(page.getByText('Monthly reports')).toBeVisible();
-    await expect(page.getByText('AI matching performance')).toBeVisible();
-    await expect(page.locator('.recharts-responsive-container').first()).toBeVisible({ timeout: 25_000 });
-    await expect(page.getByRole('table').getByText('Bali Nusa Dua Resort & Spa')).toBeVisible();
-    await shot(page, '23-gm-analytics');
-
-    // filter negara Indonesia
-    await page.locator('#flt-country').selectOption('Indonesia');
-    await page.getByRole('button', { name: 'Apply filters' }).click();
-    await expect(page.getByText(/Menghitung analytics/)).toBeHidden({ timeout: 25_000 }).catch(() => undefined);
-    await expect(page.getByRole('table').getByText('Bali Nusa Dua Resort & Spa')).toBeVisible({ timeout: 25_000 });
-    await expect(page.getByRole('table').getByText('Tokyo Ginza Hotel')).toHaveCount(0);
-    await shot(page, '24-gm-analytics-filtered');
-
-    // export CSV
-    const [download] = await Promise.all([
-      page.waitForEvent('download', { timeout: 20_000 }),
-      page.getByRole('button', { name: 'Export CSV' }).click(),
-    ]);
-    expect(download.suggestedFilename()).toMatch(/^marriott-lost-found-report-\d{4}-\d{2}-\d{2}\.csv$/);
-    const filePath = await download.path();
-    const csv = fs.readFileSync(filePath, 'utf8');
-    expect(csv.split('\n')[0]).toContain('property_name,country,city,lost_reports');
-    expect(csv).toContain('Bali Nusa Dua Resort & Spa');
-    expect(csv).not.toContain('Tokyo Ginza Hotel');
-
-    // reset filter
-    await page.getByRole('button', { name: 'Reset' }).click();
-    await expect(page.getByRole('table').getByText('Tokyo Ginza Hotel')).toBeVisible({ timeout: 25_000 });
+    await expect(page).toHaveURL(/\/gm\/properties$/);
+    await expect(page.getByRole('heading', { name: 'Property management' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /Bali Nusa Dua Resort & Spa/ })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('cell', { name: /Tokyo Ginza Hotel/ })).toBeVisible();
+    await shot(page, '22-gm-properties');
     expectNoErrors(errs);
   });
 
@@ -96,31 +53,20 @@ test.describe.serial('Global Manager flow', () => {
     expectNoErrors(errs);
   });
 
-  test('global manager can manage role assignments and view audit logs', async ({ page }) => {
+  test('global manager can review role assignments', async ({ page }) => {
     const errs = trackErrors(page);
     await login(page, MANAGER);
     await page.getByRole('link', { name: 'Users & Roles' }).click();
     await expect(page).toHaveURL(/\/gm\/users$/);
+    await expect(page.getByRole('heading', { name: 'Users & role assignments' })).toBeVisible();
     await page.getByLabel('Filter role').selectOption('admin');
     await expect(page.getByRole('cell', { name: 'admin.bali@marriott-demo.test' })).toBeVisible({ timeout: 20_000 });
-    // buka modal kelola user lalu tutup tanpa perubahan
     await page.getByRole('row', { name: /admin\.bali@marriott-demo\.test/ }).getByRole('button', { name: 'Manage' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading', { name: 'Manage user' })).toBeVisible();
     await expect(dialog.locator('#u-role')).toHaveValue('admin');
     await shot(page, '27-user-management-modal');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
-
-    await page.getByRole('link', { name: 'Audit Logs' }).click();
-    await expect(page).toHaveURL(/\/gm\/audit$/);
-    await expect(page.getByRole('heading', { name: 'Audit logs' })).toBeVisible();
-    await page.getByLabel('Cari audit log').fill('review_claim');
-    await page.getByLabel('Cari audit log').press('Enter');
-    await expect(page.getByText('review_claim').first()).toBeVisible({ timeout: 20_000 });
-    await page.getByLabel('Cari audit log').fill('create_lost_report');
-    await page.getByLabel('Cari audit log').press('Enter');
-    await expect(page.getByText('create_lost_report').first()).toBeVisible({ timeout: 20_000 });
-    await shot(page, '28-audit-logs');
     expectNoErrors(errs);
   });
 });

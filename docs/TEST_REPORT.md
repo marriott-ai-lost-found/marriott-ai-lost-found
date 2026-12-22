@@ -55,7 +55,7 @@ Dijalankan langsung ke Supabase Data API/Storage API memakai JWT akun demo (buka
 
 **Keterbatasan:** dataset kecil buatan penyusun; foto demo berasal dari Wikimedia Commons (lisensi bervariasi); label relevansi bersifat skenario, bukan penilaian petugas nyata; skor visual/teks dipengaruhi kualitas foto contoh; Recall@5 untuk query tanpa item relevan tidak didefinisikan dan dikecualikan.
 
-## 5. E2E Playwright (20 test lulus, 5.4 menit)
+## 5. E2E Playwright (19 test lulus setelah penyederhanaan MVP)
 Semua test memakai browser Chrome nyata dan `trackErrors` yang menggagalkan test bila ada `pageerror`, `console.error`, atau respons `/api/*` berstatus ≥ 400.
 
 | Spec | Test | Cakupan |
@@ -63,9 +63,10 @@ Semua test memakai browser Chrome nyata dan `trackErrors` yang menggagalkan test
 | 01-auth-and-access (4) | redirect unauthenticated, kredensial salah, login guest + role guard + logout, validasi registrasi, forgot password | Auth, protected routes, RBAC routing |
 | 02-guest-flow (4) | buat laporan + upload foto + AI matching otomatis + lihat kandidat & skor; pencarian & filter My Reports; ajukan klaim (validasi minimal karakter → sukses); notifikasi & mark all read | Guest end-to-end |
 | 03-housekeeping-flow (2) | dashboard properti; catat barang temuan + upload foto + validasi; update lokasi penyimpanan; detail; guard akses | Housekeeping |
-| 04-admin-flow (4) | dashboard admin (pending work); daftar laporan terisolasi properti + detail + AI Matches filter level; verifikasi klaim (validasi → approve) + update return hingga Ready for Collection; isolasi admin Jakarta | Admin, claim verification, return management |
-| 05-manager-flow (4) | dashboard global dari DB; Reports & Analytics (chart, filter negara, reset, **export CSV** diverifikasi isinya); CRUD properti; manajemen user (role admin) + audit log | Global Manager |
-| 06-responsive (2) | mobile 390×844: login, dashboard guest tanpa overflow horizontal, drawer sidebar, form laporan; tablet 820×1180: analytics tanpa overflow | Responsive |
+| 03-housekeeping-flow (2) | langsung ke Found items properti (tanpa dashboard); catat barang temuan + upload foto + validasi; update lokasi penyimpanan; detail; guard akses | Housekeeping (MVP) |
+| 04-admin-flow (4) | admin langsung ke AI Matches (review queue, tanpa dashboard); daftar laporan terisolasi properti + detail + filter level; verifikasi klaim (validasi → approve) + update return hingga Ready for Collection; isolasi admin Jakarta | Admin, claim verification, return management |
+| 05-manager-flow (3) | Global Manager langsung ke Property management (data dari DB); CRUD properti; manajemen user (role admin) | Global Manager (MVP) |
+| 06-responsive (2) | mobile 390×844: landing, login, My lost reports tanpa overflow horizontal, drawer sidebar, wizard laporan; tablet 820×1180: Properties tanpa overflow | Responsive |
 
 **Screenshot:** 33 file di `tests/frontend/screenshots/` (login, dashboard tiap role, form, modal, match cards, claim, returns, analytics, properties, users, audit, mobile/tablet). HTML report: `tests/frontend/playwright-report/index.html`.
 
@@ -90,6 +91,12 @@ Semua test memakai browser Chrome nyata dan `trackErrors` yang menggagalkan test
 Setelah elevate desain (landing berfoto, auth glass + quick demo login, hero dashboard, wizard lapor 3 langkah, kartu match dengan ring skor, thumbnail properti) seluruh suite Playwright dijalankan ulang: **20 passed**. Dua bug alur ditemukan & diperbaiki saat redesign:
 - Tombol "Continue" pada wizard berada di posisi DOM yang sama dengan tombol submit langkah 3 sehingga klik Continue dapat langsung men-submit form; diperbaiki dengan `type="button"` eksplisit + guard `submitting`.
 - Test selector statistik & audit log disesuaikan dengan desain baru dan data yang makin banyak (pencarian audit log sebelum assertion).
+
+## 6c. Penyederhanaan MVP (tanpa dashboard untuk pengguna)
+Sesuai arahan, aplikasi difokuskan ke inti: **lapor barang hilang/temuan → AI matching → klaim & pengembalian**.
+- Dihapus dari frontend: GuestDashboard, HkDashboard, AdminDashboard, GlobalDashboard, AnalyticsReports (Recharts), AuditLogs. Route utama tiap role langsung ke halaman tugas: `/guest` → `/guest/reports`, `/hk` → `/hk/found`, `/admin` → `/admin/matches`, `/gm` → `/gm/properties`. Global Manager kini hanya mengelola Properties & Users.
+- Bundle JS: 1.016 kB (gzip 274 kB) → **586 kB (gzip 157 kB)**; aset gambar: ±4,9 MB → **±1,4 MB** (10 gambar).
+- Playwright disesuaikan & dijalankan ulang: **19 passed** (01: 4, 02: 4, 03: 2, 04: 4, 05: 3, 06: 2). Tiga bug alur ditemukan & diperbaiki: (a) tautan sidebar "Record Found Item" (`/hk/found?new=1`) tidak membuka modal saat sudah berada di `/hk/found` — efek kini bereaksi terhadap query param; (b) peringatan React `fetchPriority` pada gambar landing dihapus; (c) race kondisi saat filter/pencarian diganti cepat di My Reports (respons lama menimpa hasil filter baru) — ditambahkan penomoran urutan request (`requestSeq`).
 
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell

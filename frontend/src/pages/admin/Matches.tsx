@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Eye, Search, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -6,7 +6,8 @@ import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import type { MatchResult, Paged, Property } from '../../types';
 import { formatPercent, matchLevelTone, MATCH_LEVEL_LABELS, REVIEW_LABELS, reviewTone, timeAgo } from '../../lib/format';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, PageHeader, Pagination, Select } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, TableSkeleton, Pagination, Select } from '../../components/ui';
+import HeroBanner from '../../components/HeroBanner';
 
 const PER_PAGE = 10;
 
@@ -59,10 +60,13 @@ export default function MatchesPage() {
   };
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        size="sm"
+        image="/images/hero-lobby.jpg"
+        eyebrow="Lost & Found Admin · Review queue"
         title="AI matching results"
-        subtitle="Skor visual (CLIP), teks (multilingual Sentence Transformers), dan gabungan. AI hanya memberi rekomendasi — keputusan kepemilikan tetap oleh petugas."
+        subtitle="Setujui kandidat yang meyakinkan agar tamu dapat mengajukan klaim, atau tolak yang tidak sesuai. AI hanya merekomendasikan — keputusan tetap oleh petugas."
       />
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center">
@@ -98,7 +102,7 @@ export default function MatchesPage() {
         </div>
 
         {loading ? (
-          <LoadingBlock />
+          <TableSkeleton />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : !data || data.items.length === 0 ? (

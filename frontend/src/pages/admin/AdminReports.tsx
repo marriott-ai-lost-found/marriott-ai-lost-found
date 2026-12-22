@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Search, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import type { LostReport, Paged, Property } from '../../types';
 import { REPORT_STATUS_LABELS, formatDate, formatPercent, reportStatusTone } from '../../lib/format';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, PageHeader, Pagination, Select } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, TableSkeleton, PageHeader, Pagination, Select } from '../../components/ui';
 
 const PER_PAGE = 10;
 
@@ -73,7 +73,7 @@ export default function AdminReports() {
         </div>
 
         {loading ? (
-          <LoadingBlock />
+          <TableSkeleton />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : !data || data.items.length === 0 ? (

@@ -6,11 +6,26 @@ Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas propert
 
 ---
 
-## 0. Tampilan & Alur Pengguna
+## 0. Fokus MVP (Sederhana & Ringan)
 
-- **Landing page publik** (`/`) dengan hero foto resort, preview kartu AI match ilustratif, fitur bergambar, alur 5 langkah, dan showcase 6 properti (foto Bali, Jakarta, Singapore, Tokyo, Sydney, London).
+Aplikasi ini sengaja dibuat **sempit tetapi tuntas** untuk kebutuhan inti: **melaporkan barang hilang/temuan dan mencarinya kembali lewat AI matching**. Tidak ada dashboard statistik, grafik, atau analitik di area pengguna.
+
+| Role | Halaman (langsung setelah login) | Tugas inti |
+|---|---|---|
+| **Guest** | `/guest/reports` (My lost reports) | Lapor barang hilang (wizard 3 langkah) → lihat kandidat AI → ajukan klaim → lacak pengembalian |
+| **Housekeeping** | `/hk/found` (Found items) | Catat barang temuan + foto, perbarui lokasi & status penyimpanan |
+| **Admin** | `/admin/matches` (AI matching results) | Setujui/tolak kandidat, verifikasi klaim, proses pengembalian, kelola barang temuan & laporan |
+| **Global Manager** | `/gm/properties` | Kelola properti & penugasan role staf (tanpa dashboard) |
+
+Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashboard/analytics/audit yang lama sudah dihapus dari frontend (backend tetap menyimpan endpoint-nya, tidak dipakai UI).
+
+**Ringan:** bundle JS turun dari ±1.016 kB (gzip 274 kB) menjadi ±586 kB (gzip 157 kB) dengan menghapus Recharts & halaman dashboard; total aset foto turun dari ±4,9 MB menjadi ±1,4 MB (10 gambar di-resize & dikompres); `recharts` dihapus dari dependensi.
+
+## 0b. Tampilan & Alur Pengguna
+
+- **Landing page publik ringan** (`/`) dengan hero foto resort, preview kartu AI match ilustratif, alur inti 3 langkah (Lapor → Dicocokkan AI → Verifikasi & kembali), dan showcase 6 properti (foto Bali, Jakarta, Singapore, Tokyo, Sydney, London).
 - **Auth berfoto**: latar hotel/resort dengan overlay navy sinematik, kartu kaca (glassmorphism), dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
-- **Dashboard tiap role** memakai hero banner berfoto + chip statistik kaca, kartu statistik bergradien, thumbnail foto properti, dan animasi halus (ken-burns, float, fade-up).
+- **Halaman tugas tiap role** memakai hero banner berfoto yang ringkas (tanpa dashboard): Guest di My lost reports, Housekeeping di Found items, Admin di AI matching results, Global Manager di Property management. Thumbnail foto properti dan animasi halus (float, fade-up) tetap dipertahankan.
 - **Wizard lapor barang hilang 3 langkah** (Item details → Where & when → Photo & contact) dengan indikator progres, validasi per langkah, live summary, dan penjelasan pipeline AI. Klik "Continue" tidak lagi memicu submit dini (bug tombol berganti fungsi di posisi yang sama sudah diperbaiki).
 - **Kartu AI match** menampilkan foto barang temuan (guest hanya melihat foto kandidat match laporannya), ring skor gabungan, bar skor visual/teks, dan aksi klaim/review.
 - Aset foto: `frontend/public/images/` (Unsplash, untuk demo akademik) — dapat diunduh ulang dengan `python frontend/scripts/fetch_images.py`. Jika gambar tidak tersedia, komponen jatuh ke gradien navy–gold.
@@ -263,7 +278,7 @@ python ai-service/evaluation/evaluate.py
 |---|---|
 | Unit test engine AI | **15 passed** |
 | Security RLS + Storage | **17 passed** |
-| E2E Playwright (4 role + responsive) | **20 passed** (5,4 menit), 33 screenshot |
+| E2E Playwright (4 role + responsive, pasca penyederhanaan MVP) | **19 passed**, screenshot di `tests/frontend/screenshots/` |
 | Frontend `tsc --noEmit` + `npm run build` | lulus |
 | Evaluasi AI | Precision@5 0.16 (maks 0.20), Recall@5 1.00, Top-1 Accuracy 1.00, FMR@medium 1.22%, FMR@high 0.00% |
 

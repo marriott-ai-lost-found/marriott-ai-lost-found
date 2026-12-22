@@ -39,7 +39,6 @@ function navForRole(role: Role): NavItem[] {
   switch (role) {
     case 'guest':
       return [
-        { to: '/guest', label: 'Dashboard', icon: <LayoutDashboard className={iconClass} />, end: true },
         { to: '/guest/new', label: 'Report Lost Item', icon: <PlusCircle className={iconClass} /> },
         { to: '/guest/reports', label: 'My Reports', icon: <ClipboardList className={iconClass} /> },
         { to: '/guest/claims', label: 'Claims & Returns', icon: <PackageSearch className={iconClass} /> },
@@ -47,32 +46,25 @@ function navForRole(role: Role): NavItem[] {
       ];
     case 'housekeeping':
       return [
-        { to: '/hk', label: 'Dashboard', icon: <LayoutDashboard className={iconClass} />, end: true },
-        { to: '/hk/found', label: 'Found Items', icon: <PackageSearch className={iconClass} /> },
+        { to: '/hk/found', label: 'Found Items', icon: <PackageSearch className={iconClass} />, end: true },
         { to: '/hk/found?new=1', label: 'Record Found Item', icon: <PackagePlus className={iconClass} /> },
         notifications,
       ];
     case 'admin':
       return [
-        { to: '/admin', label: 'Dashboard', icon: <LayoutDashboard className={iconClass} />, end: true },
-        { to: '/admin/reports', label: 'Lost Reports', icon: <ClipboardList className={iconClass} /> },
         { to: '/admin/matches', label: 'AI Matches', icon: <Sparkles className={iconClass} /> },
         { to: '/admin/claims', label: 'Claims', icon: <ClipboardCheck className={iconClass} /> },
         { to: '/admin/returns', label: 'Returns', icon: <Package className={iconClass} /> },
+        { to: '/admin/reports', label: 'Lost Reports', icon: <ClipboardList className={iconClass} /> },
         { to: '/admin/found', label: 'Found Items', icon: <PackageSearch className={iconClass} /> },
         notifications,
       ];
     case 'global_manager':
       return [
-        { to: '/gm', label: 'Global Dashboard', icon: <LayoutDashboard className={iconClass} />, end: true },
-        { to: '/gm/reports', label: 'Reports & Analytics', icon: <FileSearch className={iconClass} /> },
-        { to: '/admin/reports', label: 'Lost Reports', icon: <ClipboardList className={iconClass} /> },
-        { to: '/admin/matches', label: 'AI Matches', icon: <Sparkles className={iconClass} /> },
-        { to: '/admin/claims', label: 'Claims', icon: <ClipboardCheck className={iconClass} /> },
-        { to: '/admin/returns', label: 'Returns', icon: <Package className={iconClass} /> },
         { to: '/gm/properties', label: 'Properties', icon: <Building2 className={iconClass} /> },
         { to: '/gm/users', label: 'Users & Roles', icon: <UserCog className={iconClass} /> },
-        { to: '/gm/audit', label: 'Audit Logs', icon: <History className={iconClass} /> },
+        { to: '/admin/matches', label: 'AI Matches', icon: <Sparkles className={iconClass} /> },
+        { to: '/admin/claims', label: 'Claims', icon: <ClipboardCheck className={iconClass} /> },
         notifications,
       ];
     default:

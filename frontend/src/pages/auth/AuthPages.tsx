@@ -81,7 +81,7 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
               ))}
             </div>
             <div className="mt-8 flex gap-3">
-              {['/images/hero-resort.jpg', '/images/hero-suite.jpg', '/images/hero-dining.jpg', '/images/hero-hotel-night.jpg'].map((src, i) => (
+              {['/images/hero-resort.jpg', '/images/hero-suite.jpg', '/images/hero-hotel-night.jpg', '/images/hero-lobby.jpg'].map((src, i) => (
                 <div key={src} className={cn('h-20 w-20 overflow-hidden rounded-2xl border-2 border-white/20 shadow-lifted', i === 1 && 'h-24 w-24 -translate-y-2')}>
                   <img src={src} alt="" className="h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).parentElement!.style.display = 'none')} />
                 </div>

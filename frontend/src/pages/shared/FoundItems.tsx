@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Eye, MapPin, PackagePlus, Pencil, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -6,7 +6,9 @@ import { useToast } from '../../context/ToastContext';
 import { api, ApiError } from '../../lib/api';
 import type { FoundItem, Paged, Property } from '../../types';
 import { CATEGORIES, FOUND_STATUS_LABELS, formatDate, formatDateTime, foundStatusTone } from '../../lib/format';
-import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, ImageUpload, Input, LoadingBlock, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
+import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, ImageUpload, Input, LoadingBlock, TableSkeleton, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
+import HeroBanner from '../../components/HeroBanner';
+import { propertyImagePath } from '../../components/PropertyImage';
 
 const PER_PAGE = 8;
 const emptyForm = { item_name: '', category: '', description: '', color: '', brand: '', found_date: '', found_location: '', storage_location: '' };
@@ -59,14 +61,18 @@ export default function FoundItemsPage({ mode }: { mode: 'housekeeping' | 'admin
     if (user?.role === 'global_manager') api.get<{ items: Property[] }>('/properties').then((d) => setProperties(d.items)).catch(() => undefined);
   }, [user?.role]);
 
+  // Buka modal "Record found item" setiap kali URL memiliki ?new=1.
+  // Penting: bereaksi terhadap perubahan query param, karena housekeeping kini mendarat
+  // langsung di /hk/found sehingga tautan sidebar hanya mengubah query tanpa remount.
   useEffect(() => {
     if (params.get('new') === '1') {
+      setErrors({});
       setCreateOpen(true);
-      params.delete('new');
-      setParams(params, { replace: true });
+      const next = new URLSearchParams(params);
+      next.delete('new');
+      setParams(next, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [params, setParams]);
 
   const submitCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,21 +142,28 @@ export default function FoundItemsPage({ mode }: { mode: 'housekeeping' | 'admin
     return Object.entries(FOUND_STATUS_LABELS).filter(([k]) => ['stored', 'unclaimed'].includes(k) || k === detailStatus);
   }, [canEditStatusAll, detail?.status]);
 
-  const title = mode === 'housekeeping' ? 'Found items' : 'Found items';
-
   return (
-    <div className="animate-fade-in">
-      <PageHeader
-        title={title}
-        subtitle={mode === 'housekeeping' ? 'Barang temuan yang tercatat di properti Anda.' : 'Barang temuan pada properti yang ditugaskan dan seluruh properti (Global Manager).'}
-        actions={
-          mode === 'housekeeping' ? (
+    <div className="animate-fade-in space-y-6">
+      {mode === 'housekeeping' ? (
+        <HeroBanner
+          size="sm"
+          image={propertyImagePath(user?.property_code)}
+          eyebrow={`Housekeeping · ${user?.property_name ?? 'Properti Anda'}`}
+          title="Found items"
+          subtitle="Catat barang temuan dengan foto dan deskripsi yang jelas, lalu perbarui lokasi penyimpanannya."
+          actions={
             <Button variant="gold" icon={<PackagePlus className="h-4 w-4" />} onClick={() => { setErrors({}); setCreateOpen(true); }}>
               Record found item
             </Button>
-          ) : undefined
-        }
-      />
+          }
+        />
+      ) : (
+        <PageHeader
+          eyebrow="Lost & Found Admin · Inventory"
+          title="Found items"
+          subtitle="Barang temuan pada properti yang ditugaskan dan seluruh properti (Global Manager)."
+        />
+      )}
 
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
@@ -178,7 +191,7 @@ export default function FoundItemsPage({ mode }: { mode: 'housekeeping' | 'admin
         </div>
 
         {loading ? (
-          <LoadingBlock />
+          <TableSkeleton />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : !data || data.items.length === 0 ? (

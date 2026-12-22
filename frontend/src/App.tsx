@@ -1,27 +1,21 @@
 import { useEffect } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import Landing from './pages/Landing';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/auth/AuthPages';
-import GuestDashboard from './pages/guest/GuestDashboard';
 import NewReport from './pages/guest/NewReport';
 import MyReports from './pages/guest/MyReports';
 import ReportDetail from './pages/guest/ReportDetail';
 import MyClaims from './pages/guest/MyClaims';
-import HkDashboard from './pages/housekeeping/HkDashboard';
 import FoundItemsPage from './pages/shared/FoundItems';
-import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminReports from './pages/admin/AdminReports';
 import MatchesPage from './pages/admin/Matches';
 import ClaimsPage from './pages/admin/Claims';
 import ReturnsPage from './pages/admin/Returns';
-import GlobalDashboard from './pages/gm/GlobalDashboard';
-import AnalyticsReports from './pages/gm/AnalyticsReports';
 import PropertiesPage from './pages/gm/Properties';
 import UsersPage from './pages/gm/Users';
-import AuditLogs from './pages/gm/AuditLogs';
 import NotificationsPage from './pages/shared/Notifications';
 import { Button } from './components/ui';
 
@@ -40,7 +34,7 @@ function NotFound() {
       <p className="mt-6 font-display text-5xl font-semibold text-navy-900">404</p>
       <h1 className="mt-2 text-lg font-semibold text-navy-900">Halaman tidak ditemukan</h1>
       <p className="mt-1 max-w-sm text-sm text-slate-500">Halaman yang Anda cari tidak tersedia atau Anda tidak memiliki akses ke alamat tersebut.</p>
-      <Link to="/" className="mt-6"><Button>Back to dashboard</Button></Link>
+      <Link to="/" className="mt-6"><Button>Back to home</Button></Link>
     </div>
   );
 }
@@ -57,36 +51,31 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-          {/* Guest */}
-          <Route path="/guest" element={<ProtectedRoute roles={['guest']}><GuestDashboard /></ProtectedRoute>} />
+          {/* Guest — fokus: lapor barang hilang, lihat kandidat AI, klaim & lacak pengembalian */}
+          <Route path="/guest" element={<Navigate to="/guest/reports" replace />} />
           <Route path="/guest/new" element={<ProtectedRoute roles={['guest']}><NewReport /></ProtectedRoute>} />
           <Route path="/guest/reports" element={<ProtectedRoute roles={['guest']}><MyReports /></ProtectedRoute>} />
+          <Route path="/guest/reports/:id" element={<ProtectedRoute roles={['guest']}><ReportDetail /></ProtectedRoute>} />
           <Route path="/guest/claims" element={<ProtectedRoute roles={['guest']}><MyClaims /></ProtectedRoute>} />
 
-          {/* Shared report detail (guest/own, admin & GM property scope) */}
-          <Route path="/guest/reports/:id" element={<ProtectedRoute roles={['guest']}><ReportDetail /></ProtectedRoute>} />
-          <Route path="/admin/reports/:id" element={<ProtectedRoute roles={['admin', 'global_manager']}><ReportDetail /></ProtectedRoute>} />
-
-          {/* Housekeeping */}
-          <Route path="/hk" element={<ProtectedRoute roles={['housekeeping']}><HkDashboard /></ProtectedRoute>} />
+          {/* Housekeeping — fokus: catat barang temuan */}
+          <Route path="/hk" element={<Navigate to="/hk/found" replace />} />
           <Route path="/hk/found" element={<ProtectedRoute roles={['housekeeping']}><FoundItemsPage mode="housekeeping" /></ProtectedRoute>} />
 
-          {/* Admin */}
-          <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+          {/* Admin — fokus: tinjau kandidat AI, verifikasi klaim, proses pengembalian */}
+          <Route path="/admin" element={<Navigate to="/admin/matches" replace />} />
           <Route path="/admin/reports" element={<ProtectedRoute roles={['admin', 'global_manager']}><AdminReports /></ProtectedRoute>} />
+          <Route path="/admin/reports/:id" element={<ProtectedRoute roles={['admin', 'global_manager']}><ReportDetail /></ProtectedRoute>} />
           <Route path="/admin/matches" element={<ProtectedRoute roles={['admin', 'global_manager']}><MatchesPage /></ProtectedRoute>} />
           <Route path="/admin/claims" element={<ProtectedRoute roles={['admin', 'global_manager']}><ClaimsPage /></ProtectedRoute>} />
           <Route path="/admin/returns" element={<ProtectedRoute roles={['admin', 'global_manager']}><ReturnsPage /></ProtectedRoute>} />
           <Route path="/admin/found" element={<ProtectedRoute roles={['admin', 'global_manager']}><FoundItemsPage mode="admin" /></ProtectedRoute>} />
 
-          {/* Global Manager */}
-          <Route path="/gm" element={<ProtectedRoute roles={['global_manager']}><GlobalDashboard /></ProtectedRoute>} />
-          <Route path="/gm/reports" element={<ProtectedRoute roles={['global_manager']}><AnalyticsReports /></ProtectedRoute>} />
+          {/* Global Manager — fokus: kelola properti & penugasan staf */}
+          <Route path="/gm" element={<Navigate to="/gm/properties" replace />} />
           <Route path="/gm/properties" element={<ProtectedRoute roles={['global_manager']}><PropertiesPage /></ProtectedRoute>} />
           <Route path="/gm/users" element={<ProtectedRoute roles={['global_manager']}><UsersPage /></ProtectedRoute>} />
-          <Route path="/gm/audit" element={<ProtectedRoute roles={['global_manager']}><AuditLogs /></ProtectedRoute>} />
 
-          {/* Notifications */}
           <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
 

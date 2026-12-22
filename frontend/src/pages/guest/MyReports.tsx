@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusCircle, Search, Sparkles } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { LostReport, Paged } from '../../types';
 import { REPORT_STATUS_LABELS, formatDate, formatPercent, reportStatusTone } from '../../lib/format';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, PageHeader, Pagination, Select } from '../../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingBlock, TableSkeleton, Pagination, Select } from '../../components/ui';
+import HeroBanner from '../../components/HeroBanner';
 
 const PER_PAGE = 8;
 
@@ -17,15 +18,19 @@ export default function MyReports() {
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
 
+  // Cegah respons lama menimpa hasil filter yang lebih baru (mis. saat filter diganti cepat).
+  const requestSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await api.get<Paged<LostReport>>('/lost-reports', { page, per_page: PER_PAGE, status, search: appliedSearch }));
+      const result = await api.get<Paged<LostReport>>('/lost-reports', { page, per_page: PER_PAGE, status, search: appliedSearch });
+      if (seq === requestSeq.current) setData(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memuat laporan');
+      if (seq === requestSeq.current) setError(err instanceof Error ? err.message : 'Gagal memuat laporan');
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [page, status, appliedSearch]);
 
@@ -34,13 +39,16 @@ export default function MyReports() {
   }, [load]);
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        size="sm"
+        image="/images/hero-resort.jpg"
+        eyebrow="Guest Portal · Lost & Found"
         title="My lost reports"
-        subtitle="Semua laporan kehilangan yang pernah Anda buat beserta statusnya."
+        subtitle="Lacak laporan kehilangan Anda, lihat kandidat AI, dan ajukan klaim setelah petugas menyetujui kecocokan."
         actions={
           <Link to="/guest/new">
-            <Button variant="gold" icon={<PlusCircle className="h-4 w-4" />}>New report</Button>
+            <Button variant="gold" icon={<PlusCircle className="h-4 w-4" />}>Report a lost item</Button>
           </Link>
         }
       />
@@ -75,7 +83,7 @@ export default function MyReports() {
         </div>
 
         {loading ? (
-          <LoadingBlock />
+          <TableSkeleton />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : !data || data.items.length === 0 ? (

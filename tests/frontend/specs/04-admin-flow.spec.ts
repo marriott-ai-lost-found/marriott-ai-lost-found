@@ -2,15 +2,15 @@
 import { ADMIN_BALI, ADMIN_JKT, login, expectNoErrors, shot, trackErrors } from './helpers';
 
 test.describe.serial('Admin verification flow', () => {
-  test('admin sees property dashboard with pending work', async ({ page }) => {
+  test('admin lands directly on AI matches review queue', async ({ page }) => {
     const errs = trackErrors(page);
     await login(page, ADMIN_BALI);
-    await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole('heading', { name: 'Property operations' })).toBeVisible();
-    await expect(page.getByText('Bali Nusa Dua Resort & Spa').first()).toBeVisible();
-    await expect(page.getByText('AI matches awaiting review')).toBeVisible();
-    await expect(page.getByText('Claims awaiting verification')).toBeVisible();
-    await shot(page, '13-admin-dashboard');
+    await expect(page).toHaveURL(/\/admin\/matches$/);
+    await expect(page.getByRole('heading', { name: 'AI matching results' })).toBeVisible();
+    await expect(page.getByText(/Lost & Found Admin · Review queue/i)).toBeVisible();
+    // Sidebar tidak lagi memuat dashboard/analytics untuk admin
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toHaveCount(0);
+    await shot(page, '13-admin-matches-home');
     expectNoErrors(errs);
   });
 
@@ -39,7 +39,7 @@ test.describe.serial('Admin verification flow', () => {
 
     await page.getByRole('link', { name: 'AI Matches' }).click();
     await expect(page).toHaveURL(/\/admin\/matches$/);
-    await expect(page.getByText('AI matching results')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'AI matching results' })).toBeVisible();
     await page.getByLabel('Filter level').selectOption('high');
     await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 20_000 });
     await shot(page, '16-admin-matches');
@@ -112,9 +112,9 @@ test.describe.serial('Admin verification flow', () => {
     await expect(page.getByRole('row', { name: /Silver wristwatch/ })).toHaveCount(0);
     await shot(page, '21-admin-jakarta-claims');
 
-    // Global manager-only route diarahkan kembali ke dashboard admin
+    // Global manager-only route diarahkan kembali ke halaman utama admin (review queue)
     await page.goto('/gm/users');
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/admin\/matches$/);
     expectNoErrors(errs);
   });
 });

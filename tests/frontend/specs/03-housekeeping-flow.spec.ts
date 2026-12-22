@@ -5,13 +5,13 @@ const uniqueSuffix = Date.now().toString().slice(-6);
 const itemName = `Test travel adapter hitam ${uniqueSuffix}`;
 
 test.describe.serial('Housekeeping flow', () => {
-  test('housekeeping sees property dashboard', async ({ page }) => {
+  test('housekeeping lands directly on found items for their property', async ({ page }) => {
     const errs = trackErrors(page);
     await login(page, HK_BALI);
-    await expect(page).toHaveURL(/\/hk$/);
-    await expect(page.getByRole('heading', { name: 'Housekeeping workspace' })).toBeVisible();
-    await expect(page.getByText('Bali Nusa Dua Resort & Spa').first()).toBeVisible();
-    await shot(page, '09-housekeeping-dashboard');
+    await expect(page).toHaveURL(/\/hk\/found$/);
+    await expect(page.getByRole('heading', { name: 'Found items' })).toBeVisible();
+    await expect(page.getByText(/Bali Nusa Dua Resort & Spa/).first()).toBeVisible();
+    await shot(page, '09-housekeeping-found-items');
     expectNoErrors(errs);
   });
 
@@ -67,9 +67,9 @@ test.describe.serial('Housekeeping flow', () => {
     await shot(page, '12-found-item-detail');
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
 
-    // guest tidak boleh mengakses halaman housekeeping
+    // housekeeping tidak boleh mengakses halaman admin
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/hk$/);
+    await expect(page).toHaveURL(/\/hk\/found$/);
     expectNoErrors(errs);
   });
 });

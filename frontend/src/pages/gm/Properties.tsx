@@ -4,8 +4,9 @@ import { useToast } from '../../context/ToastContext';
 import { api, ApiError } from '../../lib/api';
 import type { Property } from '../../types';
 import { formatDate } from '../../lib/format';
-import { Button, Card, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, PageHeader, Textarea } from '../../components/ui';
+import { Button, Card, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, Textarea } from '../../components/ui';
 import PropertyImage from '../../components/PropertyImage';
+import HeroBanner from '../../components/HeroBanner';
 
 interface FormState { property_name: string; property_code: string; country: string; city: string; address: string; timezone: string }
 const EMPTY: FormState = { property_name: '', property_code: '', country: '', city: '', address: '', timezone: '' };
@@ -103,11 +104,13 @@ export default function PropertiesPage() {
   };
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        size="sm"
+        image="/images/hero-hotel-night.jpg"
         eyebrow="Global Manager · Network"
         title="Property management"
-        subtitle="Kelola informasi properti dalam cakupan prototipe: nama, kode, negara, kota, alamat, dan zona waktu."
+        subtitle="Kelola properti dalam cakupan prototipe: nama, kode, negara, kota, alamat, dan zona waktu."
         actions={<Button variant="gold" icon={<Plus className="h-4 w-4" />} onClick={openCreate}>Add property</Button>}
       />
       <Card>

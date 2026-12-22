@@ -78,7 +78,7 @@ export default function UsersPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="Users & role assignments" subtitle="Tetapkan role dan properti pengguna. Role staf tidak pernah dapat diberikan lewat pendaftaran publik — hanya melalui fungsi berwenang ini." />
+      <PageHeader eyebrow="Global Manager · Access" title="Users & role assignments" subtitle="Tetapkan role dan properti pengguna. Role staf tidak pernah dapat diberikan lewat pendaftaran publik — hanya melalui fungsi berwenang ini." />
       <Card>
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
           <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); setPage(1); setAppliedSearch(search.trim()); }}>

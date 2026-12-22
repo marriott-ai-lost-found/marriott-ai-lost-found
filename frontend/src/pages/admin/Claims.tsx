@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Check, ClipboardCheck, Eye, Search, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import type { Claim, Paged, Property } from '../../types';
 import { CLAIM_STATUS_LABELS, claimStatusTone, cn, formatDateTime, RETURN_STATUS_LABELS, returnStatusTone } from '../../lib/format';
-import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
+import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, Input, LoadingBlock, TableSkeleton, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
 
 const PER_PAGE = 10;
 
@@ -113,7 +113,7 @@ export default function ClaimsPage() {
         </div>
 
         {loading ? (
-          <LoadingBlock />
+          <TableSkeleton />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : !data || data.items.length === 0 ? (

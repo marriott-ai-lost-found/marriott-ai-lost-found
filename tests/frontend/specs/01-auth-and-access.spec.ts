@@ -23,17 +23,17 @@ test.describe('Authentication & route protection', () => {
     await page.goto('/login');
     await shot(page, '01-login-desktop');
     await login(page, GUEST);
-    await expect(page).toHaveURL(/\/guest$/);
-    await expect(page.getByRole('heading', { name: /Good day, Ayu/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/guest\/reports$/);
+    await expect(page.getByRole('heading', { name: 'My lost reports' })).toBeVisible();
     await shot(page, '02-guest-dashboard');
 
     // Role guard: guest tidak boleh membuka halaman admin / global manager
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/guest$/);
-    await page.goto('/gm/reports');
-    await expect(page).toHaveURL(/\/guest$/);
+    await expect(page).toHaveURL(/\/guest\/reports$/);
+    await page.goto('/gm/users');
+    await expect(page).toHaveURL(/\/guest\/reports$/);
     await page.goto('/admin/claims');
-    await expect(page).toHaveURL(/\/guest$/);
+    await expect(page).toHaveURL(/\/guest\/reports$/);
 
     await logout(page);
     await expect(page).toHaveURL(/\/login$/);
