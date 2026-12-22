@@ -8,11 +8,11 @@ Tanggal pengujian: 22 Desember 2026 · Lingkungan: Windows, Python 3.12.10, Node
 |---|---|---|
 | Unit test AI engine | `pytest tests/backend -q` | **15 passed** |
 | Security (RLS + Storage) | `pytest tests/security -q` | **17 passed** |
-| E2E Playwright (4 role + responsive) | `cd tests/frontend && npx playwright test` | **20 passed** (5.4 menit) |
-| Frontend typecheck & build | `npx tsc --noEmit && npm run build` | **lulus** (hanya peringatan ukuran chunk) |
+| E2E Playwright (4 role + responsive) | `cd tests/frontend && npx playwright test` | **19 passed** (versi MVP saat ini; 20 tes pada iterasi awal sebelum dashboard dihapus) |
+| Frontend typecheck & build | `npx tsc --noEmit && npm run build` | **lulus** |
 | Evaluasi AI berlabel | `python ai-service/evaluation/evaluate.py` | lihat §4 |
 
-Total: **32 pytest + 20 Playwright = 52 pengujian lulus**, 0 gagal.
+Total terkini: **32 pytest + 19 Playwright = 51 pengujian lulus**, 0 gagal.
 
 ## 2. Unit Test Engine AI (`tests/backend/test_scoring.py`)
 15 test lulus: cosine similarity (identik/ortogonal/vektor nol/None), konversi persen & clamp, rumus gabungan contoh PRD (90 & 95 → 92.0), normalisasi bobot saat salah satu modalitas tidak tersedia, bobot kustom (0.5/0.5, 0.8/0.2), validasi bobot tidak valid, ambang klasifikasi (100/85/84.99/65/64.99/0/None), peringkat & ambang kustom, kandidat tanpa gambar (teks saja).

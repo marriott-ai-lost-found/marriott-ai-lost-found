@@ -19,7 +19,10 @@ body{background:#dfe5ec;font-family:'Segoe UI',system-ui,-apple-system,Arial,san
 .page{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;padding:12mm 14mm 14mm;page-break-after:always;margin:0 auto}
 .page:last-child{page-break-after:auto}
 .pfoot{position:absolute;left:14mm;right:14mm;bottom:5.5mm;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E2E8F0;padding-top:1.8mm;font-size:7pt;color:#64748B}
-.page.dense{font-size:8.25pt;line-height:1.4;padding:10.5mm 13mm 12mm}
+.page.dense{font-size:8.25pt;line-height:1.4;padding:12mm 13mm 12mm}
+.page.dense::after{content:"";position:absolute;left:0;top:0;height:2.6mm;width:100%;background:linear-gradient(90deg,#14263D 0 56%,#9E7C45 56% 70%,#E7CFA0 70% 100%)}
+.tourhead{display:flex;align-items:center;gap:2.4mm;margin-bottom:1.2mm}
+.tourno{font-family:Georgia,serif;font-size:20pt;font-weight:700;color:#E7CFA0;line-height:1;text-shadow:0 1px 0 rgba(20,38,61,.25)}
 .page.dense .pfoot{left:13mm;right:13mm;bottom:5mm;font-size:6.6pt}
 .page.dense h2.sec{font-size:15.2pt;margin-bottom:.8mm}
 .page.dense .goldline{margin:.8mm 0 2mm;width:18mm}
@@ -46,6 +49,9 @@ body{background:#dfe5ec;font-family:'Segoe UI',system-ui,-apple-system,Arial,san
 .page.dense .navybox{padding:2.2mm 2.8mm}
 .page.dense .navybox p{font-size:7.7pt}
 .page.dense .texttiny{font-size:6.8pt}
+.contrib{display:grid;grid-template-columns:1fr 1fr;gap:1mm 5mm;font-size:7.35pt;line-height:1.38;color:#334155}
+.contrib div{border-left:2px solid #D5BB85;padding-left:2mm}
+.contrib b{color:#14263D}
 .pfoot b{color:#14263D;letter-spacing:.04em}
 .kicker{font-size:7.2pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#9E7C45;margin:0 0 1mm}
 h2.sec{font-family:Georgia,'Times New Roman',serif;font-size:18.5pt;color:#14263D;margin:0 0 1.2mm;line-height:1.12}
@@ -125,13 +131,13 @@ table.tbl tr:nth-child(even) td{background:#F8FAFC}
 
 def page(inner: str, foot: str, label: str, cls: str = "") -> str:
     return f"""<section class="page {cls}">{inner}
-  <div class="pfoot"><span>Marriott Bonvoy · AI Lost &amp; Found Matching System — Laporan Proyek UAS AI dalam Bisnis</span><b>{foot} · {label}</b></div>
+  <div class="pfoot"><span>Marriott Bonvoy · AI Lost &amp; Found Matching System — Laporan Proyek · AI dalam Bisnis · 2026</span><b>{(foot.replace('Halaman', 'Hal.') + ' / 15') if foot.startswith('Halaman') else (foot + ' · ' + label)}</b></div>
 </section>"""
 
 
 def shot_section(title: str, meta: list[tuple[str, str]], body: str) -> str:
     tags = "".join(f'<span class="tag {t}">{x}</span>' for t, x in meta)
-    return f'<p class="kicker">Bagian 2 · Aplikasi — Screenshot &amp; Penjelasan</p><h2 class="sec">{title}</h2><div class="goldline"></div><div class="sect-meta">{tags}</div>{body}'
+    return f'<p class="kicker">Tur Aplikasi — Tampilan Nyata &amp; Penjelasannya</p><h2 class="sec">{title}</h2><div class="goldline"></div><div class="sect-meta">{tags}</div>{body}'
 
 
 def shot_card(lab: str, img: str, cap: str) -> str:
@@ -145,12 +151,12 @@ cover = """
   <div class="in">
     <img src="../frontend/public/images/marriott-wordmark-gold.svg" alt="Marriott Bonvoy" style="height:13mm;width:auto;align-self:flex-start">
     <div style="font:700 7.6pt 'Segoe UI';letter-spacing:.42em;text-transform:uppercase;color:#D5BB85;margin-top:1.6mm">Bonvoy · Lost &amp; Found AI Matching</div>
-    <h1>Laporan Proyek UAS<br><em>AI Lost &amp; Found Matching System</em></h1>
+    <h1>Menemukan Kembali<br><em>yang Hilang</em></h1>
     <div class="rule"></div>
-    <p class="sub">Membangun sistem informasi Lost &amp; Found lintas properti berbasis Computer Vision (CLIP) dan Natural Language Processing multibahasa untuk Marriott International bersama AI coding agent.</p>
+    <p class="sub">Laporan proyek <b>Marriott Bonvoy AI Lost &amp; Found Matching System</b> — merancang mesin pencari barang hilang lintas properti dengan Computer Vision dan NLP multibahasa, dikembangkan bersama AI coding agent.</p>
     <div class="meta">
-      <div><span>Mata Kuliah</span>AI dalam Bisnis — Ujian Akhir Semester (Proyek Individu)</div>
-      <div><span>Jenis Sistem</span>Opsi A — Sistem Informasi dengan Fitur AI</div>
+      <div><span>Mata Kuliah</span>AI dalam Bisnis · Proyek Individu · 2026</div>
+      <div><span>Pendekatan</span>Sistem informasi dengan fitur AI: Computer Vision + NLP</div>
       <div><span>Perusahaan Studi Kasus</span>Marriott International, Inc. (Marriott Bonvoy)</div>
       <div><span>Disusun Oleh</span>Chintya Maharani</div>
       <div><span>Teknologi</span>React · TypeScript · Tailwind · Flask · Supabase · CLIP · Sentence Transformers</div>
@@ -163,16 +169,16 @@ cover = """
 
 # --------------------------------------------------------------------------- PAGE 1
 p1 = page("""
-<p class="kicker">Bagian 1 · Laporan Proyek — 5 Halaman</p>
-<h2 class="sec">1. Pendahuluan: Profil Perusahaan, Masalah Bisnis, dan Tujuan</h2>
+<p class="kicker">Bab 1 · Konteks Bisnis</p>
+<h2 class="sec">Skala Global, Masalah Lokal: Lost &amp; Found di Jaringan Marriott Bonvoy</h2>
 <div class="goldline"></div>
-<h3>Profil singkat Marriott International</h3>
+<h3>Tentang Marriott International</h3>
 <p class="lead">Marriott International, Inc. (NASDAQ: MAR) adalah perusahaan perhotelan multinasional yang berkantor pusat di Bethesda, Maryland, Amerika Serikat. Pada akhir tahun fiskal 2025, portofolio Marriott mencakup <b>9.805 properti dengan 1.779.936 kamar di 145 negara dan teritori</b>; program loyalitas <b>Marriott Bonvoy</b> memiliki hampir <b>271 juta anggota</b>; pendapatan tahunan mencapai <b>US$26,2 miliar</b> dengan laba bersih sekitar <b>US$2,6 miliar</b> [1][2]. Marriott mengelola portofolio melalui model manajemen dan waralaba — memiliki atau menyewa kurang dari 1% properti — sehingga operasi layanan tamu berjalan terdesentralisasi di ribuan hotel, namun harus terasa sebagai satu identitas layanan global.</p>
 
-<h3>Proses bisnis yang dipilih: penanganan barang hilang &amp; temuan (Lost &amp; Found)</h3>
+<h3>Fokus masalah: barang tertinggal dan barang temuan</h3>
 <p>Setiap hari tamu dapat meninggalkan barang pribadi di kamar, lobi, restoran, atau area rekreasi. Di sisi lain, housekeeping menemukan barang tertinggal dan menyimpannya di ruang Lost &amp; Found properti. Proses bisnis ini menyentuh langsung <b>kepercayaan tamu</b> dan oleh karena itu dipilih sebagai fokus studi kasus karena memiliki intensitas tinggi (barang kecil bernilai emosional/ekonomi), tersebar di banyak properti, dan sangat bergantung pada komunikasi lintas bahasa.</p>
 
-<h3>Masalah bisnis</h3>
+<h3>Enam titik gesekan di lapangan</h3>
 <div class="two" style="gap:3mm">
   <div>
     <ul>
@@ -190,32 +196,32 @@ p1 = page("""
   </div>
 </div>
 
-<h3>Dampak masalah terhadap bisnis</h3>
+<h3>Konsekuensi bila dibiarkan</h3>
 <table class="tbl">
   <tr><th style="width:24%">Aspek</th><th>Dampak saat ini (as-is)</th><th style="width:30%">Sumber / asumsi</th></tr>
   <tr><td>Kecepatan pencarian</td><td>Waktu pencarian item diperkirakan <b>30 menit</b> per kasus karena pencarian manual lintas catatan/foto.</td><td>Baseline perencanaan PRD [3]</td></tr>
   <tr><td>Kecepatan pencocokan</td><td>Matching manual ±<b>20 menit</b>; barang sering sudah dipindahkan/dikembalikan sebelum sempat dicocokkan.</td><td>Baseline perencanaan PRD [3]</td></tr>
   <tr><td>Respons awal</td><td>Respons pertama ke tamu ±<b>60 menit</b> (laporan baru diproses saat jam kerja).</td><td>Baseline perencanaan PRD [3]</td></tr>
-  <tr><td>Kepuasan &amp; biaya</td><td>Komplain berulang, telepon ke CS, serta biaya penyimpanan barang tak terklaim meningkat seiring volume laporan (±20 laporan/hari).</td><td>Asumsi simulasi UAS</td></tr>
+  <tr><td>Kepuasan &amp; biaya</td><td>Keluhan berulang dan telepon ke layanan tamu meningkat; ruang penyimpanan barang tak terklaim terus menumpuk seiring volume laporan (±20 laporan/hari).</td><td>Asumsi perencanaan simulasi</td></tr>
 </table>
-<div class="callout"><b>Inti masalah:</b> proses Lost &amp; Found saat ini <b>manual, terpisah per properti, dan tidak transparan</b> — padahal barang temuan dan laporan tamu dapat berada di lokasi, bahasa, bahkan negara yang berbeda. Diperlukan sistem terpusat yang mencocokkan foto dan deskripsi secara cerdas namun tetap menempatkan verifikasi manusia sebagai pengambil keputusan.</div>
+<div class="callout"><b>Rumusan masalah:</b> proses Lost &amp; Found hari ini <b>manual, terkotak per properti, dan minim transparansi</b> — sementara barang temuan dan laporan tamu bisa berada di lokasi, bahasa, bahkan negara berbeda. Dibutuhkan satu sistem terpusat yang mencocokkan foto dan deskripsi secara cerdas, tanpa mencabut peran manusia sebagai pengambil keputusan akhir.</div>
 
-<h3>Tujuan aplikasi</h3>
+<h3>Apa yang ingin dicapai</h3>
 <ul>
   <li>Membangun aplikasi web multi-role (Guest, Housekeeping, Admin, Global Manager) untuk melaporkan sekaligus <b>mencari barang hilang</b> dengan AI matching foto dan teks lintas properti.</li>
   <li>Mempercepat pencocokan melalui <b>CLIP</b> (visual) dan <b>multilingual Sentence Transformers</b> (semantik lintas bahasa) dengan skor gabungan yang dapat dijelaskan dan dievaluasi.</li>
   <li>Menyediakan alur klaim &amp; pengembalian yang singkat, terlacak, dan aman: verifikasi petugas, notifikasi in-app, jejak audit, serta perlindungan data tamu.</li>
   <li>Menjaga kesederhanaan (MVP): fokus pada lapor–cari–klaim–kembalikan tanpa dashboard yang tidak diperlukan pengguna.</li>
 </ul>
-<p style="font-size:7.6pt;color:#64748B;margin-top:1mm"><b>Ruang lingkup:</b> prototipe akademik dengan 6 properti simulasi di 4 negara (Bali, Jakarta, Singapore, Tokyo, Sydney, London), 10 laporan kehilangan &amp; 9 barang temuan awal, 4 role pengguna, serta integrasi nyata Supabase Auth, PostgreSQL, dan Storage privat. Di luar lingkup: integrasi PMS Marriott, data tamu nyata, dan pembayaran/pengiriman lintas negara otomatis.</p>
+<p style="font-size:7.6pt;color:#64748B;margin-top:1mm"><b>Batas lingkup:</b> prototipe akademik dengan enam properti simulasi (Bali, Jakarta, Singapore, Tokyo, Sydney, London), 10 laporan hilang dan 9 barang temuan awal, empat peran pengguna, serta integrasi nyata Supabase Auth, PostgreSQL, dan Storage privat. Tidak mencakup integrasi PMS Marriott, data tamu nyata, maupun pembayaran dan pengiriman lintas negara otomatis.</p>
 """, "Halaman 1", "dari 15", "dense")
 
 # --------------------------------------------------------------------------- PAGE 2
 p2 = page("""
-<p class="kicker">Bagian 1 · Laporan Proyek — 5 Halaman</p>
-<h2 class="sec">2. Analisis Proses Bisnis dan Kebutuhan Sistem</h2>
+<p class="kicker">Bab 2 · Proses &amp; Kebutuhan</p>
+<h2 class="sec">Membaca Ulang Alur Kerja: Dari Catatan Manual ke Pencocokan Cerdas</h2>
 <div class="goldline"></div>
-<h3>Proses as-is (sebelum aplikasi)</h3>
+<h3>Alur lama yang berjalan hari ini</h3>
 <div class="flow">
   <div class="fbox red"><b>1. Tamu lapor</b>Telepon/verbal ke properti; data dicatat manual, sering tidak lengkap.</div><div class="farrow">→</div>
   <div class="fbox red"><b>2. Catatan terpisah</b>Buku/spreadsheet per properti; foto tersebar di ponsel petugas.</div><div class="farrow">→</div>
@@ -223,7 +229,7 @@ p2 = page("""
   <div class="fbox red"><b>4. Klaim longgar</b>Tamu menghubungi properti; bukti kepemilikan tidak terekam.</div><div class="farrow">→</div>
   <div class="fbox red"><b>5. Pengembalian</b>Tanpa status tracking &amp; tanpa notifikasi; audit sulit.</div>
 </div>
-<h3>Proses to-be (setelah aplikasi)</h3>
+<h3>Alur baru yang ditawarkan solusi</h3>
 <div class="flow">
   <div class="fbox gold"><b>1. Lapor / Cari</b>Guest mengisi wizard 3 langkah + foto <i>atau</i> memilih dari katalog barang temuan (terisi otomatis).</div><div class="farrow">→</div>
   <div class="fbox gold"><b>2. AI matching</b>CLIP + multilingual Sentence Transformers menghitung skor lintas properti; top-6 kandidat disimpan.</div><div class="farrow">→</div>
@@ -232,7 +238,7 @@ p2 = page("""
   <div class="fbox dark"><b>5. Selesai &amp; terlacak</b>Tamu menerima notifikasi di setiap tahap; <i>Returned to Guest</i> otomatis menutup kasus.</div>
 </div>
 
-<h3>Role pengguna &amp; hak akses</h3>
+<h3>Siapa melakukan apa</h3>
 <table class="tbl">
   <tr><th style="width:16%">Role</th><th style="width:20%">Halaman utama</th><th>Tanggung jawab &amp; batas akses</th></tr>
   <tr><td><b>Guest</b></td><td>/guest/reports</td><td>Daftar/login, lapor barang hilang + foto, cari barang temuan, lihat kandidat AI &amp; skor, ajukan klaim, lacak pengembalian. Hanya melihat data miliknya sendiri (RLS).</td></tr>
@@ -241,10 +247,10 @@ p2 = page("""
   <tr><td><b>Global Manager</b></td><td>/gm/properties</td><td>Mengelola data properti serta role &amp; penugasan properti staf; akses lintas properti sesuai least privilege.</td></tr>
 </table>
 
-<h3>Daftar fitur utama</h3>
+<h3>Kemampuan yang dibangun</h3>
 <div class="two" style="gap:4mm">
   <div>
-    <h4>Fitur AI (Opsi A)</h4>
+    <h4>Kecerdasan buatan</h4>
     <ul>
       <li><b>AI-1 Visual matching</b> — CLIP image embedding untuk foto laporan vs foto barang temuan.</li>
       <li><b>AI-2 Semantic text matching</b> — multilingual Sentence Transformers untuk deskripsi lintas bahasa.</li>
@@ -264,7 +270,7 @@ p2 = page("""
   </div>
 </div>
 
-<h3>User story utama</h3>
+<h3>Kebutuhan dari sisi pengguna</h3>
 <table class="tbl">
   <tr><th style="width:14%">Sebagai</th><th>Saya ingin…</th><th style="width:32%">Manfaat / kriteria terima</th></tr>
   <tr><td>Guest</td><td>melaporkan barang hilang dengan foto &amp; deskripsi, lalu langsung melihat kandidat termirip</td><td>Laporan tersimpan dengan kode <span class="code" style="padding:.2mm .8mm">LST-YYYY-NNNN</span>; kandidat muncul &lt; 30 detik dengan skor visual, teks, gabungan</td></tr>
@@ -278,10 +284,10 @@ p2 = page("""
 
 # --------------------------------------------------------------------------- PAGE 3
 p3 = page("""
-<p class="kicker">Bagian 1 · Laporan Proyek — 5 Halaman</p>
-<h2 class="sec">3. Perancangan Sistem dan Desain Fitur AI</h2>
+<p class="kicker">Bab 3 · Rancang Bangun</p>
+<h2 class="sec">Arsitektur, Data, dan Mesin Pencocok: Cara Solusi Bekerja</h2>
 <div class="goldline"></div>
-<h3>Arsitektur aplikasi</h3>
+<h3>Tiga lapisan utama</h3>
 <div class="flow">
   <div class="fbox dark"><b>React SPA</b>Vite + TypeScript + Tailwind + Lucide; halaman per role, wizard, katalog, kartu kandidat AI, notifikasi real-time.</div><div class="farrow">⇄</div>
   <div class="fbox gold"><b>Flask REST API</b>40+ endpoint; verifikasi JWT Supabase; otorisasi role + properti; validasi input &amp; file; audit &amp; notifikasi.</div><div class="farrow">⇄</div>
@@ -293,7 +299,7 @@ p3 = page("""
   <div class="fbox gold"><b>AI Matching Service</b>Python Flask :8001; CLIP ViT-B/32 + multilingual MiniLM; cosine similarity + skor gabungan; CPU.</div>
 </div>
 
-<h3>Desain database (ERD ringkas)</h3>
+<h3>Struktur data relasional</h3>
 <table class="tbl">
   <tr><th style="width:20%">Entitas</th><th style="width:38%">Kolom kunci</th><th>Relasi &amp; aturan</th></tr>
   <tr><td><b>properties</b></td><td>id, property_code (unik), property_name, country, city, timezone</td><td>1—N profiles, lost_reports, found_items</td></tr>
@@ -305,7 +311,7 @@ p3 = page("""
   <tr><td><b>notifications / audit_logs / item_embeddings</b></td><td>notifications(user_id, title, message, type, related_report_id, is_read) · audit_logs(user_id, action, table_name, record_id, details) · item_embeddings(lost_report_id/found_item_id, image_embedding, text_embedding, sha256)</td><td>Notifikasi &amp; audit ditulis backend tepercaya; cache embedding hanya backend (RLS tanpa policy)</td></tr>
 </table>
 
-<h3>Desain fitur AI (Opsi A) — input, output, model, data</h3>
+<h3>Bagaimana AI membaca foto dan bahasa</h3>
 <div class="two">
   <div class="io-grid" style="grid-template-columns:1fr;margin-top:0">
     <div class="io"><h5>Input</h5><p>Foto barang (JPEG/PNG/WEBP ≤ 5 MB) dan deskripsi teks: <i>item_name + category + color + brand + description</i> — bahasa Indonesia atau Inggris. Kandidat: seluruh barang temuan berstatus <i>stored/matched/claim_pending</i> dari semua properti.</p></div>
@@ -323,19 +329,19 @@ p3 = page("""
 
 # --------------------------------------------------------------------------- PAGE 4
 p4 = page("""
-<p class="kicker">Bagian 1 · Laporan Proyek — 5 Halaman</p>
-<h2 class="sec">4. Implementasi dengan AI Coding Agent</h2>
+<p class="kicker">Bab 4 · Catatan Pengembangan</p>
+<h2 class="sec">Di Balik Layar: Membangun Solusi Bersama AI Coding Agent</h2>
 <div class="goldline"></div>
-<h3>Tools yang digunakan</h3>
+<h3>Perangkat yang dipakai</h3>
 <table class="tbl">
   <tr><th style="width:24%">Kategori</th><th>Tools / teknologi</th></tr>
-  <tr><td>AI coding agent</td><td><b>OpenCode</b> (agen terminal interaktif) dengan model <b>DeepSeek V4.1 Flash</b>; sumber spesifikasi: PRD v2.0 PDF &amp; Soal UAS</td></tr>
+  <tr><td>AI coding agent</td><td><b>OpenCode</b> (agen terminal interaktif) dengan model <b>DeepSeek V4.1 Flash</b>; acuan: PRD v2.0 (PDF) dan ketentuan tugas mata kuliah</td></tr>
   <tr><td>Backend &amp; AI</td><td>Python 3.12, Flask 3, psycopg 3 (pool), PyTorch 2.16 CPU, Transformers 5.27, Sentence-Transformers 6.3, Pillow, pytest</td></tr>
   <tr><td>Frontend</td><td>React 18, Vite 5, TypeScript, Tailwind CSS 3, Lucide Icons, React Router, supabase-js</td></tr>
   <tr><td>Data &amp; infra</td><td>Supabase PostgreSQL 17 (pooler), Supabase Auth, Supabase Storage privat, Git; Playwright (uji Chrome nyata)</td></tr>
 </table>
 
-<h3>Alur kerja pengembangan (bertahap, teruji di tiap fase)</h3>
+<h3>Enam tahap pengerjaan</h3>
 <ol class="num-list">
   <li><b>Fase 1 — Audit read-only:</b> membaca PRD, mengaudit Supabase via pooler (skema, RLS, Storage) tanpa mengubah data; menemukan 3 masalah kritis (eskalasi role via update profil, grant DML hilang, policy foto guest salah) lalu menyusun rencana migrasi.</li>
   <li><b>Fase 2 — Perbaikan database:</b> 7 migrasi aditif (<span class="code" style="padding:.1mm .8mm">001</span> grant, <span class="code" style="padding:.1mm .8mm">002</span> trigger anti-eskalasi, <span class="code" style="padding:.1mm .8mm">003–004</span> policy storage, <span class="code" style="padding:.1mm .8mm">005</span> cache embedding, <span class="code" style="padding:.1mm .8mm">006–007</span> akses foto guest).</li>
@@ -345,16 +351,16 @@ p4 = page("""
   <li><b>Fase 6 — Dokumentasi:</b> README, guidebook (MD/HTML/PDF), laporan 15 halaman, slide presentasi, log coding agent.</li>
 </ol>
 
-<h3>Contoh prompt penting &amp; hasilnya</h3>
+<h3>Arahan kunci dan respons agen</h3>
 <table class="tbl">
   <tr><th style="width:44%">Prompt (ringkas, verbatim)</th><th>Hasil / keputusan agen</th></tr>
   <tr><td>“Mulai dengan PHASE 1: Audit seluruh project dan database… Jangan langsung melakukan perubahan database atau deployment sebelum audit selesai.”</td><td>Agen tidak mengubah DB; menghasilkan <i>docs/PHASE1_AUDIT.md</i> + temuan F-01..F-10 dan rencana migrasi yang menunggu persetujuan.</td></tr>
-  <tr><td>“buat websitenya lebih ringan… fokus ke mvp nya yaitu sistem mencari barang hilang… jangan isikan dashboard di user”</td><td>Menghapus 6 halaman dashboard/analytics, route langsung ke halaman tugas, bundle 1.016 kB → ±586 kB, gambar 4,9 MB → 1,4 MB, menambah skeleton loading.</td></tr>
+  <tr><td>“buat websitenya lebih ringan… fokus ke mvp nya yaitu sistem mencari barang hilang… jangan isikan dashboard di user”</td><td>Menghapus enam halaman dashboard/analitik/audit, route langsung ke halaman tugas, bundle 1.016 kB → ±586 kB, gambar 4,9 MB → 1,4 MB, menambah skeleton loading.</td></tr>
   <tr><td>“tolong benerin ini pas ngetik ga bisa langsung 1 kalimat… cek agar semua sistem berjalan lancar”</td><td>Agen mendiagnosis effect <span class="code" style="padding:.1mm .8mm">Modal</span> memanggil <span class="code" style="padding:.1mm .8mm">focus()</span> tiap render; memperbaiki dengan <span class="code" style="padding:.1mm .8mm">onCloseRef</span> + menambah regression test <span class="code" style="padding:.1mm .8mm">pressSequentially</span>, lalu mengaudit log backend dan memperkuat pool DB.</td></tr>
   <tr><td>“maksimalkan fiturnya, persingkat semua tahapan, elevate desainnya agar lebih futuristic elegant dan luxury…”</td><td>Menambah katalog barang temuan + prefill wizard, satu klik approve klaim langsung menetapkan status pengembalian, partikel/marquee/orbit/ikon beranimasi.</td></tr>
 </table>
 
-<h3>Kendala nyata dan solusinya</h3>
+<h3>Masalah yang muncul di jalan</h3>
 <table class="tbl">
   <tr><th style="width:30%">Kendala</th><th>Akar masalah</th><th style="width:30%">Solusi</th></tr>
   <tr><td>Semua endpoint POST 405</td><td><span class="code" style="padding:.1mm .8mm">register_blueprint(url_prefix="/api")</span> menimpa prefix blueprint</td><td>Gabungkan prefix <span class="code" style="padding:.1mm .8mm">"/api" + bp.url_prefix</span></td></tr>
@@ -366,15 +372,15 @@ p4 = page("""
   <tr><td>Foto guest tidak tampil di kandidat</td><td>Policy Storage hanya untuk staf/GM</td><td>Migrasi 006 (guest lihat foto kandidat match) &amp; 007 (foto barang tersedia di katalog)</td></tr>
   <tr><td>Latensi DB 5–10 detik</td><td>Round-trip ke pooler region <span class="code" style="padding:.1mm .8mm">eu-west-1</span> ±0,8 dtk/query</td><td>Batch signed URL, prefetch embedding, batch upsert, skeleton; catat region untuk produksi</td></tr>
 </table>
-<p style="font-size:7.6pt;color:#64748B;margin-top:.6mm"><b>Struktur repo:</b> <span class="code" style="padding:.1mm .8mm">frontend/</span> · <span class="code" style="padding:.1mm .8mm">backend/</span> (app/routes, services, middleware, utils, scripts) · <span class="code" style="padding:.1mm .8mm">ai-service/</span> (models, matching, evaluation) · <span class="code" style="padding:.1mm .8mm">supabase/migrations</span> · <span class="code" style="padding:.1mm .8mm">tests/</span> (backend, security, frontend) · <span class="code" style="padding:.1mm .8mm">docs/</span> · <span class="code" style="padding:.1mm .8mm">.opencode/skills</span>. Riwayat Git berisi 14+ commit bertahap (audit → fitur → redesign → perbaikan bug → logo → dokumentasi).</p>
+<p style="font-size:7.6pt;color:#64748B;margin-top:.6mm"><b>Struktur repo:</b> <span class="code" style="padding:.1mm .8mm">frontend/</span> · <span class="code" style="padding:.1mm .8mm">backend/</span> (app/routes, services, middleware, utils, scripts) · <span class="code" style="padding:.1mm .8mm">ai-service/</span> (models, matching, evaluation) · <span class="code" style="padding:.1mm .8mm">supabase/migrations</span> · <span class="code" style="padding:.1mm .8mm">tests/</span> (backend, security, frontend) · <span class="code" style="padding:.1mm .8mm">docs/</span> · <span class="code" style="padding:.1mm .8mm">.opencode/skills</span>. Riwayat Git berisi lebih dari 15 commit bertahap (audit → fitur → redesign → perbaikan bug → logo → dokumentasi).</p>
 """, "Halaman 4", "dari 15", "dense")
 
 # --------------------------------------------------------------------------- PAGE 5
 p5 = page("""
-<p class="kicker">Bagian 1 · Laporan Proyek — 5 Halaman</p>
-<h2 class="sec">5. Dampak Bisnis, Evaluasi, Risiko &amp; Kesimpulan</h2>
+<p class="kicker">Bab 5 · Hasil &amp; Arah Lanjut</p>
+<h2 class="sec">Menakar Hasil: Dampak Bisnis, Evaluasi, dan Arah Pengembangan</h2>
 <div class="goldline"></div>
-<h3>Indikator dampak bisnis (KPI) sebelum vs sesudah</h3>
+<h3>Perubahan yang dapat diukur</h3>
 <table class="tbl">
   <tr><th>KPI</th><th style="width:13%">Sebelum</th><th style="width:14%">Sesudah</th><th>Dasar perhitungan / bukti</th></tr>
   <tr><td>Waktu pencarian item</td><td>30 menit</td><td><b>≤ 10 menit</b></td><td>Target PRD [3]; sistem menampilkan top-6 kandidat + skor otomatis &amp; katalog barang temuan dapat dicari tamu 24/7 tanpa menunggu petugas.</td></tr>
@@ -387,7 +393,7 @@ p5 = page("""
   <tr><td>Bug &amp; keamanan</td><td>3 temuan kritis (audit)</td><td><b>0 temuan terbuka</b></td><td>51 pengujian otomatis lulus (32 pytest + 19 Playwright); 7 migrasi keamanan diterapkan; RLS &amp; Storage diuji positif/negatif.</td></tr>
 </table>
 
-<h3>Evaluasi fitur AI (dataset berlabel)</h3>
+<h3>Seberapa baik model bekerja</h3>
 <div class="two">
   <table class="tbl" style="margin-bottom:0">
     <tr><th>Metrik</th><th style="width:26%">Nilai</th></tr>
@@ -423,24 +429,22 @@ p5 = page("""
   </div>
 </div>
 
-<h3>Kesimpulan &amp; saran pengembangan</h3>
-<p>Aplikasi <b>Marriott Bonvoy AI Lost &amp; Found Matching System</b> berhasil menyelesaikan masalah bisnis pencarian barang hilang lintas properti melalui kombinasi computer vision (CLIP) dan NLP multibahasa yang <b>benar-benar berjalan</b> (bukan simulasi), dievaluasi dengan metrik jelas, serta dilengkapi alur klaim–pengembalian yang singkat, aman, dan terlacak. Desain MVP yang fokus (tanpa dashboard berlebih) membuat aplikasi ringan (±586 kB JS) dan mudah digunakan tamu maupun petugas. <b>Saran pengembangan:</b> (1) deploy backend &amp; AI service di region yang sama dengan database untuk memenuhi target NFR ≤ 3 detik; (2) SMTP kustom/nonaktifkan konfirmasi email untuk produksi; (3) OCR nomor seri/nota, kategori otomatis, dan rekomendasi proaktif; (4) memperbesar dataset evaluasi &amp; menambah *hard negative*; (5) PWA/mobile &amp; notifikasi push/WhatsApp; (6) integrasi PMS properti.</p>
+<h3>Penutup dan langkah berikutnya</h3>
+<p>Marriott Bonvoy AI Lost &amp; Found Matching System menjawab masalah pencarian barang hilang lintas properti lewat computer vision (CLIP) dan NLP multibahasa yang <b>benar-benar berjalan</b>, terukur, serta alur klaim–pengembalian yang singkat dan terlacak. <b>Langkah berikutnya:</b> (1) tempatkan backend &amp; AI di region database agar respons ≤ 3 detik; (2) SMTP kustom untuk produksi; (3) OCR nomor seri dan kategori otomatis; (4) perbesar dataset evaluasi; (5) PWA dengan notifikasi push/WhatsApp; (6) integrasi PMS properti.</p>
 
-<h3>Pemetaan terhadap rubrik penilaian UAS</h3>
-<table class="tbl">
-  <tr><th>Komponen (bobot)</th><th>Bukti pada proyek ini</th></tr>
-  <tr><td>Analisis masalah bisnis (15%)</td><td>Profil Marriott FY2025 [1][2], masalah spesifik + dampak terukur, baseline PRD [3] — halaman 1.</td></tr>
-  <tr><td>Kebutuhan &amp; perancangan (15%)</td><td>As-is/to-be, user story, ERD 9+1 tabel, arsitektur, desain AI input/output/model/evaluasi — halaman 2–3 &amp; Lampiran B.</td></tr>
-  <tr><td>Fungsionalitas aplikasi (25%)</td><td>4 role berfungsi, alur lapor→AI→klaim→kembalikan tuntas, 19 E2E + 32 pytest lulus, 0 temuan keamanan terbuka — halaman 6–15, Lampiran B.</td></tr>
-  <tr><td>Fitur AI / kelengkapan (15%)</td><td>CLIP + multilingual ST, cosine &amp; skor gabungan, cache embedding, evaluasi P@5/R@5/Top-1/FMR — halaman 3, 5, 10.</td></tr>
-  <tr><td>Pemanfaatan coding agent (10%)</td><td>Tools, alur kerja, contoh prompt, kendala &amp; solusi — halaman 4 &amp; Lampiran A (log lengkap).</td></tr>
-  <tr><td>Dampak bisnis &amp; KPI (10%)</td><td>KPI sebelum/sesudah dengan dasar perhitungan &amp; data evaluasi — halaman 5.</td></tr>
-  <tr><td>Presentasi &amp; demo (10%)</td><td>Slide presentasi <span class="code" style="padding:.1mm .8mm">docs/SLIDES_PRESENTASI.pdf</span>, aplikasi dapat dijalankan lokal/di-deploy, guidebook per role.</td></tr>
-</table>
+<h3>Sorotan kontribusi</h3>
+<div class="contrib">
+  <div><b>Masalah nyata, solusi terukur.</b> Baseline waktu &amp; target perbaikan yang dapat diuji.</div>
+  <div><b>Keamanan berlapis.</b> RLS, trigger anti-eskalasi, storage privat, validasi berkas, audit log.</div>
+  <div><b>AI yang bekerja &amp; explainable.</b> Skor visual, teks, gabungan; dievaluasi pada data berlabel.</div>
+  <div><b>Disiplin rekayasa.</b> 32 uji otomatis + 19 skenario peramban; temuan diperbaiki lalu diuji ulang.</div>
+  <div><b>Alur lebih pendek.</b> Klaim langsung; satu keputusan Admin menetapkan siap diambil/dikirim.</div>
+  <div><b>Ringan &amp; fokus.</b> Tanpa dashboard berlebih, bundle kecil, antarmuka responsif.</div>
+</div>
 """, "Halaman 5", "dari 15", "dense")
 
 # --------------------------------------------------------------------------- SCREENSHOT PAGES 6-15
-p6 = page(shot_section("6. Landing Page &amp; Halaman Login", [("cyan", "Publik"), ("gold", "Fitur: identitas &amp; akses")], f"""
+p6 = page(shot_section("Tur Aplikasi 1 · Gerbang Masuk: Landing Page dan Login", [("cyan", "Publik"), ("gold", "Fitur: identitas &amp; akses")], f"""
 <div class="shotgrid">
   {shot_card("Screenshot 1 — Landing Page (/)", "01-landing.jpg", "Hero berfoto resort, badge AI Matching Engine · Online, ticker kapabilitas AI, CTA lapor &amp; sign in.")}
   {shot_card("Screenshot 2 — Login (/login)", "02-login.jpg", "Latar hotel, kartu kaca, dan tombol demo akun satu klik untuk 4 role.")}
@@ -460,7 +464,7 @@ p6 = page(shot_section("6. Landing Page &amp; Halaman Login", [("cyan", "Publik"
 </div>
 """), "Halaman 6", "dari 15")
 
-p7 = page(shot_section("7. Guest — My Lost Reports", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/reports")], f"""
+p7 = page(shot_section("Tur Aplikasi 2 · Ruang Tamu: Daftar Laporan Hilang", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/reports")], f"""
 {shot_card("Screenshot 3 — Daftar laporan kehilangan milik tamu", "03-guest-reports.jpg", "Hero ringkas, pencarian & filter status, tabel laporan dengan jumlah kandidat AI dan status terkini.")}
 <div class="three" style="margin-top:3mm">
   <div class="mini"><h4>Fungsi halaman</h4><p>Halaman utama Guest setelah login: merangkum laporan kehilangan miliknya, kode laporan (<span class="code" style="padding:.1mm .8mm">LST-2026-xxxx</span>), properti, tanggal hilang, jumlah &amp; skor kandidat AI, serta status (<i>Submitted, Match found, Claim pending, Resolved, Closed</i>).</p></div>
@@ -470,7 +474,7 @@ p7 = page(shot_section("7. Guest — My Lost Reports", [("cyan", "Role: Guest"),
 <div class="callout" style="margin-top:1mm"><b>Status yang terlihat:</b> <span class="tag green">Resolved</span> untuk laporan yang klaimnya disetujui (mis. Jam tangan silver), <span class="tag gold">Match found</span> untuk laporan dengan kandidat, <span class="tag">Submitted</span> untuk laporan baru yang belum cocok kuat. Data yang tampil hanya milik akun yang login (dijamin RLS).</div>
 """), "Halaman 7", "dari 15")
 
-p8 = page(shot_section("8. Guest — Search Found Items (Katalog Barang Temuan)", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/search · API /found-catalog")], f"""
+p8 = page(shot_section("Tur Aplikasi 3 · Mencari Sendiri: Katalog Barang Temuan", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/search · API /found-catalog")], f"""
 {shot_card("Screenshot 4 — Katalog barang temuan tersedia", "04-guest-catalog.jpg", "Kartu berfoto dengan kategori, status, properti/kota/negara, tanggal ditemukan, dan tombol klaim-lapor sekali klik.")}
 <div class="two" style="margin-top:3mm;gap:4mm">
   <div class="mini">
@@ -487,7 +491,7 @@ p8 = page(shot_section("8. Guest — Search Found Items (Katalog Barang Temuan)"
 </div>
 """), "Halaman 8", "dari 15")
 
-p9 = page(shot_section("9. Guest — Wizard Lapor Barang Hilang (Terisi Otomatis dari Katalog)", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/new?from=&lt;id&gt;")], f"""
+p9 = page(shot_section("Tur Aplikasi 4 · Melapor Tiga Langkah, Terisi Otomatis dari Katalog", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/new?from=&lt;id&gt;")], f"""
 {shot_card("Screenshot 5 — Langkah 1 wizard dengan banner prefill dari barang temuan", "05-guest-wizard.jpg", "Indikator 3 langkah (Item details → Where & when → Photo &amp; contact), banner prefill, form terisi, live summary &amp; panel “What happens next”.")}
 <div class="three" style="margin-top:3mm">
   <div class="mini"><h4>Fungsi halaman</h4><p>Wizard 3 langkah: <b>(1) Item details</b> (nama, kategori, warna, merek, deskripsi), <b>(2) Where &amp; when</b> (tanggal, properti, lokasi), <b>(3) Photo &amp; contact</b> (foto opsional maks 5 MB + kontak). Bila dibuka dari katalog, field langkah 1 &amp; properti terisi otomatis.</p></div>
@@ -497,7 +501,7 @@ p9 = page(shot_section("9. Guest — Wizard Lapor Barang Hilang (Terisi Otomatis
 <div class="callout" style="margin-top:.6mm"><b>Bukti teknis:</b> validasi klien + server (tanggal tidak boleh masa depan, panjang minimal, format email/telepon, MIME &amp; ukuran gambar), laporan mendapat kode unik dari trigger PostgreSQL, dan embedding foto+teks dihitung saat unggah sebagai cache agar pencocokan cepat.</div>
 """), "Halaman 9", "dari 15")
 
-p10 = page(shot_section("10. Fitur AI — Halaman Kandidat dengan Skor Visual, Teks &amp; Gabungan", [("gold", "Fitur AI (Opsi A)"), ("cyan", "Role: Guest / Admin")], f"""
+p10 = page(shot_section("Tur Aplikasi 5 · Di Balik Rekomendasi AI: Kandidat dan Skornya", [("gold", "Fitur AI"), ("cyan", "Role: Guest / Admin")], f"""
 {shot_card("Screenshot 6 — Detail laporan “Jam tangan silver” + kandidat AI (contoh input &amp; output nyata)", "06-guest-ai-detail.jpg", "Kartu kandidat: foto barang temuan, properti/kota, ring skor gabungan, bar visual (CLIP) &amp; teks (multilingual), badge level &amp; status.")}
 <div class="io-grid" style="margin-top:2.6mm">
   <div class="io"><h5>Contoh Input (nyata dari data uji)</h5>
@@ -513,7 +517,7 @@ p10 = page(shot_section("10. Fitur AI — Halaman Kandidat dengan Skor Visual, T
 </div>
 """), "Halaman 10", "dari 15")
 
-p11 = page(shot_section("11. Guest — Klaim &amp; Pelacakan Pengembalian", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/claims")], f"""
+p11 = page(shot_section("Tur Aplikasi 6 · Klaim dan Perjalanan Barang Kembali ke Tangan Tamu", [("cyan", "Role: Guest"), ("gold", "Halaman: /guest/claims")], f"""
 <div class="shotgrid">
   {shot_card("Screenshot 7 — Tab My claims", "07-guest-claims.jpg", "Status klaim, bukti verifikasi tamu, catatan petugas, properti &amp; waktu review.")}
   {shot_card("Screenshot 8 — Tab Return tracking", "08-guest-returns.jpg", "Timeline visual pengembalian: Claim Approved → Ready for Collection / Shipped → Returned to Guest.")}
@@ -524,7 +528,7 @@ p11 = page(shot_section("11. Guest — Klaim &amp; Pelacakan Pengembalian", [("c
 </div>
 """), "Halaman 11", "dari 15")
 
-p12 = page(shot_section("12. Housekeeping — Mencatat Barang Temuan", [("cyan", "Role: Housekeeping"), ("gold", "Halaman: /hk/found")], f"""
+p12 = page(shot_section("Tur Aplikasi 7 · Lini Depan: Housekeeping Mencatat Barang Temuan", [("cyan", "Role: Housekeeping"), ("gold", "Halaman: /hk/found")], f"""
 <div class="shotgrid">
   {shot_card("Screenshot 9 — Found items (properti Bali)", "09-housekeeping-found.jpg", "Daftar barang temuan properti: foto, kode FND, kategori, lokasi penyimpanan, jumlah kandidat &amp; status.")}
   {shot_card("Screenshot 10 — Modal Record a found item", "10-housekeeping-modal.jpg", "Form lengkap dengan validasi dan unggah foto wajib; pencatatan langsung memicu embedding AI.")}
@@ -535,7 +539,7 @@ p12 = page(shot_section("12. Housekeeping — Mencatat Barang Temuan", [("cyan",
 </div>
 """), "Halaman 12", "dari 15")
 
-p13 = page(shot_section("13. Admin — Antrean Peninjauan Kandidat AI", [("cyan", "Role: Admin properti / Global Manager"), ("gold", "Halaman: /admin/matches")], f"""
+p13 = page(shot_section("Tur Aplikasi 8 · Meja Penyaringan: Admin Meninjau Kandidat AI", [("cyan", "Role: Admin properti / Global Manager"), ("gold", "Halaman: /admin/matches")], f"""
 {shot_card("Screenshot 11 — AI matching results", "11-admin-matches.jpg", "Tabel kandidat: laporan → barang temuan, rute properti (badge Cross-property), skor visual/teks/gabungan, status review, aksi Approve/Reject.")}
 <div class="three" style="margin-top:3mm">
   <div class="mini"><h4>Fungsi halaman</h4><p>Antrean kerja Admin: seluruh kandidat AI untuk laporan atau barang temuan di propertinya, dengan filter level (high/medium/low), status review, pencarian, dan kolom skor untuk menilai kualitas rekomendasi model.</p></div>
@@ -545,7 +549,7 @@ p13 = page(shot_section("13. Admin — Antrean Peninjauan Kandidat AI", [("cyan"
 <div class="callout" style="margin-top:.4mm"><b>Isolasi properti:</b> Admin Bali hanya melihat kandidat yang laporannya atau barang temuannya berada di properti Bali; Admin properti lain tidak dapat meninjau/mengubahnya (diuji pada security test &amp; E2E).</div>
 """), "Halaman 13", "dari 15")
 
-p14 = page(shot_section("14. Admin — Verifikasi Klaim &amp; Pemrosesan Pengembalian", [("cyan", "Role: Admin properti barang ditemukan"), ("gold", "Halaman: /admin/claims · /admin/returns")], f"""
+p14 = page(shot_section("Tur Aplikasi 9 · Keputusan Manusia: Verifikasi Klaim dan Serah Terima", [("cyan", "Role: Admin properti barang ditemukan"), ("gold", "Halaman: /admin/claims · /admin/returns")], f"""
 <div class="shotgrid">
   {shot_card("Screenshot 12 — Modal Claim verification (klaim pending laptop)", "12-admin-claim-modal.jpg", "Detail barang temuan, bukti identifikasi tamu, pilihan approve/reject, quick-fill catatan, status pengembalian langsung.")}
   {shot_card("Screenshot 13 — Modal Return processing", "13-admin-return-modal.jpg", "Ringkasan pengembalian, pilihan status berikutnya yang diizinkan, nomor resi, catatan, dan riwayat.")}
@@ -556,7 +560,7 @@ p14 = page(shot_section("14. Admin — Verifikasi Klaim &amp; Pemrosesan Pengemb
 </div>
 """), "Halaman 14", "dari 15")
 
-p15 = page(shot_section("15. Global Manager — Manajemen Properti &amp; Penugasan Role", [("cyan", "Role: Global Manager"), ("gold", "Halaman: /gm/properties · /gm/users")], f"""
+p15 = page(shot_section("Tur Aplikasi 10 · Menjaga Jaringan: Properti dan Akses Staf", [("cyan", "Role: Global Manager"), ("gold", "Halaman: /gm/properties · /gm/users")], f"""
 <div class="shotgrid">
   {shot_card("Screenshot 14 — Property management", "14-gm-properties.jpg", "Daftar properti berfoto: nama, alamat, kode, kota/negara, zona waktu; aksi Edit/Delete dan tombol Add property.")}
   {shot_card("Screenshot 15 — Users &amp; role assignments", "15-gm-users.jpg", "Daftar pengguna dengan filter role/properti; modal Manage untuk menetapkan role &amp; properti.")}
@@ -569,29 +573,29 @@ p15 = page(shot_section("15. Global Manager — Manajemen Properti &amp; Penugas
 
 # --------------------------------------------------------------------------- APPENDIX A (2 pages)
 appA1 = page("""
-<p class="kicker">Lampiran · Tidak dihitung dalam 15 halaman</p>
-<h2 class="sec">Lampiran A — Log Coding Agent (1/2): Prompt Penting &amp; Hasil</h2>
+<p class="kicker">Lampiran A · Catatan Kolaborasi dengan AI Coding Agent</p>
+<h2 class="sec">Lampiran A — Apa yang Diminta, Apa yang Dihasilkan (1/2)</h2>
 <div class="goldline"></div>
-<p class="lead">Aplikasi dikembangkan bersama <b>OpenCode</b> (agen coding terminal) dengan model <b>DeepSeek V4.1 Flash</b>. Log lengkap tersedia di <span class="code" style="padding:.1mm .8mm">docs/AGENT_CODING_LOG.md</span>; berikut ringkasan bukti proses yang jujur: prompt penting, hasil, kendala, dan perbaikan.</p>
+<p class="lead">Pengembangan dilakukan dalam sesi kolaboratif bersama <b>OpenCode</b> (agen coding berbasis terminal) dengan model <b>DeepSeek V4.1 Flash</b>. Catatan lengkap tersedia di <span class="code" style="padding:.1mm .8mm">docs/AGENT_CODING_LOG.md</span>; halaman ini merangkum permintaan kunci beserta hasil dan kendalanya.</p>
 <table class="tbl">
   <tr><th style="width:5%">#</th><th style="width:36%">Prompt / arahan (ringkas)</th><th>Hasil utama</th></tr>
-  <tr><td>1</td><td>Master prompt UAS + PRD v2.0: bangun “Marriott International – AI Lost &amp; Found Matching System”; mulai Phase 1 audit tanpa mengubah DB.</td><td>Audit read-only Supabase: 9 tabel ada, RLS on, DB kosong; 3 temuan kritis (eskalasi role, grant DML hilang, policy foto guest salah) → <span class="code" style="padding:.1mm .8mm">docs/PHASE1_AUDIT.md</span> + rencana migrasi.</td></tr>
+  <tr><td>1</td><td>Arahan awal + PRD v2.0: bangun “Marriott International – AI Lost &amp; Found Matching System”; mulai Phase 1 audit tanpa mengubah DB.</td><td>Audit read-only Supabase: 9 tabel ada, RLS on, DB kosong; 3 temuan kritis (eskalasi role, grant DML hilang, policy foto guest salah) → <span class="code" style="padding:.1mm .8mm">docs/PHASE1_AUDIT.md</span> + rencana migrasi.</td></tr>
   <tr><td>2</td><td>“iya lanjut” (persetujuan rencana + arsitektur + seed).</td><td>Migrasi 001–005; backend Flask 40+ endpoint; AI service CLIP + multilingual MiniLM; frontend lengkap; seed 6 properti, 15 akun, 9 barang temuan, 10 laporan, 90 kandidat, klaim &amp; pengembalian nyata.</td></tr>
-  <tr><td>3</td><td>“kalo udah lesepreview di lokal”</td><td>Preview lokal dijalankan; Playwright E2E 20 skenario lulus; evaluasi AI P@5 0,16 · Recall@5 1,00 · Top-1 1,00 · FMR@high 0%.</td></tr>
+  <tr><td>3</td><td>“kalo udah lesepreview di lokal”</td><td>Preview lokal dijalankan; Playwright E2E 19 skenario lulus; evaluasi AI P@5 0,16 · Recall@5 1,00 · Top-1 1,00 · FMR@high 0%.</td></tr>
   <tr><td>4</td><td>“elevate desainnya… tambahkan foto Marriott… perbaiki user flow”</td><td>Aset foto hotel/kota (dioptimasi), landing + auth berfoto, hero banner tiap role, wizard lapor 3 langkah, quick demo login, perbaikan race login.</td></tr>
   <tr><td>5</td><td>“buat websitenya lebih ringan… fokus ke MVP… jangan isikan dashboard di user”</td><td>Hapus 6 halaman dashboard/analytics/Recharts; route langsung ke tugas; bundle 1.016 kB → ±586 kB; gambar 4,9 MB → 1,4 MB; skeleton loading.</td></tr>
   <tr><td>6</td><td>“alurnya jangan terlalu rumit… futuristic elegant dan luxury… icon bergerak”</td><td>Klaim langsung pada kandidat belum ditolak; tahap <i>Preparing</i> opsional; <i>Returned to Guest</i> otomatis <i>closed</i>; HUD grid, aurora, orbit ring, partikel, marquee, ikon beranimasi.</td></tr>
   <tr><td>7</td><td>“pas ngetik ga bisa langsung 1 kalimat… cek agar semua sistem berjalan lancar”</td><td>Diagnosis effect <span class="code" style="padding:.1mm .8mm">Modal</span> memanggil <span class="code" style="padding:.1mm .8mm">focus()</span> tiap render → perbaikan <span class="code" style="padding:.1mm .8mm">onCloseRef</span> + regression test; audit log backend menemukan koneksi pooler basi → pool <span class="code" style="padding:.1mm .8mm">max_idle/lifetime</span> + retry.</td></tr>
   <tr><td>8</td><td>“maksimalkan fiturnya, persingkat semua tahapan, elevate desain…”</td><td>Fitur <b>Cari Barang Temuan</b> (katalog + prefill wizard), approve klaim satu langkah dengan status pengembalian, quick-fill catatan, partikel/marquee/ikon bergerak.</td></tr>
   <tr><td>9</td><td>“isikan logo marriott bonvoy”</td><td>Wordmark Marriott vektor (3 warna) + lockup BONVOY di landing, auth, sidebar, loader, cover guidebook.</td></tr>
-  <tr><td>10</td><td>“guide booknya jadiin pdf” + “sesuaikan dengan soal UAS”</td><td>Guidebook MD/HTML/PDF 10 halaman; laporan UAS 15 halaman + cover + lampiran; slide presentasi; screenshot aplikasi.</td></tr>
+  <tr><td>10</td><td>“guide booknya jadiin pdf” + “sesuaikan dengan ketentuan tugas”</td><td>Guidebook MD/HTML/PDF 10 halaman; laporan proyek 15 halaman + cover + lampiran; slide presentasi; screenshot aplikasi.</td></tr>
 </table>
-<div class="callout"><b>Peran manusia (mahasiswa):</b> menetapkan masalah bisnis &amp; memilih Opsi A, memberikan PRD, kredensial Supabase, menyetujui migrasi, mengevaluasi hasil desain/keamanan, melaporkan bug (input modal), dan mengarahkan penyederhanaan MVP serta gaya visual. Agen mengeksekusi audit, kode, uji, dan dokumentasi berdasarkan arahan tersebut.</div>
+<div class="callout"><b>Peran manusia:</b> menetapkan masalah bisnis dan memilih pendekatan berbasis AI, menyediakan PRD serta kredensial Supabase, menyetujui rencana migrasi, menilai hasil desain dan keamanan, melaporkan bug (input modal), serta mengarahkan penyederhanaan MVP dan gaya visual. Agen mengeksekusi audit, kode, uji, dan dokumentasi berdasarkan arahan tersebut.</div>
 """, "Lampiran A-1", "Log Coding Agent")
 
 appA2 = page("""
-<p class="kicker">Lampiran · Tidak dihitung dalam 15 halaman</p>
-<h2 class="sec">Lampiran A — Log Coding Agent (2/2): Kendala &amp; Perbaikan</h2>
+<p class="kicker">Lampiran A · Catatan Kolaborasi dengan AI Coding Agent</p>
+<h2 class="sec">Lampiran A — Kendala yang Ditemui dan Cara Mengatasinya (2/2)</h2>
 <div class="goldline"></div>
 <table class="tbl">
   <tr><th style="width:4%">#</th><th style="width:26%">Kendala</th><th>Akar masalah</th><th style="width:28%">Perbaikan &amp; verifikasi</th></tr>
@@ -623,8 +627,8 @@ appA2 = page("""
 
 # --------------------------------------------------------------------------- APPENDIX B (1 page)
 appB = page("""
-<p class="kicker">Lampiran · Tidak dihitung dalam 15 halaman</p>
-<h2 class="sec">Lampiran B — Tabel Pengujian Fungsional (Black-Box) &amp; Evaluasi AI</h2>
+<p class="kicker">Lampiran B · Bukti Uji</p>
+<h2 class="sec">Lampiran B — Lembar Uji Fungsional dan Hasil Evaluasi Model</h2>
 <div class="goldline"></div>
 <table class="tbl">
   <tr><th style="width:4%">ID</th><th style="width:26%">Skenario / fitur</th><th style="width:22%">Input / langkah</th><th style="width:26%">Hasil yang diharapkan</th><th style="width:8%">Status</th></tr>
@@ -668,14 +672,14 @@ appB = page("""
 
 # --------------------------------------------------------------------------- APPENDIX C
 appC = page("""
-<p class="kicker">Lampiran · Tidak dihitung dalam 15 halaman</p>
-<h2 class="sec">Lampiran C — Daftar Pustaka</h2>
+<p class="kicker">Lampiran C · Rujukan</p>
+<h2 class="sec">Lampiran C — Sumber dan Bacaan Pendukung</h2>
 <div class="goldline"></div>
 <ol style="font-size:8.8pt;line-height:1.55;padding-left:5mm">
   <li>Marriott International, Inc. (2026). <i>Marriott International Reports Fourth Quarter and Full Year 2025 Results</i>. [Online]. Tersedia: https://marriott.gcs-web.com/news-releases/news-release-details/marriott-international-reports-fourth-quarter-and-full-year-2025 (diakses 22 Desember 2026).</li>
   <li>Marriott International, Inc. (2026). <i>2025 Annual Report</i>. U.S. Securities and Exchange Commission (Form 10-K/ARS). [Online]. Tersedia: https://sec.gov/Archives/edgar/data/1048286/000114036126011592/ny20062722x773_ars.pdf (diakses 22 Desember 2026).</li>
   <li>Dokumen internal proyek: <i>Product Requirements Document (PRD) — Marriott International AI Lost &amp; Found Matching System, Version 2.0 Final</i>, 22 Desember 2026 (14 halaman).</li>
-  <li>Dokumen internal proyek: <i>Soal UAS AI dalam Bisnis — UAS Proyek Individu, Opsi A/B</i>, 2026.</li>
+  <li>Ketentuan tugas mata kuliah <i>AI dalam Bisnis</i> — Proyek Individu, 2026 (dokumen internal kampus).</li>
   <li>Radford, A., et al. (2021). <i>Learning Transferable Visual Models From Natural Language Supervision</i> (CLIP). ICML. Hugging Face model card: https://huggingface.co/openai/clip-vit-base-patch32.</li>
   <li>Reimers, N., &amp; Gurevych, I. (2020). <i>Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation</i>. EMNLP. Model: https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2.</li>
   <li>Supabase Documentation — Database, Row Level Security, Auth, Storage. https://supabase.com/docs (diakses 22 Desember 2026).</li>
@@ -689,14 +693,14 @@ appC = page("""
   <li>Dokumentasi internal proyek: <span class="code" style="padding:.1mm .8mm">README.md</span>, <span class="code" style="padding:.1mm .8mm">docs/PHASE1_AUDIT.md</span>, <span class="code" style="padding:.1mm .8mm">docs/TEST_REPORT.md</span>, <span class="code" style="padding:.1mm .8mm">docs/GUIDEBOOK.pdf</span>, <span class="code" style="padding:.1mm .8mm">docs/AGENT_CODING_LOG.md</span>.</li>
 </ol>
 <div class="navybox" style="margin-top:4mm">
-  <h4>Pernyataan Integritas Akademik</h4>
-  <p style="margin-bottom:0">Laporan dan aplikasi ini dikerjakan secara individu. Penggunaan AI coding agent (OpenCode + DeepSeek V4.1 Flash) diwajibkan dalam soal UAS dan didokumentasikan secara jujur pada Lampiran A serta <span class="code" style="padding:.1mm .8mm;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">docs/AGENT_CODING_LOG.md</span>. Seluruh data yang digunakan adalah data dummy/simulasi; tidak ada data pribadi pelanggan nyata yang disertakan. Kredensial (password database &amp; kunci API) tidak disimpan di repositori publik — hanya di berkas <span class="code" style="padding:.1mm .8mm;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">.env</span> lokal yang di-.gitignore. Proyek ini bukan sistem resmi Marriott International.</p>
+  <h4>Catatan Kejujuran Akademik</h4>
+  <p style="margin-bottom:0">Laporan dan aplikasi ini dikerjakan secara individu. Penggunaan AI coding agent (OpenCode + DeepSeek V4.1 Flash) merupakan bagian dari ketentuan tugas dan didokumentasikan secara jujur pada Lampiran A serta <span class="code" style="padding:.1mm .8mm;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">docs/AGENT_CODING_LOG.md</span>. Seluruh data yang digunakan adalah data dummy/simulasi; tidak ada data pribadi pelanggan nyata yang disertakan. Kredensial (password database &amp; kunci API) tidak disimpan di repositori publik — hanya di berkas <span class="code" style="padding:.1mm .8mm;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)">.env</span> lokal yang di-.gitignore. Proyek ini bukan sistem resmi Marriott International.</p>
 </div>
-<div class="end"><span>Marriott Bonvoy · AI Lost &amp; Found Matching System</span><span>Laporan UAS — 15 halaman + lampiran</span></div>
+<div class="end"><span>Marriott Bonvoy · AI Lost &amp; Found Matching System</span><span>Laporan Proyek · 2026</span></div>
 """, "Lampiran C", "Daftar Pustaka")
 
 HTML = f"""<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><title>Laporan Proyek UAS — Marriott Bonvoy AI Lost &amp; Found Matching System</title><style>{CSS}</style></head>
+<html lang="id"><head><meta charset="utf-8"><title>Menemukan Kembali yang Hilang — Laporan Proyek Marriott Bonvoy AI Lost &amp; Found Matching System</title><style>{CSS}</style></head>
 <body>
 {cover}
 {p1}
