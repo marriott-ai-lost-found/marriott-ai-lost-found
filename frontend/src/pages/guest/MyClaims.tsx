@@ -4,7 +4,8 @@ import { Check, Package, Truck } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Claim, Paged, ReturnRecord } from '../../types';
 import { CLAIM_STATUS_LABELS, claimStatusTone, formatDateTime, RETURN_STATUS_LABELS, returnStatusTone } from '../../lib/format';
-import { Badge, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, PageHeader, Pagination } from '../../components/ui';
+import { Badge, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, Pagination } from '../../components/ui';
+import HeroBanner from '../../components/HeroBanner';
 
 const RETURN_STEPS = ['claim_approved', 'preparing_for_return', 'ready_for_collection', 'returned_to_guest', 'closed'];
 const SHIPPING_STEPS = ['claim_approved', 'preparing_for_return', 'shipped', 'returned_to_guest', 'closed'];
@@ -68,10 +69,16 @@ export default function MyClaims() {
   }, [load]);
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader title="Claims & returns" subtitle="Lacak status klaim Anda dan proses pengembalian barang hingga diterima kembali." />
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        size="sm"
+        image="/images/hero-hotel-night.jpg"
+        eyebrow="Guest Portal · Klaim & pengembalian"
+        title="Claims & returns"
+        subtitle="Lacak status klaim Anda dan proses pengembalian barang hingga diterima kembali."
+      />
 
-      <div className="mb-5 inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="tablist">
+      <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="tablist">
         {(['claims', 'returns'] as const).map((t) => (
           <button
             key={t}

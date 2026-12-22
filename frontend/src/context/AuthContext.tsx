@@ -30,13 +30,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const mounted = useRef(true);
+  // Simpan sesi di ref agar tokenProvider tidak perlu memanggil supabase.auth.getSession()
+  // (getSession memakai navigator lock yang bisa deadlock bila dipanggil dari dalam callback auth).
+  const sessionRef = useRef<Session | null>(null);
 
   useEffect(() => {
     mounted.current = true;
-    setTokenProvider(async () => {
-      const { data } = await supabase.auth.getSession();
-      return data.session?.access_token ?? null;
-    });
+    setTokenProvider(async () => sessionRef.current?.access_token ?? null);
     return () => {
       mounted.current = false;
     };
@@ -76,18 +76,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
+      sessionRef.current = data.session;
       setSession(data.session);
       if (data.session) await loadMe();
       if (!cancelled) setLoading(false);
     })();
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+      sessionRef.current = newSession;
       setSession(newSession);
       if (event === 'SIGNED_OUT' || !newSession) {
         setUser(null);
         return;
       }
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-        void loadMe().then(() => setLoading(false));
+        // Tunda keluar dari callback auth agar lock internal supabase-js sudah dilepas.
+        window.setTimeout(() => {
+          void loadMe().then(() => setLoading(false));
+        }, 0);
       }
     });
     return () => {
@@ -107,6 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       throw new Error(error.message);
     }
+    sessionRef.current = data.session;
     setSession(data.session);
     await loadMe();
   }, [loadMe]);
@@ -130,6 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error(error.message);
     }
     if (data.session) {
+      sessionRef.current = data.session;
       setSession(data.session);
       await loadMe();
       return { needsConfirmation: false, message: 'Akun berhasil dibuat dan Anda telah masuk.' };
@@ -142,6 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
+    sessionRef.current = null;
     setUser(null);
     setSession(null);
   }, []);

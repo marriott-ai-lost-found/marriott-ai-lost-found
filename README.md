@@ -27,6 +27,7 @@ Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashbo
 - **Auth berfoto**: latar hotel/resort dengan overlay navy sinematik, kartu kaca (glassmorphism), dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
 - **Halaman tugas tiap role** memakai hero banner berfoto yang ringkas (tanpa dashboard): Guest di My lost reports, Housekeeping di Found items, Admin di AI matching results, Global Manager di Property management. Thumbnail foto properti dan animasi halus (float, fade-up) tetap dipertahankan.
 - **Wizard lapor barang hilang 3 langkah** (Item details → Where & when → Photo & contact) dengan indikator progres, validasi per langkah, live summary, dan penjelasan pipeline AI. Klik "Continue" tidak lagi memicu submit dini (bug tombol berganti fungsi di posisi yang sama sudah diperbaiki).
+- **Halaman detail laporan** memakai hero berfoto dari foto barang (atau foto suite), ringkasan status, aksi Run/Re-run AI matching, kartu kandidat, ringkasan barang, timeline, dan modal klaim. Setelah klaim berhasil, tamu otomatis diarahkan ke **Claims & returns** agar statusnya langsung terlihat.
 - **Kartu AI match** menampilkan foto barang temuan (guest hanya melihat foto kandidat match laporannya), ring skor gabungan, bar skor visual/teks, dan aksi klaim/review.
 - Aset foto: `frontend/public/images/` (Unsplash, untuk demo akademik) — dapat diunduh ulang dengan `python frontend/scripts/fetch_images.py`. Jika gambar tidak tersedia, komponen jatuh ke gradien navy–gold.
 

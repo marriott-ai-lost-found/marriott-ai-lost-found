@@ -52,6 +52,7 @@ export default function NotificationsPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
+        eyebrow="Inbox · Status updates"
         title="Notifications"
         subtitle="Semua pembaruan aktivitas laporan, matching, klaim, dan pengembalian Anda."
         actions={<Button variant="outline" icon={<CheckCheck className="h-4 w-4" />} onClick={markAll}>Mark all as read</Button>}

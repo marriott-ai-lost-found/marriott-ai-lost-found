@@ -13,6 +13,11 @@ description: Design system & UI/UX guidelines for the Marriott AI Lost & Found w
 - Radius: cards `rounded-2xl`, inputs/buttons `rounded-lg`, modals `rounded-2xl`, badges `rounded-full`.
 - Shadows: `shadow-card` for cards, `shadow-lifted` for modals/toasts/dropdowns.
 
+## MVP scope (keep it light)
+- Tidak ada dashboard statistik/analytics/charts di area pengguna. Fokus: lapor barang hilang/temuan → AI matching → klaim → pengembalian.
+- Setiap halaman tugas memakai satu `HeroBanner` ringkas berfoto (aset di `frontend/public/images/`, total ±1,4 MB) + konten tugas; hindari menumpuk banyak kartu statistik.
+- Loading tabel memakai `TableSkeleton`; bundle JS target < 650 kB (saat ini ±586 kB, gzip ±157 kB) — jangan menambah library chart/berat tanpa persetujuan.
+
 ## Rules
 1. Reuse components from `frontend/src/components/ui.tsx` (Button, Field, Input, Select, Textarea, Card, CardHeader, Badge, Modal, Pagination, StatCard, ScoreBar, ImageUpload, EmptyState, ErrorState, LoadingBlock, PageHeader, DetailRow). Do not invent one-off styling for the same element.
 2. Never use raw hex colors in JSX; use Tailwind tokens (`navy-*`, `gold-*`, `slate-*`, `emerald-*`, `red-*`, `amber-*`).

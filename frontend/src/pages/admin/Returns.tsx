@@ -81,6 +81,7 @@ export default function ReturnsPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
+        eyebrow="Lost & Found Admin · Handover"
         title="Return management"
         subtitle="Kelola pengembalian barang: persiapan, siap diambil, pengiriman, hingga barang diterima tamu dan kasus ditutup."
       />

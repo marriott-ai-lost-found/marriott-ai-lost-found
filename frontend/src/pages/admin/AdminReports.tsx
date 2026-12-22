@@ -44,6 +44,7 @@ export default function AdminReports() {
   return (
     <div className="animate-fade-in">
       <PageHeader
+        eyebrow="Lost & Found Admin · Reports"
         title="Lost reports"
         subtitle={user?.role === 'global_manager' ? 'Seluruh laporan kehilangan lintas properti.' : 'Laporan kehilangan pada properti yang ditugaskan kepada Anda.'}
       />

@@ -7,8 +7,9 @@ import { api } from '../../lib/api';
 import type { Claim, LostReport, MatchResult } from '../../types';
 import type { BadgeTone } from '../../lib/format';
 import { formatDate, formatDateTime, REPORT_STATUS_LABELS, reportStatusTone } from '../../lib/format';
-import { Badge, Button, Card, CardHeader, DetailRow, EmptyState, ErrorState, Field, LoadingBlock, Modal, PageHeader, Textarea } from '../../components/ui';
+import { Badge, Button, Card, CardHeader, DetailRow, EmptyState, ErrorState, Field, LoadingBlock, Modal, Textarea } from '../../components/ui';
 import MatchCard from '../../components/MatchCard';
+import HeroBanner from '../../components/HeroBanner';
 
 interface MatchesResponse {
   items: MatchResult[];
@@ -103,7 +104,8 @@ export default function ReportDetail() {
       toast.push('Klaim berhasil diajukan dan menunggu verifikasi petugas.', 'success');
       setClaimMatch(null);
       setClaimDetails('');
-      await load();
+      // Arahkan tamu ke halaman klaim agar status terbaru langsung terlihat.
+      navigate('/guest/claims');
     } catch (err) {
       setClaimError(err instanceof Error ? err.message : 'Gagal mengajukan klaim');
     } finally {
@@ -118,17 +120,20 @@ export default function ReportDetail() {
   const contact = (report.contact_information ?? {}) as Record<string, string>;
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        size="sm"
+        image={report.image_signed_url || '/images/hero-suite.jpg'}
+        eyebrow={`${report.report_code} · dilaporkan ${formatDateTime(report.created_at)}`}
         title={report.item_name}
-        subtitle={`${report.report_code} · dilaporkan ${formatDateTime(report.created_at)}`}
+        subtitle={report.description.length > 150 ? `${report.description.slice(0, 150)}…` : report.description}
         actions={
           <>
-            <Button variant="ghost" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate(basePath)}>
+            <Button variant="outline" className="border-white/25 bg-white/10 text-white hover:border-gold-300 hover:bg-white/20 hover:text-white" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate(basePath)}>
               Back
             </Button>
             {canRun && (
-              <Button variant="primary" icon={<RefreshCw className={`h-4 w-4 ${running ? 'animate-spin' : ''}`} />} loading={running} onClick={runMatching}>
+              <Button variant="gold" icon={<RefreshCw className={`h-4 w-4 ${running ? 'animate-spin' : ''}`} />} loading={running} onClick={runMatching}>
                 {running ? 'AI is matching...' : matches.length ? 'Re-run AI matching' : 'Run AI matching'}
               </Button>
             )}

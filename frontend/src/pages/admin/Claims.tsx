@@ -84,6 +84,7 @@ export default function ClaimsPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
+        eyebrow="Lost & Found Admin · Verification"
         title="Claim verification"
         subtitle="Tinjau detail identifikasi dari tamu, lalu setujui atau tolak klaim. Keputusan tercatat beserta reviewer dan waktunya."
       />
