@@ -34,7 +34,8 @@ class Config:
     SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
     SMTP_USER = os.getenv("SMTP_USER", "")
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-    SMTP_FROM = os.getenv("SMTP_FROM", "") or EMAIL_FROM
+    # Tanpa EMAIL_FROM/SMTP_FROM, pengirim SMTP memakai alamat SMTP_USER (mis. Gmail).
+    SMTP_FROM = os.getenv("SMTP_FROM", "") or os.getenv("EMAIL_FROM", "") or (SMTP_USER if "@" in SMTP_USER else "") or EMAIL_FROM
     SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "").strip().lower() in ("1", "true", "yes")
 
     # Bobot & ambang AI (dapat dikonfigurasi untuk evaluasi — PRD FR-06)
