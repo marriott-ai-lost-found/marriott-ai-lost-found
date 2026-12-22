@@ -28,6 +28,31 @@ await page.pdf({
   preferCSSPageSize: true,
   margin: { top: '0mm', bottom: '0mm', left: '0mm', right: '0mm' },
 });
+// Pemeriksaan otomatis konten terpotong (di luar footer) sebelum PDF final ditulis ulang.
+const overflow = await page.evaluate(() => {
+  const mm = 96 / 25.4;
+  const bad = [];
+  document.querySelectorAll('.page').forEach((pg, idx) => {
+    const pr = pg.getBoundingClientRect();
+    const foot = pg.querySelector('.pfoot');
+    const footTop = foot ? foot.getBoundingClientRect().top - pr.top : pg.clientHeight - 12 * mm;
+    let maxBottom = 0;
+    for (const el of pg.children) {
+      if (el.classList.contains('pfoot')) continue;
+      if (getComputedStyle(el).position === 'absolute') continue;
+      const b = el.getBoundingClientRect().bottom - pr.top;
+      if (b > maxBottom) maxBottom = b;
+    }
+    const ov = (maxBottom - (footTop - 2)) / mm;
+    if (ov > 0) bad.push({ page: idx + 1, mm: Math.round(ov * 10) / 10 });
+  });
+  return bad;
+});
+if (overflow.length) {
+  console.warn('PERINGATAN halaman berpotensi terpotong:', overflow.map((o) => `hal ${o.page} (+${o.mm}mm)`).join(', '));
+  await browser.close();
+  process.exit(2);
+}
 const stat = fs.statSync(pdfPath);
-console.log(`PDF laporan dibuat: ${pdfPath} (${Math.round(stat.size / 1024)} KB)`);
+console.log(`PDF laporan dibuat: ${pdfPath} (${Math.round(stat.size / 1024)} KB). Semua halaman muat tanpa terpotong.`);
 await browser.close();
