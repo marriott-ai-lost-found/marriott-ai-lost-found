@@ -62,7 +62,32 @@ blockquote{margin:14px 0;padding:12px 16px;background:#FBF7EE;border-left:4px so
 blockquote p{margin:0}
 .footer{max-width:1120px;margin:0 auto;padding:0 20px 50px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:960px){.wrap{grid-template-columns:1fr;padding-top:20px}nav.toc{position:static;max-height:none}article{padding:24px 18px 34px}h2{font-size:22px}}
-@media print{body{background:#fff}.cover{padding:34px 30px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{display:block;padding:16px 0}nav.toc{display:none}article{border:none;box-shadow:none;padding:8px 4px}pre,table{page-break-inside:avoid}h2{page-break-after:avoid}}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;font-size:11.6px;line-height:1.58}
+  .cover{padding:42px 44px 36px !important;border-radius:0}
+  .cover h1{font-size:36px !important;margin:34px 0 12px}
+  .cover p{font-size:12.5px}
+  .wrap{display:block !important;padding:0 44px 12px !important;max-width:none}
+  nav.toc{display:none !important}
+  article{border:none !important;box-shadow:none !important;padding:14px 0 0 !important;border-radius:0}
+  h2{font-size:19px !important;margin:26px 0 8px !important;break-after:avoid;page-break-after:avoid}
+  h3{font-size:14.5px !important;margin:16px 0 6px !important;break-after:avoid}
+  h4{font-size:12.5px !important;margin:12px 0 4px !important;break-after:avoid}
+  p{margin:5px 0}
+  li{margin:2px 0}
+  table{display:table !important;width:100% !important;overflow:visible !important;font-size:9.6px !important;margin:8px 0 12px;break-inside:auto;page-break-inside:auto}
+  thead{display:table-header-group}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  th{padding:5px 7px !important;font-size:8.8px !important;white-space:normal}
+  td{padding:5px 7px !important}
+  pre{font-size:9px !important;padding:10px 12px !important;break-inside:avoid;page-break-inside:avoid;white-space:pre-wrap;word-break:break-word}
+  code{font-size:.9em}
+  blockquote{padding:8px 12px;margin:8px 0;break-inside:avoid}
+  hr{margin:18px 0}
+  a{color:#9E7C45;text-decoration:none}
+  .footer{display:none}
+}
 """
 
 html = f"""<!doctype html>
