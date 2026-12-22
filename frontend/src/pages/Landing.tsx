@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { homeForRole, FullScreenLoader } from '../components/ProtectedRoute';
 import PropertyImage from '../components/PropertyImage';
 import { Particles, Ticker } from '../components/Futuristic';
+import BrandLogo from '../components/BrandLogo';
 
 const STEPS = [
   { icon: <ClipboardCheck className="h-5 w-5" />, title: '1. Report it', text: 'Guest menuliskan ciri barang, lokasi, dan mengunggah foto. Housekeeping mencatat barang temuan.' },
@@ -40,12 +41,8 @@ export default function Landing() {
         <Particles count={14} />
 
         <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</span>
-            <span>
-              <span className="block font-display text-xl font-semibold tracking-wide">Marriott</span>
-              <span className="block text-[10px] uppercase tracking-[0.24em] text-gold-300">Lost &amp; Found AI</span>
-            </span>
+          <Link to="/" className="flex items-center" aria-label="Marriott Bonvoy — Lost & Found AI, ke beranda">
+            <BrandLogo variant="light" size="md" tagline="Lost & Found AI" />
           </Link>
           <div className="flex items-center gap-2">
             <Link to="/login" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur transition hover:bg-white/20">Sign in</Link>
@@ -162,7 +159,8 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-navy-950 py-7 text-center text-xs text-navy-300">
+      <footer className="border-t border-white/10 bg-navy-950 py-8 text-center text-xs text-navy-300">
+        <div className="mb-4 flex justify-center"><BrandLogo variant="light" size="sm" /></div>
         <p className="mx-auto max-w-3xl px-5 leading-relaxed">
           Marriott International – AI Lost &amp; Found Matching System · Academic prototype for UAS AI dalam Bisnis. Independently developed; not an official Marriott International system. All data are simulated.
         </p>

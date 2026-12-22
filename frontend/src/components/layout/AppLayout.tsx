@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { cn, initials, ROLE_LABELS, timeAgo } from '../../lib/format';
 import type { NotificationItem, Paged, Role } from '../../types';
+import BrandLogo from '../BrandLogo';
 
 interface NavItem {
   to: string;
@@ -216,13 +217,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <img src="/images/hero-hotel-night.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-40" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/50 via-navy-950/80 to-navy-950" />
         <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-gold-500/25 blur-2xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</div>
-          <div className="min-w-0">
-            <p className="font-display text-xl font-semibold leading-tight tracking-wide">Marriott</p>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-gold-300">Lost &amp; Found AI</p>
-          </div>
-        </div>
+        <BrandLogo variant="light" size="md" tagline="Lost & Found AI" className="relative" />
       </div>
       <div className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2.5 backdrop-blur">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy-600 to-navy-800 text-[11px] font-semibold text-gold-300 ring-1 ring-white/10">{initials(user.full_name)}</div>

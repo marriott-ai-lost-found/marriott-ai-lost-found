@@ -20,7 +20,9 @@ export function FullScreenLoader() {
       <div className="relative flex h-28 w-28 items-center justify-center">
         <div className="orbit-ring absolute inset-0" />
         <div className="orbit-ring reverse absolute inset-3" />
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 font-display text-2xl font-bold text-gold-300 shadow-[0_0_40px_-8px_rgba(185,151,91,0.7)]">M</div>
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-500 px-2 shadow-[0_0_40px_-8px_rgba(185,151,91,0.8)]">
+          <img src="/images/marriott-wordmark-navy.svg" alt="Marriott Bonvoy" className="h-3.5 w-auto" />
+        </div>
       </div>
       <div className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-navy-700">
         <Loader2 className="h-4 w-4 animate-spin text-cyan-600" />

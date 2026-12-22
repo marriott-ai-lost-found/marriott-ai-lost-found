@@ -21,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../../components/ProtectedRoute';
 import { Button, Field, Input } from '../../components/ui';
 import { Particles } from '../../components/Futuristic';
+import BrandLogo from '../../components/BrandLogo';
 import { cn } from '../../lib/format';
 
 const FEATURES = [
@@ -52,12 +53,8 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-6">
         <header className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</span>
-            <span>
-              <span className="block font-display text-xl font-semibold tracking-wide">Marriott</span>
-              <span className="block text-[10px] uppercase tracking-[0.24em] text-gold-300">Lost &amp; Found AI Matching</span>
-            </span>
+          <Link to="/" className="flex items-center" aria-label="Marriott Bonvoy — ke beranda">
+            <BrandLogo variant="light" size="md" tagline="Lost & Found AI" />
           </Link>
           <Link to="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur transition hover:bg-white/20">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to home
@@ -98,9 +95,8 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
           <div className="relative mx-auto w-full max-w-md">
             <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[32px] bg-gradient-to-br from-gold-400/25 via-cyan-400/15 to-transparent blur-2xl" />
             <div className="glass-card holo-frame relative p-6 text-ink sm:p-8">
-              <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 font-display text-lg font-bold text-gold-400">M</span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-700">Marriott · Lost &amp; Found AI</span>
+              <div className="mb-6 lg:hidden">
+                <BrandLogo variant="dark" size="sm" tagline="Lost & Found AI" className="items-start [&>span]:justify-start" />
               </div>
               <h1 className="font-display text-3xl font-semibold text-navy-900 sm:text-[34px]">{heading}</h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-500">{subheading}</p>
