@@ -2,7 +2,9 @@
 
 > **Academic prototype** untuk UAS AI dalam Bisnis. Dikembangkan secara independen dan **bukan** sistem resmi Marriott International. Seluruh data properti, pengguna, laporan, dan barang adalah data simulasi.
 
-Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas properti dengan AI matching (foto + deskripsi multibahasa), verifikasi klaim oleh petugas, pelacakan pengembalian, notifikasi in-app, dan dashboard analitik global. Mengacu pada **PRD FINAL v2.0**.
+Aplikasi web untuk mengelola barang hilang & ditemukan lintas properti dengan AI matching (foto + deskripsi multibahasa), verifikasi klaim oleh petugas, pelacakan pengembalian, dan notifikasi in-app. Mengacu pada **PRD FINAL v2.0** dengan penyederhanaan MVP (tanpa dashboard/analitik di area pengguna).
+
+Repository GitHub: **https://github.com/marriott-ai-lost-found/marriott-ai-lost-found**
 
 ---
 
@@ -11,21 +13,21 @@ Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas propert
 | # | Luaran wajib | File / lokasi |
 |---|---|---|
 | 1 | **Laporan proyek PDF 15 halaman** (di luar cover & lampiran: 5 halaman laporan + 10 halaman screenshot & penjelasan) | `docs/LAPORAN_UAS.pdf` (20 hal: cover + 15 + Lampiran A log coding agent, B tabel pengujian & evaluasi AI, C daftar pustaka). Sumber: `docs/LAPORAN_UAS.html`, generator `docs/build_laporan.py` + `docs/build_laporan_pdf.mjs`, screenshot di `docs/laporan-assets/` |
-| 2 | **Source code di repository Git** (riwayat commit proses) | Repo lokal Git dengan 15+ commit bertahap. **Perlu di-push ke GitHub** — lihat bagian *Publikasi ke GitHub* di bawah |
+| 2 | **Source code di repository Git** (riwayat commit proses) | Publik: https://github.com/marriott-ai-lost-found/marriott-ai-lost-found (branch `main`, 18 commit bertahap; `.env` tidak ikut ter-commit) |
 | 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | Petunjuk instalasi lokal lengkap ada di README §5; panduan deploy di `docs/DEPLOYMENT.md`. Jalankan: AI service (:8001) → backend (:5000) → frontend (:5173) |
 | 4 | **Log coding agent** (prompt penting, hasil, perbaikan) | `docs/AGENT_CODING_LOG.md` (juga diringkas di Lampiran A laporan) |
 | 5 | **Slide presentasi PDF** | `docs/SLIDES_PRESENTASI.pdf` (13 slide 16:9) — sumber `docs/build_slides.py` + `docs/build_slides_pdf.mjs` |
-| + | Guidebook pengguna (bonus) | `docs/GUIDEBOOK.pdf` (10 halaman: Guest, Housekeeping, Admin, Global Manager) |
+| + | Guidebook pengguna (bonus) | `docs/GUIDEBOOK.pdf` (11 halaman: Guest, Housekeeping, Admin, Global Manager) |
 
-### Publikasi ke GitHub (wajib untuk luaran #2)
-Repo lokal sudah siap (`git log` menunjukkan riwayat pengerjaan; `.env`, `seed_assets/`, `node_modules/`, `dist/` sudah di-.gitignore). Buat repository kosong di GitHub (mis. `marriott-ai-lost-found`, **Public** atau private dengan akses dosen), lalu:
+### Repository GitHub (luaran #2)
+Source code tersedia publik di **https://github.com/marriott-ai-lost-found/marriott-ai-lost-found** (branch `main`, 18 commit bertahap). Untuk memperbarui setelah perubahan lokal:
 ```powershell
 cd C:\Users\ASUS\marriott-ai-lost-found
-git remote add origin https://github.com/<username>/marriott-ai-lost-found.git
-git branch -M main
-git push -u origin main
+git add -A
+git commit -m "deskripsi perubahan"
+git push
 ```
-> Jangan pernah meng-commit `.env` (berisi password DB). Jika tidak sengaja ter-commit, segera reset password database di Supabase.
+> `.env`, `seed_assets/`, `node_modules/`, `dist/` sudah di-.gitignore. Jangan pernah meng-commit `.env` (berisi password DB). Jika tidak sengaja ter-commit, segera reset password database di Supabase.
 
 ### Catatan Deploy Online (opsional, nilai tambah)
 - Frontend: Vercel/Netlify (`frontend/dist` dari `npm run build`; set env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://<backend>/api`).
@@ -91,7 +93,7 @@ Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashbo
 
 | Layer | Teknologi |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS 3, Lucide Icons, Recharts, React Router, `@supabase/supabase-js` |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS 3, Lucide Icons, React Router, `@supabase/supabase-js` |
 | Backend | Python 3.12, Flask 3, psycopg 3 (connection pool), Pillow, Werkzeug |
 | Database | Supabase PostgreSQL 17 (pooler session mode) |
 | Auth | Supabase Auth (email/password, JWT) |
@@ -152,7 +154,7 @@ marriott-ai-lost-found/
 │   ├── evaluation/{dataset.json,evaluate.py,evaluation_results.json}
 │   └── requirements.txt
 ├── supabase/
-│   ├── migrations/001…005_*.sql
+│   ├── migrations/001…007_*.sql
 │   └── apply_migrations.py
 ├── tests/
 │   ├── backend/test_scoring.py
