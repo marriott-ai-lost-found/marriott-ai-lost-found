@@ -246,8 +246,9 @@ export default function ReportDetail() {
         </div>
       </div>
       ) : (
-        /* Tampilan staf: fokus pada rincian laporan (tanpa menampilkan kandidat barang lain di halaman ini) */
-        <div className="grid items-start gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+        /* Tampilan staf: hanya kartu foto barang + rincian laporan yang sedang ditinjau,
+           disusun vertikal (rincian di bawah foto). Tidak ada kandidat barang lain di sini. */
+        <div className="space-y-6">
           <Card className="overflow-hidden">
             <CardHeader title="Foto barang" subtitle="Foto yang diunggah tamu saat melaporkan." />
             <div className="bg-[#F5F5F5] p-4 sm:p-5">
