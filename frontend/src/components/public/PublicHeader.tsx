@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ArrowRight, LockKeyhole, Menu, X } from 'lucide-react';
 import BrandLogo from '../BrandLogo';
-import { Marquee } from '../motion';
 import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../ProtectedRoute';
 import { cn } from '../../lib/format';
@@ -13,33 +12,6 @@ const NAV = [
   { to: '/found', label: 'Cari Barang Temuan' },
   { to: '/track', label: 'Lacak Laporan' },
 ];
-
-function Ticker() {
-  return (
-    <div className="relative z-40 bg-[#101010] text-white">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <Marquee duration={32} ariaHidden>
-          <span className="flex h-9 items-center gap-8 pr-8 text-[11px] font-bold uppercase tracking-[1.4px] text-white/75">
-            <span className="inline-flex items-center gap-2">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="ring-pulse absolute inline-flex h-full w-full rounded-full bg-[#FF8D6B]" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#FF8D6B]" />
-              </span>
-              AI Matching Engine · Online
-            </span>
-            <span className="text-white/25">/</span>
-            <span>Lapor tanpa akun</span>
-            <span className="text-white/25">/</span>
-            <span>CLIP Vision + Multilingual MiniLM</span>
-            <span className="text-white/25">/</span>
-            <span>Cross-property Lost &amp; Found</span>
-            <span className="text-white/25">/</span>
-          </span>
-        </Marquee>
-      </div>
-    </div>
-  );
-}
 
 export default function PublicHeader() {
   const { user } = useAuth();
@@ -68,11 +40,10 @@ export default function PublicHeader() {
 
   return (
     <>
-      <Ticker />
       <header
         className={cn(
-          'sticky top-0 z-40 border-b bg-white/85 backdrop-blur-xl transition-all duration-500',
-          scrolled ? 'h-[64px] border-[#E5E5E5] shadow-[0_18px_50px_-36px_rgba(28,28,28,0.55)]' : 'h-[74px] border-transparent',
+          'sticky top-0 z-40 border-b bg-white/90 backdrop-blur-xl transition-all duration-500',
+          scrolled ? 'h-[64px] border-[#E5E5E5] shadow-[0_18px_50px_-36px_rgba(28,28,28,0.55)]' : 'h-[72px] border-[#EEEEEE]',
         )}
       >
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-5 sm:px-8">
