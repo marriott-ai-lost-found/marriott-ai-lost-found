@@ -6,6 +6,32 @@ Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas propert
 
 ---
 
+## 0. Luaran UAS AI dalam Bisnis (sesuai Soal UAS)
+
+| # | Luaran wajib | File / lokasi |
+|---|---|---|
+| 1 | **Laporan proyek PDF 15 halaman** (di luar cover & lampiran: 5 halaman laporan + 10 halaman screenshot & penjelasan) | `docs/LAPORAN_UAS.pdf` (20 hal: cover + 15 + Lampiran A log coding agent, B tabel pengujian & evaluasi AI, C daftar pustaka). Sumber: `docs/LAPORAN_UAS.html`, generator `docs/build_laporan.py` + `docs/build_laporan_pdf.mjs`, screenshot di `docs/laporan-assets/` |
+| 2 | **Source code di repository Git** (riwayat commit proses) | Repo lokal Git dengan 15+ commit bertahap. **Perlu di-push ke GitHub** — lihat bagian *Publikasi ke GitHub* di bawah |
+| 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | Petunjuk instalasi lokal lengkap ada di README §5; panduan deploy di `docs/DEPLOYMENT.md`. Jalankan: AI service (:8001) → backend (:5000) → frontend (:5173) |
+| 4 | **Log coding agent** (prompt penting, hasil, perbaikan) | `docs/AGENT_CODING_LOG.md` (juga diringkas di Lampiran A laporan) |
+| 5 | **Slide presentasi PDF** | `docs/SLIDES_PRESENTASI.pdf` (13 slide 16:9) — sumber `docs/build_slides.py` + `docs/build_slides_pdf.mjs` |
+| + | Guidebook pengguna (bonus) | `docs/GUIDEBOOK.pdf` (10 halaman: Guest, Housekeeping, Admin, Global Manager) |
+
+### Publikasi ke GitHub (wajib untuk luaran #2)
+Repo lokal sudah siap (`git log` menunjukkan riwayat pengerjaan; `.env`, `seed_assets/`, `node_modules/`, `dist/` sudah di-.gitignore). Buat repository kosong di GitHub (mis. `marriott-ai-lost-found`, **Public** atau private dengan akses dosen), lalu:
+```powershell
+cd C:\Users\ASUS\marriott-ai-lost-found
+git remote add origin https://github.com/<username>/marriott-ai-lost-found.git
+git branch -M main
+git push -u origin main
+```
+> Jangan pernah meng-commit `.env` (berisi password DB). Jika tidak sengaja ter-commit, segera reset password database di Supabase.
+
+### Catatan Deploy Online (opsional, nilai tambah)
+- Frontend: Vercel/Netlify (`frontend/dist` dari `npm run build`; set env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://<backend>/api`).
+- Backend & AI service: Railway/Render/Fly.io — pilih region yang sama dengan Supabase (`eu-west-1`) agar latensi rendah; jalankan `waitress-serve`/`gunicorn`; set env dari `.env.example`.
+- Alternatif tanpa deploy: lampirkan README ini + guidebook sebagai petunjuk instalasi lokal (sudah memenuhi syarat "petunjuk instalasi lokal di README").
+
 ## 0. Fitur Baru (Persingkat Tahapan & Maksimalkan MVP)
 
 - **Cari Barang Temuan (Guest)** — `/guest/search`: katalog barang temuan yang masih tersedia (`stored`/`matched`) dari seluruh properti, dengan pencarian teks & filter kategori. Tombol **"Ini barang saya — buat laporan"** membuka wizard lapor yang **terisi otomatis** dari data barang temuan tersebut; AI lalu mencocokkan dan petugas memverifikasi klaim. Endpoint: `GET /api/found-catalog`, `GET /api/found-catalog/:id` (tanpa data pribadi/lokasi penyimpanan internal). Migrasi `007` membuka foto barang temuan tersedia untuk guest yang login.

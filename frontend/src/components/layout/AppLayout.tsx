@@ -333,7 +333,9 @@ export default function AppLayout() {
         </header>
         <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="pointer-events-none absolute inset-0 -z-10 hud-grid opacity-60" aria-hidden />
-          <div key={location.pathname} className="animate-fade-up">
+          {/* animate-fade-in (tanpa fill-mode) agar tidak meninggalkan transform pada wrapper —
+              transform yang menetap akan menjadi containing block bagi modal position:fixed. */}
+          <div key={location.pathname} className="animate-fade-in">
             <Outlet />
           </div>
         </main>

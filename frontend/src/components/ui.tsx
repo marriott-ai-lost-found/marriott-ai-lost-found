@@ -185,6 +185,9 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Pastikan overlay modal selalu mulai dari atas (bila halaman sedang di-scroll saat modal dibuka).
+    const overlay = panelRef.current?.parentElement;
+    if (overlay) overlay.scrollTop = 0;
     panelRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);

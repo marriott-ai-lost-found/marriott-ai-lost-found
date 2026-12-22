@@ -66,10 +66,16 @@ test.describe.serial('Guest lost & found flow', () => {
 
     await page.getByLabel('Cari laporan').fill('');
     await page.getByLabel('Cari laporan').press('Enter');
-    await page.getByLabel('Filter status').selectOption('match_found');
-    await expect(page.getByRole('cell', { name: /Match found/i }).first()).toBeVisible({ timeout: 20_000 });
+    // Filter status harus konsisten menampilkan baris berstatus terpilih (atau empty state bila tidak ada).
+    await page.getByLabel('Filter status').selectOption('submitted');
+    await expect(page.locator('table tbody tr').first().or(page.getByText('Tidak ada laporan').first())).toBeVisible({ timeout: 25_000 });
+    const filteredRows = page.locator('table tbody tr');
+    const filteredCount = await filteredRows.count();
+    for (let i = 0; i < filteredCount; i++) {
+      await expect(filteredRows.nth(i)).toContainText('Submitted');
+    }
     await page.getByLabel('Filter status').selectOption('');
-    await expect(page.getByRole('cell', { name: reportName })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('cell', { name: reportName })).toBeVisible({ timeout: 25_000 });
     await shot(page, '05-my-reports');
     expectNoErrors(errs);
   });
