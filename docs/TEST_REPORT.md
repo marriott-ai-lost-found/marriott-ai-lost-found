@@ -105,6 +105,7 @@ Sesuai arahan, aplikasi difokuskan ke inti: **lapor barang hilang/temuan → AI 
 **Perbaikan:** `onClose` disimpan di `useRef` sehingga effect hanya berjalan saat `open` berubah; `ImageUpload` juga memakai `useMemo` untuk object URL preview agar tidak dibuat/di-revoke tiap render.
 **Regresi test:** spec `03-housekeeping-flow` kini mengetik satu kalimat penuh ke `#fi-desc` dengan `pressSequentially` dan memverifikasi `toHaveValue(kalimat lengkap)` — akan gagal bila fokus hilang di tengah pengetikan.
 **Verifikasi ulang:** pytest **32 passed** (15 unit + 17 security), Playwright **19 passed**, `tsc --noEmit` + `npm run build` lulus, health check backend/DB/AI/frontend OK.
+**Ketahanan tambahan:** log backend menunjukkan koneksi pooler Supabase yang idle terlalu lama pernah ditutup server (`server closed the connection unexpectedly` → 500 pada `/api/me`). `backend/app/db.py` kini memakai pool `min_size=0`, `max_idle=90s`, `max_lifetime=900s` dan retry satu kali untuk operasi baca; logout juga mengosongkan sesi sebelum proses sign-out agar polling notifikasi berhenti lebih awal.
 
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell

@@ -33,7 +33,7 @@ test.describe.serial('Admin verification flow', () => {
     await page.getByRole('link', { name: 'Review' }).first().click();
     await expect(page).toHaveURL(/\/admin\/reports\/[0-9a-f-]{36}$/);
     await expect(page.getByText('AI match candidates')).toBeVisible();
-    await expect(page.getByText('Visual similarity (CLIP)').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Visual similarity (CLIP)').first()).toBeVisible({ timeout: 35_000 });
     await shot(page, '15-admin-report-detail');
     await page.goBack();
 

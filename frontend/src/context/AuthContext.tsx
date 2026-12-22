@@ -148,10 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadMe]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    // Kosongkan sesi & user lebih dulu agar polling notifikasi berhenti sebelum proses logout selesai.
     sessionRef.current = null;
     setUser(null);
     setSession(null);
+    await supabase.auth.signOut();
   }, []);
 
   const requestPasswordReset = useCallback(async (email: string) => {
