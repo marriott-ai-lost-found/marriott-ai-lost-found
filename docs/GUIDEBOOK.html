@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guidebook — Marriott AI Lost & Found Matching System</title>
+<style>
+:root{--navy:#14263D;--navy2:#0C1828;--gold:#B9975B;--gold2:#D5BB85;--bg:#F2F4F7;--ink:#1F2937;--muted:#64748B;--line:#E2E8F0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;line-height:1.68;font-size:15px}
+.cover{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy2) 0%,var(--navy) 55%,#223755 100%);color:#fff;padding:64px 8vw 56px}
+.cover::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(185,151,91,.45),transparent 65%)}
+.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.brand .m{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#D5BB85,#9E7C45);color:var(--navy2);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:28px;font-weight:700;box-shadow:0 10px 30px rgba(185,151,91,.4)}
+.brand b{display:block;font-family:Georgia,serif;font-size:22px;letter-spacing:.5px}
+.brand small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2)}
+.cover h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(34px,5vw,56px);line-height:1.08;margin:56px 0 14px;max-width:820px;position:relative;z-index:1}
+.cover h1 em{color:var(--gold2)}
+.cover p{max-width:680px;color:#DCE5F0;font-size:16px;position:relative;z-index:1;margin:0}
+.cover .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;position:relative;z-index:1}
+.chip{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);backdrop-filter:blur(6px);padding:7px 14px;border-radius:999px;font-size:12px;color:#fff}
+.chip b{color:var(--gold2)}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 20px 70px;display:grid;grid-template-columns:262px 1fr;gap:34px;align-items:start}
+nav.toc{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;box-shadow:0 6px 24px -12px rgba(20,38,61,.18);max-height:calc(100vh - 36px);overflow:auto;font-size:13px}
+nav.toc .toctitle{font-family:Georgia,serif;font-size:17px;color:var(--navy);margin:0 0 8px;font-weight:700}
+nav.toc ul{list-style:none;margin:0;padding-left:12px}
+nav.toc>ul{padding-left:0}
+nav.toc li{margin:4px 0}
+nav.toc a{color:#334155;text-decoration:none;display:block;padding:2px 0;border-left:0}
+nav.toc a:hover{color:var(--gold)}
+nav.toc>ul>li>a{font-weight:600;color:var(--navy)}
+article{background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px 38px 46px;box-shadow:0 10px 36px -18px rgba(20,38,61,.22);min-width:0}
+h2{font-family:Georgia,serif;font-size:26px;color:var(--navy);margin:44px 0 12px;padding-bottom:10px;border-bottom:2px solid #F1E7D3;scroll-margin-top:16px}
+h2:first-of-type{margin-top:4px}
+h3{font-size:18px;color:var(--navy);margin:26px 0 8px}
+h4{font-size:15px;color:#223755;margin:18px 0 6px}
+p{margin:9px 0}
+a{color:#9E7C45}
+hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+strong{color:#0F1E33}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+code{background:#F1F5F9;border:1px solid #E2E8F0;border-radius:6px;padding:1px 6px;font-size:.88em;color:#0F1E33;font-family:Consolas,'Courier New',monospace}
+pre{background:var(--navy2);color:#E6EEF8;border-radius:14px;padding:16px 18px;overflow:auto;font-size:12px;line-height:1.5;border:1px solid #1E3350}
+pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13.5px;display:block;overflow-x:auto}
+thead{background:linear-gradient(180deg,#F8FAFC,#F1F5F9)}
+th{text-align:left;padding:9px 12px;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #EEF2F6;vertical-align:top}
+tbody tr:nth-child(even){background:#FAFBFD}
+blockquote{margin:14px 0;padding:12px 16px;background:#FBF7EE;border-left:4px solid var(--gold);border-radius:0 12px 12px 0;color:#4A3B1F}
+blockquote p{margin:0}
+.footer{max-width:1120px;margin:0 auto;padding:0 20px 50px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;padding-top:20px}nav.toc{position:static;max-height:none}article{padding:24px 18px 34px}h2{font-size:22px}}
+@media print{body{background:#fff}.cover{padding:34px 30px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{display:block;padding:16px 0}nav.toc{display:none}article{border:none;box-shadow:none;padding:8px 4px}pre,table{page-break-inside:avoid}h2{page-break-after:avoid}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="brand"><span class="m">M</span><span><b>Marriott</b><small>Lost &amp; Found AI Matching</small></span></div>
+  <h1>Guidebook Pengguna &amp; Petugas<br/><em>Lapor. Dicocokkan AI. Diambil kembali.</em></h1>
+  <p>Panduan lengkap alur, fitur, dan langkah operasional untuk Guest (User), Housekeeping, Admin, dan Global Manager. Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott International.</p>
+  <div class="chips"><span class="chip"><b>Guest</b> · lapor &amp; klaim</span><span class="chip"><b>Housekeeping</b> · catat barang temuan</span><span class="chip"><b>Admin</b> · verifikasi &amp; pengembalian</span><span class="chip"><b>Global Manager</b> · properti &amp; akses</span></div>
+</header>
+<div class="wrap">
+  <nav class="toc"><div class="toctitle">Daftar Isi</div></nav>
+  <article><h1 id="guidebook-marriott-ai-lost-found-matching-system">GUIDEBOOK — Marriott AI Lost &amp; Found Matching System</h1>
+<blockquote>
+<p>Panduan lengkap penggunaan aplikasi untuk <strong>Guest (User)</strong>, <strong>Housekeeping</strong>, <strong>Admin</strong>, dan <strong>Global Manager</strong>.
+Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott International. Semua data adalah simulasi.</p>
+</blockquote>
+<hr />
+<h2 id="1-tentang-aplikasi">1. Tentang Aplikasi</h2>
+<p>Aplikasi ini adalah sistem <strong>Lost &amp; Found</strong> yang fokus pada satu tujuan: <strong>membantu tamu menemukan kembali barangnya</strong>. Alurnya sengaja dibuat sederhana:</p>
+<p><strong>Lapor barang hilang / temuan → AI mencocokkan foto &amp; deskripsi → Petugas memverifikasi → Tamu klaim → Barang dikembalikan.</strong></p>
+<p>Yang membedakan dari buku catatan Lost &amp; Found biasa:</p>
+<ul>
+<li><strong>AI Matching</strong>: membandingkan <strong>foto</strong> (CLIP) dan <strong>deskripsi multibahasa</strong> (multilingual Sentence Transformers) untuk mencari kandidat barang temuan di <strong>seluruh properti</strong>, bukan hanya di properti tempat laporan dibuat.</li>
+<li><strong>Human-in-the-loop</strong>: AI hanya memberi <strong>rekomendasi</strong>. Keputusan kepemilikan tetap oleh petugas (Admin) melalui verifikasi.</li>
+<li><strong>Akses berbasis role &amp; properti</strong>: Guest hanya melihat datanya sendiri; staf hanya propertinya; Global Manager mengelola properti &amp; penugasan staf.</li>
+<li><strong>Tanpa dashboard/analitik di area pengguna</strong> — setiap role langsung masuk ke halaman tugasnya.</li>
+</ul>
+<h3 id="empat-role">Empat Role</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Halaman utama</th>
+<th>Tugas inti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Guest (User)</strong></td>
+<td><code>/guest/reports</code></td>
+<td>Lapor barang hilang, lihat kandidat AI, ajukan klaim, lacak pengembalian</td>
+</tr>
+<tr>
+<td><strong>Housekeeping</strong></td>
+<td><code>/hk/found</code></td>
+<td>Mencatat barang temuan + foto, memperbarui lokasi &amp; status penyimpanan</td>
+</tr>
+<tr>
+<td><strong>Admin</strong></td>
+<td><code>/admin/matches</code></td>
+<td>Menyetujui/menolak kandidat AI, memverifikasi klaim, memproses pengembalian</td>
+</tr>
+<tr>
+<td><strong>Global Manager</strong></td>
+<td><code>/gm/properties</code></td>
+<td>Mengelola properti &amp; penugasan role/properti staf</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-alur-lengkap-end-to-end">2. Alur Lengkap (End-to-End)</h2>
+<pre><code> ┌──────────────────────┐
+ │  HOUSEKEEPING        │  menemukan barang di properti
+ │  catat Barang Temuan │  (foto + deskripsi + lokasi penyimpanan)
+ └──────────┬───────────┘
+            │ found_items (status: stored)
+            ▼
+ ┌──────────────────────┐     foto + deskripsi
+ │  GUEST               │──────────────────────┐
+ │  buat Laporan Hilang │                      │
+ └──────────┬───────────┘                      ▼
+            │ lost_reports            ┌─────────────────────────┐
+            │ (submitted)             │  AI MATCHING ENGINE     │
+            ▼                         │  CLIP (visual)     60%  │
+ ┌──────────────────────┐             │  Multilingual NLP  40%  │
+ │  AI MATCHING otomatis│────────────►│  cosine similarity      │
+ │  saat laporan dibuat │             │  skor 0–100 + level     │
+ └──────────┬───────────┘             └────────────┬────────────┘
+            │  top-6 kandidat disimpan              │
+            ▼                                       │
+ ┌──────────────────────┐                           │
+ │  ADMIN               │◄──────────────────────────┘
+ │  tinjau kandidat     │  Approve / Reject  →  match_results.review_status
+ └──────────┬───────────┘
+            │ Approved → laporan jadi &quot;Match found&quot;, tamu dapat notifikasi
+            ▼
+ ┌──────────────────────┐
+ │  GUEST               │  Submit claim (detail identifikasi tambahan)
+ │  ajukan Klaim        │  → lost_report &quot;Claim pending&quot;, found_item &quot;Claim pending&quot;
+ └──────────┬───────────┘
+            ▼
+ ┌──────────────────────┐
+ │  ADMIN               │  Verify claim → Approve (pilih Pickup / Shipping) atau Reject (wajib alasan)
+ └──────┬────────┬──────┘
+        │        │
+   Reject│        │Approve
+        ▼        ▼
+  Claim Rejected   return_record dibuat (status: Claim Approved)
+  found_item       lost_report &quot;Resolved&quot;, found_item &quot;Approved&quot;
+  kembali &quot;Stored&quot;        │
+                          ▼
+              ┌────────────────────────────┐
+              │ RETURN PROCESSING (Admin)  │
+              │ Claim Approved             │
+              │   → Preparing for Return   │
+              │   → Ready for Collection ──┐  (pickup)
+              │   → Shipped (wajib resi) ──┤  (shipping)
+              │   → Returned to Guest ◄────┘
+              │   → Closed
+              └────────────────────────────┘
+                          │ setiap perubahan → notifikasi ke Guest
+                          ▼
+                    Barang kembali ke tamu, kasus selesai.
+</code></pre>
+<h3 id="21-rumus-kategori-ai">2.1 Rumus &amp; Kategori AI</h3>
+<ul>
+<li><strong>Visual similarity</strong>: cosine similarity embedding gambar CLIP (0–100).</li>
+<li><strong>Text similarity</strong>: cosine similarity embedding teks multilingual (0–100) dari <code>item_name + category + color + brand + description</code>.</li>
+<li><strong>Combined</strong> = <code>0.6 × visual + 0.4 × teks</code> (bobot dapat diubah lewat <code>.env</code> / payload API).</li>
+<li>Jika salah satu modalitas tidak tersedia (mis. tanpa foto), bobot dinormalisasi ke modalitas yang ada.</li>
+<li><strong>High</strong> ≥ 85 · <strong>Medium</strong> 65–84.99 · <strong>Low</strong> &lt; 65.</li>
+<li>Kandidat disimpan maksimal <strong>6 teratas</strong> per laporan, diurutkan dari skor tertinggi.</li>
+<li>AI <strong>tidak</strong> menetapkan kepemilikan; hanya memberi rekomendasi.</li>
+</ul>
+<h3 id="22-arti-status">2.2 Arti Status</h3>
+<table>
+<thead>
+<tr>
+<th>Objek</th>
+<th>Status</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lost report</strong></td>
+<td><code>submitted</code></td>
+<td>Laporan terkirim, belum ada kandidat yang disetujui</td>
+</tr>
+<tr>
+<td></td>
+<td><code>match_found</code></td>
+<td>Ada kandidat AI yang disetujui petugas; tamu dapat klaim</td>
+</tr>
+<tr>
+<td></td>
+<td><code>claim_pending</code></td>
+<td>Tamu sudah mengajukan klaim, menunggu verifikasi admin</td>
+</tr>
+<tr>
+<td></td>
+<td><code>resolved</code></td>
+<td>Klaim disetujui; barang sedang/sudah dikembalikan</td>
+</tr>
+<tr>
+<td></td>
+<td><code>closed</code></td>
+<td>Pengembalian selesai &amp; dikonfirmasi</td>
+</tr>
+<tr>
+<td><strong>Found item</strong></td>
+<td><code>stored</code></td>
+<td>Tersimpan di Lost &amp; Found, belum diklaim</td>
+</tr>
+<tr>
+<td></td>
+<td><code>matched</code></td>
+<td>Kandidat yang disetujui untuk minimal satu laporan</td>
+</tr>
+<tr>
+<td></td>
+<td><code>claim_pending</code></td>
+<td>Sedang diklaim tamu</td>
+</tr>
+<tr>
+<td></td>
+<td><code>approved</code></td>
+<td>Klaim disetujui, menunggu pengembalian</td>
+</tr>
+<tr>
+<td></td>
+<td><code>returned</code></td>
+<td>Sudah kembali ke tamu</td>
+</tr>
+<tr>
+<td></td>
+<td><code>unclaimed</code></td>
+<td>Tidak diambil / ditandai tidak diklaim</td>
+</tr>
+<tr>
+<td><strong>AI match review</strong></td>
+<td><code>pending</code> → <code>approved</code> / <code>rejected</code></td>
+<td>Status peninjauan kandidat oleh petugas</td>
+</tr>
+<tr>
+<td><strong>Claim</strong></td>
+<td><code>pending</code> → <code>approved</code> / <code>rejected</code></td>
+<td>Status verifikasi klaim</td>
+</tr>
+<tr>
+<td><strong>Return record</strong></td>
+<td><code>claim_approved</code> → <code>preparing_for_return</code> → <code>ready_for_collection</code> → <code>returned_to_guest</code> → <code>closed</code></td>
+<td>Alur pengambilan di properti (pickup)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>claim_approved</code> → <code>preparing_for_return</code> → <code>shipped</code> (wajib nomor resi) → <code>returned_to_guest</code> → <code>closed</code></td>
+<td>Alur pengiriman (shipping)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-memulai-cepat">3. Memulai Cepat</h2>
+<h3 id="31-membuka-aplikasi">3.1 Membuka Aplikasi</h3>
+<ul>
+<li>URL lokal: <strong>http://127.0.0.1:5173</strong></li>
+<li>Halaman awal: <strong>Landing page</strong> (foto resort + penjelasan 3 langkah inti + daftar 6 properti).</li>
+<li>Klik <strong>Sign in</strong> atau <strong>Report a lost item</strong> di landing page.</li>
+</ul>
+<h3 id="32-akun-demo-password-semua-marriott2026">3.2 Akun Demo (password semua: <code>Marriott#2026</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Email</th>
+<th>Halaman setelah login</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guest</td>
+<td><code>guest.ayu@marriott-demo.test</code></td>
+<td>My lost reports</td>
+</tr>
+<tr>
+<td>Guest</td>
+<td><code>guest.daniel@marriott-demo.test</code></td>
+<td>My lost reports</td>
+</tr>
+<tr>
+<td>Housekeeping</td>
+<td><code>hk.bali@marriott-demo.test</code> (juga <code>hk.jakarta</code>, <code>hk.singapore</code>, <code>hk.tokyo</code>, <code>hk.sydney</code>, <code>hk.london</code>)</td>
+<td>Found items</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td><code>admin.bali@marriott-demo.test</code>, <code>admin.jakarta@marriott-demo.test</code> (+ 4 properti lain)</td>
+<td>AI matching results</td>
+</tr>
+<tr>
+<td>Global Manager</td>
+<td><code>manager@marriott-demo.test</code></td>
+<td>Property management</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Login satu klik:</strong> di halaman login, bagian <em>Demo accounts · one click</em> menyediakan tombol <strong>Global Manager</strong>, <strong>Property Admin</strong>, <strong>Housekeeping</strong>, dan <strong>Guest</strong> — langsung masuk tanpa mengetik.</p>
+<h3 id="33-membuat-akun-guest-baru">3.3 Membuat Akun Guest Baru</h3>
+<ol>
+<li>Buka <strong>Create an account</strong> di halaman login.</li>
+<li>Isi nama lengkap, email, password (min. 8 karakter, huruf besar &amp; kecil, angka), konfirmasi password.</li>
+<li>Klik <strong>Create account</strong>. Jika konfirmasi email Supabase aktif, cek inbox untuk memverifikasi.
+   - Bila muncul pesan <em>batas pengiriman email Supabase tercapai</em> (rate limit email bawaan Supabase), gunakan akun demo atau minta admin mengonfirmasi akun Anda.</li>
+<li>Akun baru <strong>selalu</strong> terdaftar sebagai Guest; role staf hanya diberikan oleh Global Manager.</li>
+</ol>
+<hr />
+<h2 id="4-guidebook-guest-user-tamu">4. Guidebook Guest (User / Tamu)</h2>
+<p><strong>Tujuan:</strong> melaporkan barang yang hilang, menemukan kandidat yang cocok lewat AI, mengajukan klaim, dan melacak pengembalian.</p>
+<h3 id="41-halaman-my-lost-reports-halaman-utama">4.1 Halaman "My lost reports" (halaman utama)</h3>
+<p>Setelah login Anda langsung berada di sini:</p>
+<ol>
+<li><strong>Hero banner</strong> dengan tombol <strong>Report a lost item</strong>.</li>
+<li><strong>Pencarian</strong> berdasarkan nama barang, kode laporan (<code>LST-2026-0001</code>), kategori, atau deskripsi.</li>
+<li><strong>Filter status</strong> laporan.</li>
+<li><strong>Tabel laporan</strong>: foto, nama barang, kode laporan, properti, tanggal hilang, jumlah kandidat AI + skor terbaik, status, dan tombol <strong>Details</strong>.</li>
+<li><strong>Menu samping</strong>: <em>Report Lost Item</em>, <em>My Reports</em>, <em>Claims &amp; Returns</em>, <em>Notifications</em>.</li>
+</ol>
+<h3 id="42-melaporkan-barang-hilang-wizard-3-langkah">4.2 Melaporkan Barang Hilang (wizard 3 langkah)</h3>
+<p>Klik <strong>Report Lost Item</strong> di menu atau <strong>Report a lost item</strong> di hero.</p>
+<p><strong>Langkah 1 — Item details</strong>
+| Field | Wajib | Tips |
+|---|---|---|
+| Item name | ✅ | Spesifik: "Tas ransel hitam kanvas" lebih baik dari "tas" |
+| Category | ✅ | Pilih kategori yang paling mendekati |
+| Color / Brand | – | Sangat membantu pencocokan visual &amp; teks |
+| Description | ✅ min. 10 karakter | Sertakan ciri khas, isi barang, stiker, kerusakan. Bahasa Indonesia atau English sama-sama didukung |</p>
+<p>Klik <strong>Continue</strong>. Jika ada yang kurang, pesan error muncul di bawah field.</p>
+<p><strong>Langkah 2 — Where &amp; when</strong>
+| Field | Wajib | Keterangan |
+|---|---|---|
+| Lost date | ✅ | Tidak boleh di masa depan |
+| Property | ✅ | Properti tempat Anda menginap/terakhir melihat barang |
+| Last seen location | – | contoh: Lobby Lounge, Room 1204 |</p>
+<blockquote>
+<p>AI tetap mencari kandidat di <strong>seluruh properti</strong> meskipun Anda memilih satu properti.</p>
+</blockquote>
+<p><strong>Langkah 3 — Photo &amp; contact</strong>
+- <strong>Photo</strong>: opsional tetapi <strong>sangat disarankan</strong> — JPEG/PNG/WEBP, maksimal 5 MB. Foto asli dengan pencahayaan baik memberi skor visual yang jauh lebih akurat. Foto disimpan di bucket privat; hanya Anda dan petugas berwenang yang dapat melihatnya.
+- <strong>Email</strong> (default email akun) dan <strong>Phone</strong> (opsional).
+- Panel kanan menampilkan <strong>Live summary</strong> (ringkasan yang Anda isi) dan penjelasan <strong>What happens next</strong>.</p>
+<p>Klik <strong>Submit report &amp; run AI matching</strong>. Sistem akan:
+1. Menyimpan laporan dan memberi kode unik (<code>LST-YYYY-NNNN</code>).
+2. Mengunggah foto (bila ada).
+3. Menjalankan AI matching otomatis (10–20 detik saat pertama kali).
+4. Mengarahkan Anda ke halaman detail laporan berisi kandidat + skor.</p>
+<h3 id="43-halaman-detail-laporan-kandidat-ai">4.3 Halaman Detail Laporan &amp; Kandidat AI</h3>
+<ul>
+<li><strong>Hero banner</strong>: nama barang, kode laporan, waktu lapor, deskripsi singkat, tombol <strong>Back</strong> dan <strong>Re-run AI matching</strong>.</li>
+<li><strong>AI match candidates</strong>: daftar kandidat (maks. 6) diurutkan skor gabungan. Setiap kartu menampilkan:</li>
+<li>foto barang temuan (hanya foto kandidat yang cocok dengan laporan Anda yang dapat Anda lihat),</li>
+<li>nama barang, kode (<code>FND-YYYY-NNNN</code>), properti/kota/negara, tanggal ditemukan,</li>
+<li>status barang temuan + status review (<code>Pending review</code> / <code>Approved</code> / <code>Rejected</code>),</li>
+<li><strong>ring skor gabungan</strong> dan bar <strong>Visual similarity (CLIP)</strong> serta <strong>Text similarity (multilingual)</strong>,</li>
+<li>tombol <strong>Submit claim</strong> muncul <strong>hanya jika</strong> kandidat sudah <strong>Approved</strong> oleh petugas dan belum ada klaim aktif.</li>
+<li><strong>Ringkasan barang</strong> di sisi kanan: status, kategori, properti, lokasi terakhir, tanggal hilang, warna/merek, deskripsi.</li>
+<li><strong>Review timeline</strong>: riwayat kandidat yang disetujui/ditolak.</li>
+</ul>
+<p><strong>Catatan:</strong> tombol klaim <strong>tidak muncul</strong> untuk kandidat yang masih <em>Pending review</em>. Tunggu petugas meninjau (Anda akan menerima notifikasi "Matching reviewed").</p>
+<h3 id="44-mengajukan-klaim">4.4 Mengajukan Klaim</h3>
+<ol>
+<li>Pada kartu kandidat yang sudah <strong>Approved</strong>, klik <strong>Submit claim</strong>.</li>
+<li>Tulis <strong>Additional identification details</strong> (minimal 10 karakter) — jelaskan hal yang hanya diketahui pemilik sah: isi barang, stiker, goresan, nomor seri, dll.</li>
+<li>Klik <strong>Submit claim</strong> di dalam modal.</li>
+<li>Setelah berhasil, Anda otomatis diarahkan ke halaman <strong>Claims &amp; returns</strong> dan menerima notifikasi <em>Claim submitted</em>.</li>
+</ol>
+<p>Aturan:
+- Satu laporan hanya boleh memiliki <strong>satu klaim aktif</strong> (pending/approved).
+- Klaim hanya untuk kandidat hasil AI matching yang sudah disetujui petugas.
+- Klaim bisa <strong>disetujui</strong> atau <strong>ditolak</strong> (dengan alasan) oleh admin properti tempat barang ditemukan.</p>
+<h3 id="45-halaman-claims-returns">4.5 Halaman "Claims &amp; returns"</h3>
+<p>Dua tab:
+- <strong>My claims</strong> — daftar klaim Anda: foto &amp; nama barang temuan, kode laporan, properti, status klaim (<code>Pending Verification</code> / <code>Claim Approved</code> / <code>Claim Rejected</code>), detail verifikasi Anda, catatan petugas (bila ada), waktu submit/review.
+- <strong>Return tracking</strong> — timeline visual pengembalian:
+  - Pickup: <em>Claim Approved → Preparing for Return → Ready for Collection → Returned to Guest → Closed</em>
+  - Shipping: <em>Claim Approved → Preparing for Return → Shipped → Returned to Guest → Closed</em>
+  - Bila status <strong>Ready for Collection</strong>, muncul instruksi pengambilan di properti (alamat &amp; kode laporan).
+  - Bila <strong>Shipped</strong>, nomor resi tampil.</p>
+<h3 id="46-notifications">4.6 Notifications</h3>
+<ul>
+<li>Ikon lonceng di kanan atas menampilkan jumlah belum dibaca dan daftar terbaru; klik untuk menandai sudah dibaca.</li>
+<li>Halaman <strong>Notifications</strong> menampilkan seluruh riwayat; tombol <strong>Mark all as read</strong> menandai semua.</li>
+<li>Notifikasi yang dikirim: laporan terkirim, kandidat ditemukan (potential match), hasil review kandidat, klaim terkirim, klaim disetujui/ditolak, barang disiapkan, siap diambil, dikirim (dengan resi), barang dikembalikan, status pengembalian berubah.</li>
+</ul>
+<h3 id="47-tips-agar-cepat-ketemu">4.7 Tips agar Cepat Ketemu</h3>
+<ol>
+<li><strong>Foto jelas</strong> lebih berpengaruh dari deskripsi panjang — ambil barang dari sudut yang sama seperti kemungkinan petugas memotretnya.</li>
+<li>Tulis merek &amp; warna; ini dipakai untuk embedding teks.</li>
+<li>Gunakan <strong>Re-run AI matching</strong> setelah beberapa hari — barang temuan baru mungkin sudah dicatat housekeeping.</li>
+<li>Jika kandidat ditolak petugas, Anda tetap dapat mengklaim kandidat lain yang disetujui selama belum ada klaim aktif.</li>
+</ol>
+<hr />
+<h2 id="5-guidebook-housekeeping">5. Guidebook Housekeeping</h2>
+<p><strong>Tujuan:</strong> mencatat barang temuan dengan data yang lengkap dan menyimpannya di lokasi yang dapat ditemukan kembali.</p>
+<h3 id="51-halaman-found-items">5.1 Halaman "Found items"</h3>
+<p>Setelah login Anda langsung berada di halaman ini (hero banner dengan nama properti Anda):</p>
+<ul>
+<li>Tombol utama <strong>Record found item</strong>.</li>
+<li><strong>Pencarian</strong> (nama barang, kode <code>FND-...</code>, deskripsi, merek) dan <strong>filter status</strong>.</li>
+<li><strong>Tabel</strong>: foto, nama, kode, kategori, tanggal ditemukan, properti, lokasi penyimpanan, jumlah kandidat match, status, tombol <strong>View</strong> &amp; <strong>Update</strong>.</li>
+<li><strong>Menu samping</strong>: <em>Found Items</em>, <em>Record Found Item</em>, <em>Notifications</em>.</li>
+</ul>
+<p>Housekeeping hanya melihat barang temuan di <strong>properti yang ditugaskan</strong> kepadanya.</p>
+<h3 id="52-mencatat-barang-temuan">5.2 Mencatat Barang Temuan</h3>
+<p>Klik <strong>Record Found Item</strong> (menu samping atau tombol hero) → modal <strong>Record a found item</strong> terbuka.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Wajib</th>
+<th>Tips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Item name</td>
+<td>✅</td>
+<td>Nama spesifik, contoh: "Black Nikon DSLR camera"</td>
+</tr>
+<tr>
+<td>Category</td>
+<td>✅</td>
+<td>Pilih yang paling sesuai</td>
+</tr>
+<tr>
+<td>Found date</td>
+<td>✅</td>
+<td>Tidak boleh di masa depan</td>
+</tr>
+<tr>
+<td>Color / Brand</td>
+<td>–</td>
+<td>Membantu AI text matching</td>
+</tr>
+<tr>
+<td>Found location</td>
+<td>–</td>
+<td>Room 1204, Lobby Lounge, dll.</td>
+</tr>
+<tr>
+<td>Storage location</td>
+<td>–</td>
+<td>Tempat penyimpanan fisik, mis. "Lost &amp; Found Room B-01", "Safe Deposit Box C-03"</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>✅ min. 10 karakter</td>
+<td>Jelaskan ciri visual: warna, bahan, merek, kondisi, isi barang</td>
+</tr>
+<tr>
+<td>Item photo</td>
+<td>✅</td>
+<td>JPEG/PNG/WEBP maksimal 5 MB; wajib</td>
+</tr>
+</tbody>
+</table>
+<p>Klik <strong>Save found item</strong>. Sistem memberi kode unik <code>FND-YYYY-NNNN</code>, mengunggah foto ke bucket privat, dan <strong>langsung menghitung embedding AI</strong> (foto + teks) sebagai cache agar pencocokan cepat.</p>
+<h3 id="53-melihat-detail-memperbarui-barang">5.3 Melihat Detail &amp; Memperbarui Barang</h3>
+<ul>
+<li><strong>View</strong> → melihat detail lengkap + foto.</li>
+<li><strong>Update</strong> → mengubah:</li>
+<li><strong>Storage location</strong> (bebas diubah kapan saja).</li>
+<li><strong>Item status</strong> — housekeeping hanya boleh memilih <strong>Stored</strong> atau <strong>Unclaimed</strong>, dan hanya selama status barang masih <code>stored</code>/<code>unclaimed</code>. Setelah barang diproses admin (<code>matched</code>, <code>claim_pending</code>, <code>approved</code>, <code>returned</code>), housekeeping tidak dapat mengubah statusnya.</li>
+</ul>
+<h3 id="54-praktik-terbaik-housekeeping">5.4 Praktik Terbaik Housekeeping</h3>
+<ol>
+<li>Foto barang di latar polos dan pencahayaan terang — foto yang sama akan dibandingkan CLIP dengan foto tamu.</li>
+<li>Tulis merek/warna di deskripsi walaupun sudah ada field terpisah; deskripsi lebih lengkap = skor teks lebih baik.</li>
+<li>Segera catat barang begitu ditemukan; semakin cepat tercatat, semakin cepat guest mendapat notifikasi kandidat.</li>
+<li>Pastikan <strong>storage location</strong> akurat — admin &amp; tamu akan diarahkan ke lokasi tersebut saat pengambilan.</li>
+<li>Gunakan status <strong>Unclaimed</strong> bila barang sudah lama tidak diklaim dan akan dipindahkan/didonasikan sesuai SOP properti.</li>
+</ol>
+<hr />
+<h2 id="6-guidebook-admin-lost-found-admin">6. Guidebook Admin (Lost &amp; Found Admin)</h2>
+<p><strong>Tujuan:</strong> menjadi pengambil keputusan manusia — meninjau kandidat AI, memverifikasi klaim, dan memproses pengembalian barang di properti yang ditugaskan.</p>
+<p>Admin hanya melihat data untuk <strong>propertinya sendiri</strong> (laporan, barang temuan, klaim, pengembalian). Untuk kandidat AI, admin dapat meninjau kandidat yang laporannya <strong>atau</strong> barang temuannya berada di propertinya. Klaim &amp; pengembalian hanya dapat diputuskan oleh admin properti <strong>tempat barang ditemukan</strong>.</p>
+<h3 id="61-menu">6.1 Menu</h3>
+<ul>
+<li><strong>AI Matches</strong> (halaman utama <code>/admin/matches</code>) — antrean peninjauan kandidat AI.</li>
+<li><strong>Claims</strong> — verifikasi klaim tamu.</li>
+<li><strong>Returns</strong> — proses pengembalian &amp; pengiriman.</li>
+<li><strong>Lost Reports</strong> — daftar laporan kehilangan properti (bisa dibuka detail &amp; jalankan AI matching).</li>
+<li><strong>Found Items</strong> — daftar barang temuan properti (View/Update status).</li>
+<li><strong>Notifications</strong>.</li>
+</ul>
+<h3 id="62-meninjau-kandidat-ai-ai-matches">6.2 Meninjau Kandidat AI (AI Matches)</h3>
+<p>Kolom tabel:</p>
+<table>
+<thead>
+<tr>
+<th>Kolom</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lost report → Found item</td>
+<td>Nama barang laporan → barang temuan, kode <code>LST-...</code> &amp; <code>FND-...</code></td>
+</tr>
+<tr>
+<td>Route</td>
+<td>Properti laporan → properti barang temuan; badge <strong>Cross-property</strong> jika berbeda properti</td>
+</tr>
+<tr>
+<td>Visual / Text / Combined</td>
+<td>Skor 0–100; Combined = 0.6×visual + 0.4×teks</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><code>Pending review</code> / <code>Approved</code> / <code>Rejected</code>, plus nama peninjau</td>
+</tr>
+</tbody>
+</table>
+<p>Filter: pencarian teks, level (<code>High/Medium/Low</code>), status review.
+Aksi untuk kandidat <strong>Pending</strong>:
+- <strong>Approve</strong> — kandidat valid; sistem mengubah found item menjadi <code>matched</code>, memberi tahu tamu bahwa kandidat disetujui dan tamu dapat mengajukan klaim.
+- <strong>Reject</strong> — kandidat tidak sesuai.
+- <strong>Report</strong> — membuka halaman detail laporan (foto laporan, kandidat lain, timeline).</p>
+<p>Kriteria penilaian yang disarankan:
+1. Bandingkan <strong>foto</strong> barang temuan dengan foto laporan — apakah warna, bentuk, merek, dan ciri khas cocok?
+2. Cocokkan <strong>deskripsi</strong> — isi barang, kerusakan, stiker, atau aksesori.
+3. Waspadai <strong>barang mirip namun berbeda</strong> (mis. dua tas ransel hitam merek berbeda) — lihat detail foto, jangan hanya mengandalkan skor.
+4. Skor rendah (&lt; 65) biasanya bukan kandidat; namun jika ada bukti kuat dari foto/deskripsi, admin tetap boleh menilai secara manual.
+5. Pastikan barang temuan belum dikembalikan/diklaim untuk laporan lain (statusnya masih <code>stored</code>/<code>matched</code>).</p>
+<p>Dari halaman <strong>Lost Reports → Review</strong> Anda juga dapat:
+- melengkapi/menjalankan ulang AI matching untuk laporan properti Anda (tombol <strong>Run / Re-run AI matching</strong> di hero),
+- membaca kontak tamu (email/telepon) untuk keperluan koordinasi.</p>
+<h3 id="63-verifikasi-klaim-claims">6.3 Verifikasi Klaim (Claims)</h3>
+<p>Daftar klaim menampilkan: item, guest, kode laporan, properti, waktu submit, status klaim, status pengembalian, dan tombol <strong>Verify</strong> (untuk yang pending) atau <strong>View</strong>.</p>
+<p>Klik <strong>Verify / View</strong> untuk membuka modal <strong>Claim verification</strong>:
+- foto &amp; detail barang temuan,
+- data tamu (nama, email),
+- <strong>Guest verification details</strong> — bukti kepemilikan yang ditulis tamu (bagian paling penting untuk dinilai),
+- riwayat keputusan bila klaim sudah diproses.</p>
+<p><strong>Keputusan:</strong>
+1. <strong>Approve claim</strong>
+   - Pilih <strong>Return method</strong>: <em>Pickup at property</em> atau <em>Shipping</em>.
+   - Isi <strong>Review notes</strong> (opsional).
+   - Klik <strong>Confirm approval</strong>.
+   - Efek: klaim <code>approved</code>, laporan <code>resolved</code>, barang temuan <code>approved</code>, dibuat <strong>return record</strong> baru berstatus <code>claim_approved</code>, tamu menerima notifikasi <em>Claim approved</em> + <em>Item being prepared for return</em>.
+2. <strong>Reject claim</strong>
+   - <strong>Rejection reason wajib diisi</strong> — alasan ini dikirim ke tamu melalui notifikasi &amp; tampil di halaman klaim tamu.
+   - Klik <strong>Confirm rejection</strong>.
+   - Efek: klaim <code>rejected</code>, laporan kembali ke <code>match_found</code> (tamu masih bisa mengklaim kandidat lain yang disetujui), barang temuan kembali ke <code>stored</code>.</p>
+<p>Panduan menilai bukti: setujui bila detail tamu sesuai dengan barang temuan (isi, ciri, nomor seri, foto tambahan). Tolak bila detail tidak cocok, terlalu umum, atau bertentangan — tulis alasan yang jelas dan sopan.</p>
+<h3 id="64-memproses-pengembalian-returns">6.4 Memproses Pengembalian (Returns)</h3>
+<p>Daftar pengembalian menampilkan item, tamu, properti, metode (pickup/shipping), nomor resi, status, waktu update, dan tombol <strong>Update status</strong> (atau <strong>View</strong> bila sudah <code>Closed</code>).</p>
+<p>Klik <strong>Update status</strong> untuk membuka modal <strong>Return processing</strong>:
+- Ringkasan barang, tamu, properti, penyimpanan, tracking, waktu kembali.
+- <strong>Next return status</strong>: hanya transisi yang diizinkan yang muncul.
+- <strong>Tracking number</strong>: wajib diisi saat memilih <strong>Shipped</strong>.
+- <strong>Notes</strong>: catatan untuk tamu/instruksi pengambilan.
+- <strong>History</strong>: jejak perubahan status.</p>
+<p><strong>Transisi yang diizinkan:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dari</th>
+<th>Ke</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claim Approved</td>
+<td>Preparing for Return</td>
+<td>Barang mulai disiapkan</td>
+</tr>
+<tr>
+<td>Preparing for Return</td>
+<td>Ready for Collection</td>
+<td>Untuk metode <em>pickup</em>; tamu diberi tahu untuk mengambil di properti</td>
+</tr>
+<tr>
+<td>Preparing for Return</td>
+<td>Shipped</td>
+<td>Untuk <em>shipping</em>; <strong>wajib nomor resi</strong></td>
+</tr>
+<tr>
+<td>Ready for Collection</td>
+<td>Returned to Guest</td>
+<td>Barang sudah diterima tamu</td>
+</tr>
+<tr>
+<td>Shipped</td>
+<td>Returned to Guest</td>
+<td>Paket sudah diterima tamu</td>
+</tr>
+<tr>
+<td>Returned to Guest</td>
+<td>Closed</td>
+<td>Kasus selesai</td>
+</tr>
+</tbody>
+</table>
+<p>Efek otomatis: saat <strong>Returned to Guest</strong>, found item menjadi <code>returned</code>, laporan <code>resolved</code>, <code>returned_at</code> terisi; saat <strong>Closed</strong>, laporan menjadi <code>closed</code>. Setiap perubahan mengirim notifikasi ke tamu.</p>
+<h3 id="65-mengelola-barang-temuan-found-items-mode-admin">6.5 Mengelola Barang Temuan (Found Items — mode Admin)</h3>
+<ul>
+<li>Melihat barang temuan di properti sendiri + membuat barang temuan baru (sama seperti housekeeping).</li>
+<li><strong>Update</strong> dapat mengubah <strong>storage location</strong> dan <strong>semua status</strong> (<code>stored</code>, <code>unclaimed</code>, <code>matched</code>, <code>claim_pending</code>, <code>approved</code>, <code>returned</code>) sesuai kewenangan.</li>
+<li><strong>Lost Reports</strong>: daftar laporan kehilangan di properti; filter status/pencarian; tombol <strong>Review</strong> membuka detail laporan + kandidat + tombol run matching.</li>
+</ul>
+<hr />
+<h2 id="7-guidebook-global-manager">7. Guidebook Global Manager</h2>
+<p><strong>Tujuan:</strong> memastikan jaringan properti dan akun staf dikelola dengan benar. Tidak ada dashboard statistik di role ini — fokus pada dua halaman:</p>
+<h3 id="71-properties-gmproperties">7.1 Properties (<code>/gm/properties</code>)</h3>
+<ul>
+<li>Tabel properti: foto, nama, alamat, kode, kota/negara, zona waktu, tanggal dibuat.</li>
+<li><strong>Add property</strong>: isi nama properti (min. 3 karakter), kode (2–20 karakter huruf/angka/tanda hubung, unik, otomatis huruf besar), country, city, timezone (mis. <code>Asia/Makassar</code>), address. Klik <strong>Create property</strong>.</li>
+<li><strong>Edit</strong>: mengubah data properti; kode harus tetap unik.</li>
+<li><strong>Delete</strong>: ditolak dengan pesan jelas bila properti masih memiliki pengguna, laporan, atau barang temuan (FK). Hapus hanya properti yang benar-benar kosong.</li>
+</ul>
+<h3 id="72-users-roles-gmusers">7.2 Users &amp; Roles (<code>/gm/users</code>)</h3>
+<ul>
+<li>Daftar seluruh akun dengan filter <strong>role</strong> dan <strong>properti</strong>, serta pencarian nama/email.</li>
+<li><strong>Manage</strong> membuka modal:</li>
+<li><strong>Full name</strong>, <strong>Phone</strong></li>
+<li><strong>Role</strong>: Guest / Housekeeping / Admin / Global Manager</li>
+<li><strong>Property assignment</strong>: <strong>wajib</strong> untuk Housekeeping &amp; Admin; opsional untuk Guest &amp; Global Manager.</li>
+<li>Aturan penting:</li>
+<li>Role staf tidak pernah bisa diberikan lewat pendaftaran publik; hanya Global Manager yang dapat mengubahnya.</li>
+<li>Perubahan role/properti berlaku pada permintaan berikutnya pengguna (cache sesi ±8 detik).</li>
+<li>Semua perubahan tercatat di audit log (<code>update_user_assignment</code>).</li>
+<li>Guest tidak dapat mengubah role/property miliknya sendiri (dijaga trigger database).</li>
+</ul>
+<h3 id="73-notifications">7.3 Notifications</h3>
+<p>Menerima notifikasi untuk aktivitas yang relevan dengan akunnya. Untuk memantau aktivitas operasional, gunakan halaman <strong>AI Matches</strong> dan <strong>Claims</strong> yang tersedia di menu Global Manager (akses lintas properti).</p>
+<h3 id="74-rekomendasi-konfigurasi">7.4 Rekomendasi Konfigurasi</h3>
+<ol>
+<li>Buat properti terlebih dahulu sebelum membuat/menugaskan staf.</li>
+<li>Tetapkan minimal satu <strong>Admin</strong> per properti yang memiliki barang temuan (klaim diputuskan oleh admin properti barang ditemukan).</li>
+<li>Housekeeping cukup diberi properti tempat ia bekerja.</li>
+<li>Gunakan akun terpisah untuk tiap staf — jangan berbagi akun.</li>
+</ol>
+<hr />
+<h2 id="8-akun-uji-skenario-demo-57-menit">8. Akun Uji &amp; Skenario Demo (5–7 menit)</h2>
+<p>Data seed sudah berisi skenario nyata:</p>
+<ul>
+<li><strong>Ayu</strong> (<code>guest.ayu@...</code>): tas ransel hitam hilang di <strong>Bali</strong>, ditemukan di <strong>Jakarta</strong> → klaim disetujui (shipping) → <strong>Closed</strong>; kamera DSLR (Daniel) → <strong>Ready for Collection</strong>; kacamata (Ayu) → <strong>Preparing for Return</strong>; jam tangan (Ayu) → kandidat disetujui, <strong>menunggu klaim</strong> (cocok untuk demo klaim langsung).</li>
+<li><strong>Daniel</strong> (<code>guest.daniel@...</code>): dompet coklat → klaim <strong>ditolak</strong>; botol biru → <strong>Returned to Guest</strong> (belum ditutup).</li>
+</ul>
+<p><strong>Urutan demo yang disarankan:</strong>
+1. <strong>Guest (Ayu)</strong> login → <em>My Reports</em> → buka laporan "Jam tangan silver" → tunjukkan kandidat AI (skor visual/teks/gabungan, ring skor) → <em>Submit claim</em> → otomatis ke <em>Claims &amp; returns</em>.
+2. <strong>Admin Bali</strong> login → <em>Claims</em> → <em>Verify</em> klaim Jam tangan → <strong>Approve (pickup)</strong>.
+3. Masih sebagai Admin → <em>Returns</em> → update <em>Preparing for Return</em> → <em>Ready for Collection</em>.
+4. <strong>Guest</strong> cek <em>Return tracking</em> → timeline berubah &amp; notifikasi masuk.
+5. <strong>Housekeeping Bali</strong> login → <em>Found items</em> → <em>Record found item</em> dengan foto → tunjukkan barang langsung muncul &amp; embedding AI dibuat.
+6. <strong>Guest (Daniel)</strong> login → <em>Report Lost Item</em> → isi wizard 3 langkah + foto → submit → AI matching berjalan otomatis → kandidat muncul → (opsional) Admin tinjau kandidat baru → Guest klaim.
+7. <strong>Global Manager</strong> login → <em>Properties</em> → tambah/edit properti; <em>Users &amp; Roles</em> → ubah role staf.</p>
+<p>Akun baru untuk uji registrasi: buat dari halaman <em>Create an account</em> (butuh konfirmasi email) atau minta admin mengonfirmasi; untuk demo gunakan akun di atas.</p>
+<hr />
+<h2 id="9-cara-kerja-teknis-ringkas-untuk-presentasi">9. Cara Kerja Teknis (Ringkas untuk Presentasi)</h2>
+<pre><code>React SPA (Vite+TS+Tailwind, :5173)
+   │  login/session JWT → Supabase Auth
+   │  REST + Bearer token → Flask API (:5000)
+   ▼
+Flask API
+   ├─ verifikasi JWT ke Supabase Auth, muat profil (role, property_id)
+   ├─ otorisasi server-side per role + properti di setiap endpoint
+   ├─ PostgreSQL Supabase (session pooler, role postgres) — 9 tabel + RLS
+   ├─ Supabase Storage private (lost-item-images, found-item-images) via signed URL
+   └─ AI Matching Service (:8001)
+         ├─ CLIP openai/clip-vit-base-patch32 → image embedding 512-d
+         ├─ paraphrase-multilingual-MiniLM-L12-v2 → text embedding 384-d
+         └─ cosine similarity + combined 0.6/0.4 + level high/medium/low
+</code></pre>
+<ul>
+<li><strong>Embedding cache</strong> (<code>item_embeddings</code>) dihitung saat upload laporan/barang sehingga matching cepat &amp; guest tetap bisa dicocokkan dengan foto properti lain tanpa akses Storage lintas properti.</li>
+<li><strong>Keamanan</strong>: RLS aktif di semua tabel; guest hanya data sendiri; staf per properti; trigger database mencegah guest mengubah role/property/email; bucket privat + signed URL; validasi file (MIME, ukuran ≤ 5 MB, isi gambar); audit log untuk aksi penting; notifikasi in-app.</li>
+<li><strong>Evaluasi AI</strong> (dataset berlabel 10 laporan × 9 barang): Top-1 Accuracy 1.00, Recall@5 1.00, FMR@high 0%, FMR@medium 1.22% (lihat <code>ai-service/evaluation/evaluation_results.json</code>).</li>
+</ul>
+<hr />
+<h2 id="10-troubleshooting-faq">10. Troubleshooting &amp; FAQ</h2>
+<table>
+<thead>
+<tr>
+<th>Gejala</th>
+<th>Penyebab &amp; Solusi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"email rate limit exceeded" saat daftar</td>
+<td>Batas pengiriman email bawaan Supabase. Gunakan akun demo, atau minta admin mengonfirmasi akun via database, atau atur SMTP sendiri di Supabase Dashboard.</td>
+</tr>
+<tr>
+<td>Login berhasil tapi halaman terasa lambat 5–10 detik</td>
+<td>Latensi round-trip database ke region Supabase (<code>eu-west-1</code>) dari mesin lokal. Tunggu indikator selesai; untuk produksi tempatkan backend di region yang sama.</td>
+</tr>
+<tr>
+<td>Tombol <strong>Submit claim</strong> tidak muncul</td>
+<td>Kandidat masih <em>Pending review</em> (tunggu admin), sudah ada klaim aktif, atau barang sudah dikembalikan/unclaimed.</td>
+</tr>
+<tr>
+<td>Klaim ditolak</td>
+<td>Baca <strong>Staff notes</strong> di halaman Claims; Anda dapat mengklaim kandidat lain yang sudah disetujui untuk laporan yang sama (selama belum ada klaim aktif).</td>
+</tr>
+<tr>
+<td>Foto tidak tampil / "No photo"</td>
+<td>Signed URL berumur 10 menit — muat ulang halaman. Pastikan foto lolos validasi (JPEG/PNG/WEBP ≤ 5 MB).</td>
+</tr>
+<tr>
+<td>"Hasil matching ini di luar properti yang ditugaskan"</td>
+<td>Admin hanya dapat meninjau kandidat yang laporan atau barang temuannya berada di propertinya. Admin properti barang ditemukan yang memverifikasi klaim.</td>
+</tr>
+<tr>
+<td>"Klaim ini bukan untuk barang pada properti yang ditugaskan"</td>
+<td>Klaim harus diputuskan admin properti <strong>tempat barang ditemukan</strong> (atau Global Manager).</td>
+</tr>
+<tr>
+<td>"Halaman tidak ditemukan" / diarahkan kembali</td>
+<td>Role tidak berhak atas halaman tersebut; setiap role diarahkan ke halaman utamanya masing-masing.</td>
+</tr>
+<tr>
+<td>Housekeeping tidak bisa mengubah status</td>
+<td>Status barang sudah diproses admin, atau housekeeping mencoba status selain <code>stored</code>/<code>unclaimed</code>.</td>
+</tr>
+<tr>
+<td>Lupa password</td>
+<td>Gunakan tautan <strong>Forgot password</strong> di halaman login (butuh email terkirim; jika terkena rate limit, minta admin).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-referensi-cepat-peta-halaman">11. Referensi Cepat (Peta Halaman)</h2>
+<table>
+<thead>
+<tr>
+<th>Halaman</th>
+<th>URL</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Landing</td>
+<td><code>/</code></td>
+<td>Publik</td>
+</tr>
+<tr>
+<td>Login / Register / Forgot / Reset</td>
+<td><code>/login</code>, <code>/register</code>, <code>/forgot-password</code>, <code>/reset-password</code></td>
+<td>Publik</td>
+</tr>
+<tr>
+<td>My lost reports</td>
+<td><code>/guest/reports</code></td>
+<td>Guest</td>
+</tr>
+<tr>
+<td>Report lost item (wizard)</td>
+<td><code>/guest/new</code></td>
+<td>Guest</td>
+</tr>
+<tr>
+<td>Detail laporan + kandidat</td>
+<td><code>/guest/reports/:id</code></td>
+<td>Guest</td>
+</tr>
+<tr>
+<td>Claims &amp; returns</td>
+<td><code>/guest/claims</code></td>
+<td>Guest</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td><code>/notifications</code></td>
+<td>Semua</td>
+</tr>
+<tr>
+<td>Found items</td>
+<td><code>/hk/found</code> (<code>?new=1</code> membuka modal)</td>
+<td>Housekeeping</td>
+</tr>
+<tr>
+<td>AI matching results</td>
+<td><code>/admin/matches</code></td>
+<td>Admin, Global Manager</td>
+</tr>
+<tr>
+<td>Claims</td>
+<td><code>/admin/claims</code></td>
+<td>Admin, Global Manager</td>
+</tr>
+<tr>
+<td>Returns</td>
+<td><code>/admin/returns</code></td>
+<td>Admin, Global Manager</td>
+</tr>
+<tr>
+<td>Lost reports</td>
+<td><code>/admin/reports</code>, <code>/admin/reports/:id</code></td>
+<td>Admin, Global Manager</td>
+</tr>
+<tr>
+<td>Found items (admin)</td>
+<td><code>/admin/found</code></td>
+<td>Admin, Global Manager</td>
+</tr>
+<tr>
+<td>Property management</td>
+<td><code>/gm/properties</code></td>
+<td>Global Manager</td>
+</tr>
+<tr>
+<td>Users &amp; roles</td>
+<td><code>/gm/users</code></td>
+<td>Global Manager</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Guidebook ini disusun untuk prototipe akademik UAS AI dalam Bisnis. Untuk detail teknis instalasi &amp; pengujian, lihat <code>README.md</code>, <code>docs/TEST_REPORT.md</code>, <code>docs/DEPLOYMENT.md</code>, dan <code>docs/PHASE1_AUDIT.md</code>.</em></p></article>
+</div>
+<footer class="footer">Marriott International – AI Lost &amp; Found Matching System · Guidebook v1.0 · Academic Prototype · UAS AI dalam Bisnis</footer>
+</body>
+</html>
