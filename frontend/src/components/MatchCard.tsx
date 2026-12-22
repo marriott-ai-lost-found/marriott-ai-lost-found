@@ -1,6 +1,7 @@
 import { Check, MapPin, Sparkles, X } from 'lucide-react';
 import type { MatchResult } from '../types';
 import { Badge, Button, ScoreBar } from './ui';
+import ScoreRing from './ScoreRing';
 import { formatDate, formatPercent, FOUND_STATUS_LABELS, foundStatusTone, matchLevelTone, MATCH_LEVEL_LABELS, REVIEW_LABELS, reviewTone } from '../lib/format';
 
 interface Props {
@@ -16,14 +17,15 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
   const ringColor = match.match_level === 'high' ? '#1F8A55' : match.match_level === 'medium' ? '#FF8D6B' : '#9A9A9A';
   const pct = Math.max(0, Math.min(100, combined));
   return (
-    <div className="group overflow-hidden rounded-2xl border border-[#E3E3E3] bg-white transition-colors duration-200 hover:border-[#C4C4C4]">
+    <div className="lux-card group overflow-hidden rounded-2xl border border-[#E3E3E3] bg-white">
       <div className="grid gap-0 sm:grid-cols-[220px_1fr]">
         <div className="relative h-52 overflow-hidden bg-[#F2F2F2] sm:h-full sm:min-h-[232px]">
           {match.found_image_url ? (
-            <img src={match.found_image_url} alt={match.found_item_name || 'Found item'} className="h-full w-full object-cover" loading="lazy" />
+            <img src={match.found_image_url} alt={match.found_item_name || 'Found item'} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" loading="lazy" />
           ) : (
             <div className="flex h-full items-center justify-center text-xs text-[#8A8A8A]">No photo</div>
           )}
+          <span className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[520%]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10" />
           <div className="absolute left-3 top-3 flex flex-col gap-1.5">
             <Badge tone={matchLevelTone(match.match_level)}>
@@ -31,15 +33,19 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
             </Badge>
           </div>
           <div className="absolute bottom-3 left-3 flex items-center gap-2.5">
-            <div
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
-              style={{ background: `conic-gradient(${ringColor} ${pct * 3.6}deg, rgba(255,255,255,0.28) 0deg)` }}
-              title="Combined similarity"
-            >
-              <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white text-[13px] font-bold tabular-nums text-ink">
-                {formatPercent(combined, 0)}
-              </span>
-            </div>
+            <span title="Combined similarity">
+              <ScoreRing
+                value={pct}
+                color={ringColor}
+                size={58}
+                stroke={5}
+                label={formatPercent(combined, 0) ?? `${Math.round(pct)}%`}
+                centerBg="#FFFFFF"
+                textColor="#1C1C1C"
+                textSize={13}
+                trackColor="rgba(255,255,255,0.25)"
+              />
+            </span>
             <div className="text-white">
               <p className="text-[10px] font-bold uppercase tracking-[1.2px] text-white/80">Combined score</p>
               <p className="text-[11px] font-medium text-white/75">0.6 × visual + 0.4 × text</p>

@@ -22,6 +22,7 @@ import { api } from '../../lib/api';
 import { cn, initials, ROLE_LABELS, timeAgo } from '../../lib/format';
 import type { NotificationItem, Paged, Role } from '../../types';
 import BrandLogo from '../BrandLogo';
+import { ScrollProgress } from '../motion';
 import { homeForRole } from '../ProtectedRoute';
 
 interface NavItem {
@@ -153,13 +154,13 @@ function NotificationBell() {
     <div className="relative" ref={boxRef}>
       <button
         onClick={toggle}
-        className="relative rounded-full p-2.5 text-ink transition-colors hover:bg-[#F2F2F2]"
+        className="hover-wiggle relative rounded-full p-2.5 text-ink transition-colors hover:bg-[#F5F5F5]"
         aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}
         aria-expanded={open}
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF8D6B] px-1 text-[10px] font-bold text-ink">
+          <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-gradient-to-br from-[#FF8D6B] to-[#FFB59F] px-1 text-[10px] font-bold text-ink shadow-[0_0_12px_rgba(255,141,107,0.65)]">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -226,6 +227,7 @@ function DrawerNav({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
 
 export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -233,6 +235,13 @@ export default function AppLayout() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -251,8 +260,14 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      {/* HEADER ala marriott.com: putih, logo kiri, navigasi horizontal, aksi kanan */}
-      <header className="sticky top-0 z-30 border-b border-[#EEEEEE] bg-white/95 backdrop-blur">
+      <ScrollProgress />
+      {/* HEADER ala marriott.com: putih kaca, logo kiri, navigasi horizontal dengan garis bawah animasi */}
+      <header
+        className={cn(
+          'sticky top-0 z-30 border-b bg-white/80 backdrop-blur-xl transition-all duration-500',
+          scrolled ? 'border-[#E5E5E5] shadow-[0_18px_50px_-38px_rgba(28,28,28,0.6)]' : 'border-[#EEEEEE]',
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 sm:px-6 lg:gap-6 lg:px-8">
           <button
             onClick={() => setMobileOpen(true)}
@@ -273,10 +288,10 @@ export default function AppLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'inline-flex items-center whitespace-nowrap border-b-2 px-3 text-[14px] transition-colors',
+                    'relative inline-flex items-center whitespace-nowrap px-3 text-[14px] transition-colors duration-300 after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:origin-left after:rounded-full after:bg-gradient-to-r after:from-[#FF8D6B] after:to-[#FFD2B8] after:transition-transform after:duration-300 hover:after:scale-x-100',
                     isActive && !item.to.includes('?')
-                      ? 'border-[#1C1C1C] font-bold text-ink'
-                      : 'border-transparent font-medium text-[#555] hover:border-[#C4C4C4] hover:text-ink',
+                      ? 'font-bold text-ink after:scale-x-100 after:from-[#1C1C1C] after:to-[#1C1C1C]'
+                      : 'font-medium text-[#555] after:scale-x-0 hover:text-ink',
                   )
                 }
               >
@@ -291,7 +306,9 @@ export default function AppLayout() {
             </span>
             <NotificationBell />
             <div className="flex items-center gap-2.5 border-l border-[#E5E5E5] pl-2 sm:pl-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2F2F2] text-xs font-bold text-ink">{initials(user.full_name)}</div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FF8D6B] via-[#FFD2B8] to-[#1C1C1C] p-[1.5px]">
+                <span className="flex h-full w-full items-center justify-center rounded-full bg-white text-xs font-bold text-ink">{initials(user.full_name)}</span>
+              </span>
               <div className="hidden leading-tight xl:block">
                 <p className="max-w-[150px] truncate text-[13px] font-bold text-ink">{user.full_name}</p>
                 <p className="text-[11px] text-[#707070]">{ROLE_LABELS[user.role]}</p>
@@ -300,7 +317,7 @@ export default function AppLayout() {
             <button
               onClick={handleSignOut}
               aria-label="Sign out"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#DCDCDC] px-3 text-xs font-bold text-ink transition-colors hover:border-[#1C1C1C] hover:bg-[#FAFAFA]"
+              className="btn-sheen btn-sheen-outline inline-flex h-9 items-center gap-1.5 rounded-full border border-[#DCDCDC] px-3 text-xs font-bold text-ink transition-all duration-300 hover:border-[#1C1C1C] hover:bg-[#FAFAFA]"
             >
               <LogOut className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Sign out</span>
             </button>
@@ -340,7 +357,8 @@ export default function AppLayout() {
         </div>
       )}
 
-      <main className="relative mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="relative isolate mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(640px_220px_at_88%_0%,rgba(255,141,107,0.09),transparent_70%)]" />
         {/* animate-fade-in (tanpa fill-mode) agar tidak meninggalkan transform pada wrapper —
             transform yang menetap akan menjadi containing block bagi modal position:fixed. */}
         <div key={location.pathname} className="animate-fade-in">
@@ -348,7 +366,8 @@ export default function AppLayout() {
         </div>
       </main>
 
-      <footer className="border-t border-[#EEEEEE] bg-white px-6 py-5 text-center text-xs text-[#8A8A8A]">
+      <footer className="relative border-t border-[#EEEEEE] bg-white px-6 py-5 text-center text-xs text-[#8A8A8A]">
+        <span className="lux-line absolute inset-x-0 top-0 opacity-50" aria-hidden />
         <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-between gap-1.5 sm:flex-row">
           <p>Marriott Bonvoy · AI Lost &amp; Found Matching System · Academic prototype · Data simulasi</p>
           <p>Bukan sistem resmi Marriott International.</p>

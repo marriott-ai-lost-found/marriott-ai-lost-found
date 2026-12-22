@@ -54,6 +54,7 @@ cd ..\ai-service-onnx; python build_models.py; vercel deploy --prod --archive=tg
 - **Satu langkah lebih singkat untuk Admin**: di modal verifikasi klaim, setelah memilih Approve admin dapat langsung menetapkan status pengembalian — **Ready for Collection (default)**, **Shipped (+ resi)**, **Preparing**, atau Claim Approved — sehingga barang bisa langsung siap diambil/dikirim tanpa langkah tambahan di halaman Returns. Tersedia **Quick fill** catatan verifikasi.
 - **Klaim lebih cepat**: guest bisa klaim kandidat yang belum ditolak; tombol klaim muncul langsung di kartu kandidat; setelah klaim otomatis diarahkan ke Claims & Returns.
 - **Desain mengikuti situs resmi Marriott.com**: kanvas putih dengan tinta near-black, aksen coral Bonvoy sebatas dekorasi (overline, ikon kecil, progress), tipografi sans Inter/Helvetica, tombol pil, kartu radius 16px dengan hairline border tanpa bayangan berat, foto destinasi dengan scrim gelap, dan header/navigasi horizontal bersih. Detail token ada di `frontend/tailwind.config.js` dan `frontend/src/index.css`.
+- **Lapisan luxury–futuristic & motion**: sheen bergerak di tombol pil, hero sinematik (Ken Burns + aurora coral/champagne tipis + kartu AI match kaca mengambang dengan ring skor animasi), marquee pengumuman & merek, garis progres scroll, reveal halus saat scroll, underline navigasi animasi, kartu properti/temuan dengan zoom + light sweep, band keanggotaan gelap dengan glow lembut. Semua animasi CSS/IntersectionObserver ringan dan menghormati `prefers-reduced-motion`.
 
 ## 0a. Fokus MVP (Sederhana & Ringan)
 

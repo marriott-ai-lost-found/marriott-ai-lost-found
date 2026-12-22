@@ -38,46 +38,66 @@ const DEMO_ACCOUNTS = [
 function AuthShell({ children, heading, subheading }: { children: React.ReactNode; heading: string; subheading: string }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
-      <header className="border-b border-[#EEEEEE] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#EEEEEE] bg-white/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
           <Link to="/" className="flex items-center" aria-label="Marriott Bonvoy — ke beranda">
             <BrandLogo variant="dark" size="md" tagline="Lost & Found AI" />
           </Link>
-          <Link to="/" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#1C1C1C] px-4 text-xs font-bold text-ink transition-colors hover:bg-[#1C1C1C] hover:text-white">
+          <Link to="/" className="btn-sheen btn-sheen-outline inline-flex h-10 items-center gap-1.5 rounded-full border border-[#1C1C1C] px-4 text-xs font-bold text-ink transition-all duration-300 hover:bg-[#1C1C1C] hover:text-white">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to home
           </Link>
         </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-[1280px] flex-1 lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-[#1C1C1C] text-white lg:block">
-          <img src="/images/hero-lobby.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
-          <div className="absolute inset-0 bg-[rgba(28,28,28,0.58)]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+        <section className="relative hidden overflow-hidden bg-[#101010] text-white lg:block">
+          <img
+            src="/images/hero-lobby.jpg"
+            alt=""
+            aria-hidden
+            className="kenburns absolute inset-0 h-full w-full object-cover"
+            onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+          />
+          <div className="absolute inset-0 bg-[rgba(16,16,16,0.56)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-black/25" />
+          <div className="aurora-coral right-[-15%] top-[-10%] h-[360px] w-[360px] opacity-60" />
+          <div className="aurora-champagne bottom-[-18%] left-[-10%] h-[320px] w-[320px] opacity-40" />
           <div className="relative flex h-full flex-col justify-end p-12 xl:p-16">
-            <p className="text-[12px] font-bold uppercase tracking-[1.5px] text-white/85">Luxury hospitality · AI matching</p>
-            <h2 className="mt-4 max-w-xl text-[40px] font-bold leading-[1.08] tracking-[-0.02em] xl:text-[46px]">Reunite guests with what matters most.</h2>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/85">
+            <p className="flex animate-[fade-slide-up_0.8s_cubic-bezier(0.22,0.61,0.36,1)_both] items-center gap-2.5 text-[12px] font-bold uppercase tracking-[1.5px] text-white/85">
+              <span className="relative flex h-2 w-2">
+                <span className="ring-pulse absolute inline-flex h-full w-full rounded-full bg-[#FF8D6B]" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF8D6B]" />
+              </span>
+              Luxury hospitality · AI matching
+            </p>
+            <h2 className="mt-4 max-w-xl animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.12s_both] text-[40px] font-bold leading-[1.06] tracking-[-0.025em] xl:text-[48px]">
+              Reunite guests with what <span className="shimmer-text">matters most.</span>
+            </h2>
+            <p className="mt-4 max-w-lg animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_0.24s_both] text-[15px] leading-relaxed text-white/80">
               An intelligent lost &amp; found workspace for Marriott properties, from the first report to the final handover.
             </p>
             <ul className="mt-9 max-w-md space-y-4">
-              {FEATURES.map((f) => (
-                <li key={f.title} className="flex items-start gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 text-[#FFB59F]">{f.icon}</span>
+              {FEATURES.map((f, i) => (
+                <li key={f.title} className="group flex animate-[fade-slide-up_0.9s_cubic-bezier(0.22,0.61,0.36,1)_both] items-start gap-3.5" style={{ animationDelay: `${0.34 + i * 0.1}s` }}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#FFB59F] transition-all duration-500 group-hover:border-[#FF8D6B]/70 group-hover:bg-[#FF8D6B]/15">{f.icon}</span>
                   <div>
                     <p className="text-sm font-bold text-white">{f.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/75">{f.text}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-white/70">{f.text}</p>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
+          <div className="lux-line absolute inset-x-0 bottom-0 opacity-60" />
         </section>
 
-        <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
-          <div className="w-full max-w-[420px] animate-fade-in">
+        <section className="relative flex items-center justify-center overflow-hidden px-5 py-10 sm:px-10 lg:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,141,107,0.13),transparent_65%)] blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,214,170,0.16),transparent_65%)] blur-2xl" />
+          <div className="relative w-full max-w-[420px] animate-[fade-slide-up_0.7s_cubic-bezier(0.22,0.61,0.36,1)_both]">
             <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[36px]">{heading}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#707070]">{subheading}</p>
+            <div className="lux-line mt-4 w-16" />
+            <p className="mt-3 text-sm leading-relaxed text-[#707070]">{subheading}</p>
             <div className="mt-8">{children}</div>
             <p className="mt-6 text-center text-[11px] leading-relaxed text-[#8A8A8A]">
               Academic prototype for UAS AI dalam Bisnis. Independently developed, not an official Marriott International system.
@@ -206,9 +226,9 @@ export function LoginPage() {
                 type="button"
                 onClick={() => demoLogin(d.email)}
                 disabled={submitting || demoBusy !== null}
-                className="group flex items-center gap-2.5 rounded-[14px] border border-[#DCDCDC] bg-white px-3 py-2.5 text-left transition-colors hover:border-[#1C1C1C] hover:bg-[#FAFAFA] disabled:opacity-60"
+                className="group flex items-center gap-2.5 rounded-[14px] border border-[#DCDCDC] bg-white px-3 py-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF8D6B] hover:shadow-[0_14px_30px_-18px_rgba(28,28,28,0.4)] disabled:opacity-60"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F2F2] text-ink">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F2F2] text-ink transition-colors duration-300 group-hover:bg-[#1C1C1C] group-hover:text-[#FFB59F]">
                   {demoBusy === d.email ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink border-t-transparent" /> : d.icon}
                 </span>
                 <span className="min-w-0">

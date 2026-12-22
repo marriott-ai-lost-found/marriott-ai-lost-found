@@ -112,13 +112,14 @@ export default function FoundCatalog() {
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {data.items.map((it) => (
-                  <article key={it.id} className="group flex flex-col overflow-hidden rounded-2xl border border-[#E3E3E3] bg-white transition-colors duration-200 hover:border-[#C4C4C4]">
+                  <article key={it.id} className="lux-card group flex flex-col overflow-hidden rounded-2xl border border-[#E3E3E3] bg-white">
                     <div className="relative h-48 overflow-hidden bg-[#F2F2F2]">
                       {it.image_signed_url ? (
-                        <img src={it.image_signed_url} alt={it.item_name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                        <img src={it.image_signed_url} alt={it.item_name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
                       ) : (
-                        <PropertyImage code={undefined} city={it.property_city} country={it.property_country} alt="" className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+                        <PropertyImage code={undefined} city={it.property_city} country={it.property_country} alt="" className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
                       )}
+                      <span className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[520%]" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
                       <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
                         <Badge tone="gold"><Tag className="h-3 w-3" /> {it.category}</Badge>
