@@ -230,6 +230,18 @@ def review_claim(claim_id: str):
     return_method = data.get("return_method") or "pickup"
     if return_method not in ("pickup", "shipping"):
         raise bad_request("return_method harus 'pickup' atau 'shipping'")
+    # Tahapan dipersingkat: saat menyetujui klaim, admin bisa langsung menetapkan status pengembalian
+    # (mis. langsung "Ready for Collection" atau "Shipped") sehingga tidak perlu satu langkah tambahan.
+    initial_status = data.get("initial_return_status") or "claim_approved"
+    if initial_status not in ("claim_approved", "preparing_for_return", "ready_for_collection", "shipped"):
+        raise bad_request("initial_return_status tidak valid")
+    tracking_number = clean_str(data, "tracking_number", 255)
+    if initial_status == "shipped":
+        if not tracking_number:
+            raise bad_request("Nomor resi (tracking_number) wajib diisi untuk status Shipped", "validation_error", {"fields": ["tracking_number"]})
+        return_method = "shipping"
+    elif initial_status == "ready_for_collection" and data.get("return_method") is None:
+        return_method = "pickup"
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -244,26 +256,45 @@ def review_claim(claim_id: str):
                 cur.execute("select id from public.return_records where claim_id = %s", (claim_id,))
                 if not cur.fetchone():
                     cur.execute(
-                        """insert into public.return_records (claim_id, return_method, return_status, processed_by)
-                           values (%s, %s, 'claim_approved', %s) returning id""",
-                        (claim_id, return_method, g.user["id"]),
+                        """insert into public.return_records (claim_id, return_method, return_status, tracking_number, processed_by)
+                           values (%s, %s, %s, %s, %s) returning id""",
+                        (claim_id, return_method, initial_status, tracking_number, g.user["id"]),
                     )
                 add_notification(
                     cur,
                     claim["guest_id"],
                     "Claim approved",
-                    f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui. Tim properti akan menyiapkan pengembalian barang.",
+                    f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui.",
                     "claim_approved",
                     claim["lost_report_id"],
                 )
-                add_notification(
-                    cur,
-                    claim["guest_id"],
-                    "Item being prepared for return",
-                    f"Barang {found['item_name']} sedang disiapkan untuk pengembalian ({return_method}).",
-                    "return_processing",
-                    claim["lost_report_id"],
-                )
+                if initial_status == "ready_for_collection":
+                    add_notification(
+                        cur,
+                        claim["guest_id"],
+                        "Item ready for collection",
+                        f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found.get('storage_location') or 'penerimaan properti'}. Tunjukkan kode laporan Anda.",
+                        "return_ready_for_collection",
+                        claim["lost_report_id"],
+                    )
+                elif initial_status == "shipped":
+                    add_notification(
+                        cur,
+                        claim["guest_id"],
+                        "Return status updated",
+                        f"Barang {found['item_name']} sedang dikirim. Nomor resi: {tracking_number}.",
+                        "return_shipped",
+                        claim["lost_report_id"],
+                    )
+                elif initial_status == "preparing_for_return":
+                    add_notification(
+                        cur,
+                        claim["guest_id"],
+                        "Item being prepared for return",
+                        f"Barang {found['item_name']} sedang disiapkan untuk pengembalian ({return_method}).",
+                        "return_preparing_for_return",
+                        claim["lost_report_id"],
+                    )
             else:
                 cur.execute("update public.lost_reports set status = 'match_found' where id = %s", (claim["lost_report_id"],))
                 cur.execute(
@@ -279,5 +310,5 @@ def review_claim(claim_id: str):
                     "claim_rejected",
                     claim["lost_report_id"],
                 )
-            add_audit(cur, g.user["id"], "review_claim", "claims", claim_id, {"decision": decision, "return_method": return_method if decision == "approved" else None})
+            add_audit(cur, g.user["id"], "review_claim", "claims", claim_id, {"decision": decision, "return_method": return_method if decision == "approved" else None, "initial_return_status": initial_status if decision == "approved" else None})
     return {"item": _claim_detail(claim_id, g.token)}

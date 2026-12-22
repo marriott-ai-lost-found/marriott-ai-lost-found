@@ -166,6 +166,34 @@
   }
   .glow-pulse { animation: glow-pulse 2.6s ease-in-out infinite; }
   .text-glow-gold { text-shadow: 0 0 24px rgba(213, 187, 133, 0.45); }
+  .particle {
+    position: absolute;
+    border-radius: 9999px;
+    opacity: 0;
+    animation-name: drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .marquee-track {
+    animation: marquee 28s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .beam-top {
+    position: relative;
+  }
+  .beam-top::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.9), rgba(243, 217, 164, 0.95), transparent);
+    animation: beam 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
 }
 
 @layer utilities {
@@ -245,6 +273,33 @@
 @keyframes glow-pulse {
   0%, 100% { opacity: 0.55; transform: scale(0.96); }
   50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes drift {
+  0% { transform: translate3d(0, 24px, 0) scale(0.6); opacity: 0; }
+  18% { opacity: 0.9; }
+  55% { transform: translate3d(18px, -46px, 0) scale(1); opacity: 0.75; }
+  100% { transform: translate3d(-14px, -110px, 0) scale(0.5); opacity: 0; }
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes beam {
+  0% { transform: translateX(-110%); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(300%); opacity: 0; }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes icon-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes icon-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Scrollbar halus */

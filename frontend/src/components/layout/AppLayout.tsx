@@ -39,8 +39,9 @@ function navForRole(role: Role): NavItem[] {
   switch (role) {
     case 'guest':
       return [
-        { to: '/guest/new', label: 'Report Lost Item', icon: <PlusCircle className={iconClass} /> },
         { to: '/guest/reports', label: 'My Reports', icon: <ClipboardList className={iconClass} /> },
+        { to: '/guest/search', label: 'Search Found Items', icon: <FileSearch className={iconClass} /> },
+        { to: '/guest/new', label: 'Report Lost Item', icon: <PlusCircle className={iconClass} /> },
         { to: '/guest/claims', label: 'Claims & Returns', icon: <PackageSearch className={iconClass} /> },
         notifications,
       ];
@@ -153,13 +154,14 @@ function NotificationBell() {
     <div className="relative" ref={boxRef}>
       <button
         onClick={toggle}
-        className="relative rounded-lg p-2 text-navy-700 transition hover:bg-navy-50"
+        className="group relative rounded-xl p-2 text-navy-700 transition hover:bg-navy-50"
         aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}
         aria-expanded={open}
       >
-        <Bell className="h-5 w-5" />
+        {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-ping rounded-full bg-cyan-400/70" aria-hidden />}
+        <Bell className={cn('h-5 w-5', unread > 0 && 'group-hover:animate-[wiggle_0.6s_ease-in-out_infinite]')} />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-navy-950">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-gradient-to-br from-gold-400 to-gold-600 px-1 text-[10px] font-bold text-navy-950 shadow-[0_0_10px_rgba(185,151,91,0.8)]">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -336,7 +338,9 @@ export default function AppLayout() {
         </header>
         <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="pointer-events-none absolute inset-0 -z-10 hud-grid opacity-60" aria-hidden />
-          <Outlet />
+          <div key={location.pathname} className="animate-fade-up">
+            <Outlet />
+          </div>
         </main>
         <footer className="border-t border-slate-200/70 px-6 py-4 text-center text-xs text-slate-400">
           Marriott International – AI Lost &amp; Found Matching System · Academic Prototype · Data simulasi

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '../lib/format';
+import { Particles } from './Futuristic';
 
 interface HeroBannerProps {
   image?: string;
@@ -17,7 +18,7 @@ interface HeroBannerProps {
 export default function HeroBanner({ image = '/images/hero-resort.jpg', eyebrow, title, subtitle, actions, children, className, size = 'md', imageClassName }: HeroBannerProps) {
   const heights = { sm: 'min-h-[170px]', md: 'min-h-[230px] sm:min-h-[260px]', lg: 'min-h-[420px] sm:min-h-[520px]' };
   return (
-    <section className={cn('relative isolate overflow-hidden rounded-[28px] bg-navy-950 text-white shadow-lifted', heights[size], className)}>
+    <section className={cn('beam-top relative isolate overflow-hidden rounded-[28px] bg-navy-950 text-white shadow-lifted', heights[size], className)}>
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700" />
       <div className="absolute inset-0 -z-20 overflow-hidden">
         <img
@@ -39,6 +40,7 @@ export default function HeroBanner({ image = '/images/hero-resort.jpg', eyebrow,
       <div className="orbit-ring -z-10 right-10 top-1/2 h-56 w-56 -translate-y-1/2 sm:right-24" />
       <div className="orbit-ring reverse -z-10 right-20 top-1/2 hidden h-36 w-36 -translate-y-1/2 sm:block" />
       <div className="pointer-events-none absolute inset-0 -z-10 sweep-host opacity-70" />
+      <Particles count={9} className="-z-10" />
       {/* HUD corner brackets */}
       <span className="pointer-events-none absolute left-4 top-4 h-5 w-5 rounded-tl-lg border-l-2 border-t-2 border-gold-300/60" />
       <span className="pointer-events-none absolute right-4 top-4 h-5 w-5 rounded-tr-lg border-r-2 border-t-2 border-gold-300/60" />

@@ -112,6 +112,12 @@ Sesuai arahan, aplikasi difokuskan ke inti: **lapor barang hilang/temuan → AI 
 - **Desain futuristik–dinamis:** HUD grid, aurora blob beranimasi (gold/cyan), orbit ring berputar, holographic frame, light sweep, gradient text beranimasi, glow pada skor MatchCard, sidebar HUD — CSS murni (tanpa library baru; bundle tetap ±590 kB JS).
 - **Verifikasi:** Playwright 19 skenario lulus (17 pada run penuh + 4/4 spec 02 setelah perbaikan selektor `.first()`); pytest 32 lulus; `tsc` + `npm run build` lulus; health check backend/DB/AI/frontend OK.
 
+## 6f. Maksimalkan Fitur, Persingkat Tahapan, Desain Futuristik–Luxury
+- **Fitur baru — Cari Barang Temuan (Guest)** `/guest/search` + `GET /api/found-catalog`, `GET /api/found-catalog/:id` (hanya data aman; tanpa perekam/lokasi penyimpanan internal) + migrasi `007` (guest boleh melihat foto found item berstatus stored/matched yang masih tersedia; objek tak terkait tetap ditolak — diuji di security test).
+- **Alur lebih singkat:** modal verifikasi klaim kini punya pilihan *Status pengembalian langsung* (default Ready for Collection; bisa Shipped + resi) sehingga satu klik Approve langsung membuat barang siap diambil/dikirim; guest juga dapat membuat laporan terisi otomatis dari katalog (`/guest/new?from=<id>`).
+- **Desain futuristik–luxury:** partikel cahaya melayang (CSS), pita marquee kapabilitas AI, ikon langkah beranimasi (bob), lonceng notifikasi bergetar saat hover + ping, loader orbit, beam line, transisi halaman fade-up.
+- **Verifikasi ulang:** pytest **32 passed**; Playwright **19 passed** (4,1 menit); `tsc --noEmit` + `npm run build` lulus; smoke API katalog (20 item, signed image 200, tanpa field sensitif) OK; health check backend/DB/AI/frontend OK. Guidebook HTML/PDF diperbarui (PDF 412 KB).
+
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell
 python -m pytest tests/backend tests/security -q

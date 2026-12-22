@@ -1,8 +1,9 @@
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, BellRing, CheckCircle2, ClipboardCheck, Globe2, MapPin, ScanSearch, ShieldCheck, UserRoundCheck } from 'lucide-react';
+import { ArrowRight, BellRing, CheckCircle2, ClipboardCheck, Globe2, MapPin, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { homeForRole, FullScreenLoader } from '../components/ProtectedRoute';
 import PropertyImage from '../components/PropertyImage';
+import { Particles, Ticker } from '../components/Futuristic';
 
 const STEPS = [
   { icon: <ClipboardCheck className="h-5 w-5" />, title: '1. Report it', text: 'Guest menuliskan ciri barang, lokasi, dan mengunggah foto. Housekeeping mencatat barang temuan.' },
@@ -36,8 +37,9 @@ export default function Landing() {
         <div className="aurora-blob aurora-gold -right-20 top-10 -z-10 h-96 w-96 opacity-60" />
         <div className="aurora-blob aurora-cyan -left-24 bottom-0 -z-10 h-80 w-80 opacity-50" style={{ animationDelay: '-6s' }} />
         <div className="pointer-events-none absolute inset-0 -z-10 sweep-host opacity-60" />
+        <Particles count={14} />
 
-        <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
+        <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
           <Link to="/" className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</span>
             <span>
@@ -80,6 +82,18 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* TICKER FUTURISTIK */}
+      <Ticker
+        items={[
+          { icon: <Sparkles />, label: 'AI Vision · CLIP Embeddings' },
+          { icon: <ScanSearch />, label: 'Multilingual Semantic Matching' },
+          { icon: <Globe2 />, label: 'Cross-Property Network' },
+          { icon: <ShieldCheck />, label: 'Human-Verified Claims' },
+          { icon: <BellRing />, label: 'Real-Time Notifications' },
+          { icon: <MapPin />, label: '6 Properties · 4 Countries' },
+        ]}
+      />
+
       {/* HOW IT WORKS — hanya 3 langkah inti */}
       <section className="relative isolate overflow-hidden bg-navy-950 py-16 sm:py-20">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent" />
@@ -93,7 +107,7 @@ export default function Landing() {
               <div key={s.title} className="group glass relative overflow-hidden rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/40 hover:bg-white/15 hover:shadow-[0_20px_50px_-25px_rgba(56,189,248,0.65)]">
                 <span className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-cyan-400/10 blur-2xl transition group-hover:bg-cyan-400/25" />
                 <span className="pointer-events-none absolute right-4 top-3 font-mono text-[10px] uppercase tracking-widest text-cyan-200/50">0{idx + 1} / AI</span>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 shadow-lg shadow-gold-500/30">{s.icon}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 shadow-lg shadow-gold-500/30 animate-[icon-bob_3.4s_ease-in-out_infinite] [&>svg]:transition-transform group-hover:scale-110" style={{ animationDelay: `${idx * 0.45}s` }}>{s.icon}</span>
                 <h3 className="mt-4 font-semibold text-white">{s.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-navy-100/85">{s.text}</p>
               </div>

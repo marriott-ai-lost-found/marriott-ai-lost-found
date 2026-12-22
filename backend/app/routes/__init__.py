@@ -1,4 +1,4 @@
-from . import analytics, audit, auth_routes, claims, dashboard, found_items, matches, notifications, properties, reports, returns, users
+from . import analytics, audit, auth_routes, claims, dashboard, found_catalog, found_items, matches, notifications, properties, reports, returns, users
 
 BLUEPRINTS = [
     auth_routes.bp,
@@ -6,6 +6,7 @@ BLUEPRINTS = [
     users.bp,
     reports.bp,
     found_items.bp,
+    found_catalog.bp,
     matches.bp,
     claims.bp,
     returns.bp,

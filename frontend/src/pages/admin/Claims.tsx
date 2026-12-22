@@ -27,6 +27,8 @@ export default function ClaimsPage() {
   const [decision, setDecision] = useState<'approved' | 'rejected' | ''>('');
   const [notes, setNotes] = useState('');
   const [method, setMethod] = useState<'pickup' | 'shipping'>('pickup');
+  const [initialStatus, setInitialStatus] = useState('ready_for_collection');
+  const [tracking, setTracking] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [lastApproved, setLastApproved] = useState<{ item: string; guest: string } | null>(null);
@@ -56,6 +58,8 @@ export default function ClaimsPage() {
     setDecision('');
     setNotes('');
     setMethod((claim.return_method as 'pickup' | 'shipping') || 'pickup');
+    setInitialStatus('ready_for_collection');
+    setTracking('');
     setFormError(null);
     try {
       const res = await api.get<{ item: Claim }>(`/claims/${claim.id}`);
@@ -69,10 +73,17 @@ export default function ClaimsPage() {
     if (!active) return;
     if (!decision) return setFormError('Pilih keputusan: Approve atau Reject');
     if (decision === 'rejected' && notes.trim().length < 3) return setFormError('Alasan penolakan wajib diisi');
+    if (decision === 'approved' && initialStatus === 'shipped' && tracking.trim().length < 4) return setFormError('Nomor resi wajib diisi untuk status Shipped');
     setFormError(null);
     setSubmitting(true);
     try {
-      await api.patch(`/claims/${active.id}/review`, { decision, review_notes: notes.trim() || undefined, return_method: decision === 'approved' ? method : undefined });
+      await api.patch(`/claims/${active.id}/review`, {
+        decision,
+        review_notes: notes.trim() || undefined,
+        return_method: decision === 'approved' ? (initialStatus === 'shipped' ? 'shipping' : method) : undefined,
+        initial_return_status: decision === 'approved' ? initialStatus : undefined,
+        tracking_number: decision === 'approved' && initialStatus === 'shipped' ? tracking.trim() : undefined,
+      });
       toast.push(decision === 'approved' ? 'Klaim disetujui. Data pengembalian dibuat dan tamu mendapat notifikasi.' : 'Klaim ditolak. Tamu mendapat notifikasi.', 'success');
       if (decision === 'approved') {
         setLastApproved({ item: active.found_item_name || active.item_code || 'item', guest: active.guest_name || 'tamu' });
@@ -250,16 +261,48 @@ export default function ClaimsPage() {
                   </button>
                 </div>
                 {decision === 'approved' && (
-                  <Field label="Return method" htmlFor="claim-method" hint="Pickup: tamu mengambil di properti. Shipping: barang dikirim dengan nomor resi.">
-                    <Select id="claim-method" value={method} onChange={(e) => setMethod(e.target.value as 'pickup' | 'shipping')}>
-                      <option value="pickup">Pickup at property</option>
-                      <option value="shipping">Shipping</option>
-                    </Select>
-                  </Field>
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Return method" htmlFor="claim-method" hint="Pickup di properti atau dikirim.">
+                        <Select id="claim-method" value={method} onChange={(e) => setMethod(e.target.value as 'pickup' | 'shipping')}>
+                          <option value="pickup">Pickup at property</option>
+                          <option value="shipping">Shipping</option>
+                        </Select>
+                      </Field>
+                      <Field label="Status pengembalian langsung" htmlFor="claim-initial-status" hint="Persingkat langkah: langsung siap diambil / dikirim.">
+                        <Select id="claim-initial-status" value={initialStatus} onChange={(e) => { setInitialStatus(e.target.value); setFormError(null); }}>
+                          <option value="ready_for_collection">Ready for Collection — siap diambil</option>
+                          <option value="shipped">Shipped — kirim sekarang (wajib resi)</option>
+                          <option value="preparing_for_return">Preparing for Return — disiapkan dulu</option>
+                          <option value="claim_approved">Claim Approved — proses nanti di Returns</option>
+                        </Select>
+                      </Field>
+                    </div>
+                    {initialStatus === 'shipped' && (
+                      <Field label="Tracking number (resi)" htmlFor="claim-tracking" required>
+                        <Input id="claim-tracking" value={tracking} onChange={(e) => { setTracking(e.target.value); setFormError(null); }} placeholder="e.g. JNE-0099887766" maxLength={255} invalid={!!formError && tracking.trim().length < 4} />
+                      </Field>
+                    )}
+                  </>
                 )}
-                <Field label={decision === 'rejected' ? 'Rejection reason' : 'Review notes'} htmlFor="claim-notes" required={decision === 'rejected'} error={formError}>
-                  <Textarea id="claim-notes" rows={3} placeholder={decision === 'rejected' ? 'Jelaskan alasan penolakan untuk tamu...' : 'Catatan tambahan untuk tamu (opsional)...'} value={notes} onChange={(e) => setNotes(e.target.value)} invalid={!!formError} maxLength={2000} />
-                </Field>
+                <div>
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Quick fill:</span>
+                    {['Isi barang sesuai deskripsi tamu. ', 'Ciri khusus & kondisi sesuai foto barang temuan. ', 'Warna dan merek cocok dengan yang dilaporkan. '].map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setNotes((n) => (n ? `${n.trim()} ${t}` : t).slice(0, 2000))}
+                        className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-navy-700 transition hover:border-gold-400 hover:bg-gold-50"
+                      >
+                        + {t.replace(' sesuai deskripsi tamu. ', ' sesuai deskripsi').replace('Ciri khusus & kondisi sesuai foto barang temuan. ', 'Ciri khusus sesuai foto').replace('Warna dan merek cocok dengan yang dilaporkan. ', 'Warna & merek cocok').trim()}
+                      </button>
+                    ))}
+                  </div>
+                  <Field label={decision === 'rejected' ? 'Rejection reason' : 'Review notes'} htmlFor="claim-notes" required={decision === 'rejected'} error={formError}>
+                    <Textarea id="claim-notes" rows={3} placeholder={decision === 'rejected' ? 'Jelaskan alasan penolakan untuk tamu...' : 'Catatan tambahan untuk tamu (opsional)...'} value={notes} onChange={(e) => setNotes(e.target.value)} invalid={!!formError} maxLength={2000} />
+                  </Field>
+                </div>
               </div>
             ) : (
               <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">

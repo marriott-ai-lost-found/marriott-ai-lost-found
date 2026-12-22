@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BrainCircuit, Camera, Check, CheckCircle2, Info, Languages, Loader2, MapPin, PackageSearch, Sparkles } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, BrainCircuit, Camera, Check, CheckCircle2, Info, Languages, Loader2, MapPin, PackageSearch, Sparkles, Wand2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, ApiError } from '../../lib/api';
 import { CATEGORIES, cn, formatDate } from '../../lib/format';
-import type { LostReport, Property } from '../../types';
+import type { FoundCatalogItem, LostReport, Property } from '../../types';
 import { Button, Card, CardHeader, Field, ImageUpload, Input, Select, Textarea } from '../../components/ui';
 import HeroBanner from '../../components/HeroBanner';
 
@@ -52,6 +52,9 @@ export default function NewReport() {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromFoundId = searchParams.get('from');
+  const [fromFound, setFromFound] = useState<{ code: string; name: string } | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
   const [form, setForm] = useState<FormState>({ ...initial, contact_email: user?.email ?? '' });
   const [file, setFile] = useState<File | null>(null);
@@ -66,6 +69,30 @@ export default function NewReport() {
   useEffect(() => {
     api.get<{ items: Property[] }>('/properties').then((d) => setProperties(d.items)).catch(() => undefined);
   }, []);
+
+  // Fitur "Cari Barang Temuan": prefill wizard dari barang temuan yang dipilih guest.
+  useEffect(() => {
+    if (!fromFoundId) return;
+    api
+      .get<{ item: FoundCatalogItem }>(`/found-catalog/${fromFoundId}`)
+      .then(({ item }) => {
+        setForm((f) => ({
+          ...f,
+          item_name: item.item_name,
+          category: CATEGORIES.includes(item.category) ? item.category : 'Other',
+          color: item.color || '',
+          brand: item.brand || '',
+          description: item.description,
+          property_id: item.property_id,
+        }));
+        setFromFound({ code: item.item_code, name: item.item_name });
+        toast.push(`Detail laporan diisi otomatis dari barang temuan ${item.item_code}. Periksa lalu lanjutkan.`, 'info');
+      })
+      .catch(() => {
+        toast.push('Barang temuan tidak lagi tersedia — silakan isi laporan secara manual.', 'info');
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromFoundId]);
 
   useEffect(() => {
     if (!file) {
@@ -222,6 +249,14 @@ export default function NewReport() {
             <Card className="animate-fade-up">
               <CardHeader title="Item details" subtitle="Ceritakan barang yang hilang — bahasa Indonesia atau English sama-sama didukung." />
               <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+                {fromFound && (
+                  <div className="flex items-start gap-2.5 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-white to-gold-50/60 p-3.5 text-xs leading-relaxed text-navy-800 sm:col-span-2">
+                    <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600" />
+                    <p>
+                      Detail di bawah diisi otomatis dari barang temuan <span className="font-mono font-semibold">{fromFound.code}</span> — <span className="font-semibold">{fromFound.name}</span>. Periksa kebenarannya, lengkapi tanggal &amp; lokasi kehilangan Anda, lalu kirim agar AI mencocokkan dan petugas memverifikasi klaim.
+                    </p>
+                  </div>
+                )}
                 <Field label="Item name" htmlFor="item_name" error={errors.item_name} required className="sm:col-span-2">
                   <Input id="item_name" placeholder="e.g. Black canvas backpack" value={form.item_name} onChange={(e) => set('item_name', e.target.value)} invalid={!!errors.item_name} maxLength={255} autoFocus />
                 </Field>

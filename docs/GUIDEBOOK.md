@@ -168,6 +168,15 @@ Setelah login Anda langsung berada di sini:
 4. **Tabel laporan**: foto, nama barang, kode laporan, properti, tanggal hilang, jumlah kandidat AI + skor terbaik, status, dan tombol **Details**.
 5. **Menu samping**: *Report Lost Item*, *My Reports*, *Claims & Returns*, *Notifications*.
 
+### 4.1b Cari Barang Temuan (fitur baru)
+
+Menu **Search Found Items** (`/guest/search`) menampilkan katalog barang temuan yang masih tersedia (`stored`/`matched`) dari seluruh properti:
+
+1. Ketik kata kunci (nama barang, warna, merek, deskripsi, properti) atau pilih kategori.
+2. Setiap kartu menampilkan foto barang, nama, kode `FND-…`, kategori, status, properti/kota/negara, dan tanggal ditemukan.
+3. Jika Anda menemukan barang milik Anda, klik **"Ini barang saya — buat laporan"** — wizard laporan terbuka dengan detail **terisi otomatis** dari barang temuan tersebut (nama, kategori, warna, merek, deskripsi, properti). Lengkapi tanggal & lokasi kehilangan, foto, dan kontak, lalu kirim.
+4. AI akan mencocokkan laporan baru Anda dengan barang tersebut; Anda kemudian dapat mengajukan klaim dan petugas memverifikasi bukti kepemilikan.
+
 ### 4.2 Melaporkan Barang Hilang (wizard 3 langkah)
 
 Klik **Report Lost Item** di menu atau **Report a lost item** di hero.
@@ -361,9 +370,10 @@ Klik **Verify / View** untuk membuka modal **Claim verification**:
 **Keputusan:**
 1. **Approve claim**
    - Pilih **Return method**: *Pickup at property* atau *Shipping*.
-   - Isi **Review notes** (opsional).
+   - Pilih **Status pengembalian langsung** (mempersingkat langkah): **Ready for Collection — siap diambil (default)**, **Shipped — kirim sekarang (wajib nomor resi)**, **Preparing for Return**, atau **Claim Approved — proses nanti di Returns**.
+   - Isi **Review notes** (opsional) — gunakan tombol **Quick fill** untuk menambahkan kalimat standar.
    - Klik **Confirm approval**.
-   - Efek: klaim `approved`, laporan `resolved`, barang temuan `approved`, dibuat **return record** baru berstatus `claim_approved`, tamu menerima notifikasi *Claim approved* + *Item being prepared for return*.
+   - Efek: klaim `approved`, laporan `resolved`, barang temuan `approved`, dibuat **return record** dengan status yang dipilih; tamu langsung menerima notifikasi yang sesuai (*Claim approved* + *Item ready for collection* / *Return status updated* berisi resi / *Item being prepared for return*). Setelah disetujui, muncul banner **"Buka Returns"** untuk melanjutkan bila perlu.
 2. **Reject claim**
    - **Rejection reason wajib diisi** — alasan ini dikirim ke tamu melalui notifikasi & tampil di halaman klaim tamu.
    - Klik **Confirm rejection**.
@@ -510,7 +520,8 @@ Flask API
 | Landing | `/` | Publik |
 | Login / Register / Forgot / Reset | `/login`, `/register`, `/forgot-password`, `/reset-password` | Publik |
 | My lost reports | `/guest/reports` | Guest |
-| Report lost item (wizard) | `/guest/new` | Guest |
+| Cari barang temuan | `/guest/search` | Guest |
+| Report lost item (wizard) | `/guest/new` (`?from=<id>` terisi otomatis dari katalog) | Guest |
 | Detail laporan + kandidat | `/guest/reports/:id` | Guest |
 | Claims & returns | `/guest/claims` | Guest |
 | Notifications | `/notifications` | Semua |

@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../../components/ProtectedRoute';
 import { Button, Field, Input } from '../../components/ui';
+import { Particles } from '../../components/Futuristic';
 import { cn } from '../../lib/format';
 
 const FEATURES = [
@@ -47,6 +48,7 @@ function AuthShell({ children, heading, subheading }: { children: React.ReactNod
       <div className="orbit-ring right-[6%] top-[14%] hidden h-64 w-64 lg:block" />
       <div className="orbit-ring reverse right-[10%] top-[20%] hidden h-40 w-40 lg:block" />
       <div className="pointer-events-none absolute inset-0 sweep-host opacity-40" />
+      <Particles count={12} />
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-6">
         <header className="flex items-center justify-between">

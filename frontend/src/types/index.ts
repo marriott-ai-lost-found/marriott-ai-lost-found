@@ -77,6 +77,24 @@ export interface FoundItem {
   image_signed_url?: string | null;
 }
 
+export interface FoundCatalogItem {
+  id: string;
+  item_code: string;
+  item_name: string;
+  category: string;
+  description: string;
+  color?: string | null;
+  brand?: string | null;
+  found_date: string;
+  property_id: string;
+  status: 'stored' | 'matched' | string;
+  created_at: string;
+  property_name: string;
+  property_city: string;
+  property_country: string;
+  image_signed_url?: string | null;
+}
+
 export interface MatchResult {
   id: string;
   lost_report_id: string;

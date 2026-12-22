@@ -6,7 +6,14 @@ Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas propert
 
 ---
 
-## 0. Fokus MVP (Sederhana & Ringan)
+## 0. Fitur Baru (Persingkat Tahapan & Maksimalkan MVP)
+
+- **Cari Barang Temuan (Guest)** — `/guest/search`: katalog barang temuan yang masih tersedia (`stored`/`matched`) dari seluruh properti, dengan pencarian teks & filter kategori. Tombol **"Ini barang saya — buat laporan"** membuka wizard lapor yang **terisi otomatis** dari data barang temuan tersebut; AI lalu mencocokkan dan petugas memverifikasi klaim. Endpoint: `GET /api/found-catalog`, `GET /api/found-catalog/:id` (tanpa data pribadi/lokasi penyimpanan internal). Migrasi `007` membuka foto barang temuan tersedia untuk guest yang login.
+- **Satu langkah lebih singkat untuk Admin**: di modal verifikasi klaim, setelah memilih Approve admin dapat langsung menetapkan status pengembalian — **Ready for Collection (default)**, **Shipped (+ resi)**, **Preparing**, atau Claim Approved — sehingga barang bisa langsung siap diambil/dikirim tanpa langkah tambahan di halaman Returns. Tersedia **Quick fill** catatan verifikasi.
+- **Klaim lebih cepat**: guest bisa klaim kandidat yang belum ditolak; tombol klaim muncul langsung di kartu kandidat; setelah klaim otomatis diarahkan ke Claims & Returns.
+- **Desain futuristik–luxury**: partikel cahaya melayang, pita marquee kapabilitas AI, orbit ring, aurora gold/cyan, HUD grid & corner bracket, beam line, holographic frame, light sweep, ikon beranimasi (lonceng notifikasi, ikon langkah, loader orbit), transisi halaman fade-up.
+
+## 0a. Fokus MVP (Sederhana & Ringan)
 
 Aplikasi ini sengaja dibuat **sempit tetapi tuntas** untuk kebutuhan inti: **melaporkan barang hilang/temuan dan mencarinya kembali lewat AI matching**. Tidak ada dashboard statistik, grafik, atau analitik di area pengguna.
 

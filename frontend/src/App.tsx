@@ -6,6 +6,7 @@ import AppLayout from './components/layout/AppLayout';
 import Landing from './pages/Landing';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/auth/AuthPages';
 import NewReport from './pages/guest/NewReport';
+import FoundCatalog from './pages/guest/FoundCatalog';
 import MyReports from './pages/guest/MyReports';
 import ReportDetail from './pages/guest/ReportDetail';
 import MyClaims from './pages/guest/MyClaims';
@@ -54,6 +55,7 @@ export default function App() {
           {/* Guest — fokus: lapor barang hilang, lihat kandidat AI, klaim & lacak pengembalian */}
           <Route path="/guest" element={<Navigate to="/guest/reports" replace />} />
           <Route path="/guest/new" element={<ProtectedRoute roles={['guest']}><NewReport /></ProtectedRoute>} />
+          <Route path="/guest/search" element={<ProtectedRoute roles={['guest']}><FoundCatalog /></ProtectedRoute>} />
           <Route path="/guest/reports" element={<ProtectedRoute roles={['guest']}><MyReports /></ProtectedRoute>} />
           <Route path="/guest/reports/:id" element={<ProtectedRoute roles={['guest']}><ReportDetail /></ProtectedRoute>} />
           <Route path="/guest/claims" element={<ProtectedRoute roles={['guest']}><MyClaims /></ProtectedRoute>} />

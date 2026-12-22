@@ -107,6 +107,7 @@ blockquote p{margin:0}
 </li>
 <li><a href="#4-guidebook-guest-user-tamu">4. Guidebook Guest (User / Tamu)</a><ul>
 <li><a href="#41-halaman-my-lost-reports-halaman-utama">4.1 Halaman "My lost reports" (halaman utama)</a></li>
+<li><a href="#41b-cari-barang-temuan-fitur-baru">4.1b Cari Barang Temuan (fitur baru)</a></li>
 <li><a href="#42-melaporkan-barang-hilang-wizard-3-langkah">4.2 Melaporkan Barang Hilang (wizard 3 langkah)</a></li>
 <li><a href="#43-halaman-detail-laporan-kandidat-ai">4.3 Halaman Detail Laporan &amp; Kandidat AI</a></li>
 <li><a href="#44-mengajukan-klaim">4.4 Mengajukan Klaim</a></li>
@@ -417,6 +418,14 @@ Academic prototype untuk UAS AI dalam Bisnis — bukan sistem resmi Marriott Int
 <li><strong>Tabel laporan</strong>: foto, nama barang, kode laporan, properti, tanggal hilang, jumlah kandidat AI + skor terbaik, status, dan tombol <strong>Details</strong>.</li>
 <li><strong>Menu samping</strong>: <em>Report Lost Item</em>, <em>My Reports</em>, <em>Claims &amp; Returns</em>, <em>Notifications</em>.</li>
 </ol>
+<h3 id="41b-cari-barang-temuan-fitur-baru">4.1b Cari Barang Temuan (fitur baru)</h3>
+<p>Menu <strong>Search Found Items</strong> (<code>/guest/search</code>) menampilkan katalog barang temuan yang masih tersedia (<code>stored</code>/<code>matched</code>) dari seluruh properti:</p>
+<ol>
+<li>Ketik kata kunci (nama barang, warna, merek, deskripsi, properti) atau pilih kategori.</li>
+<li>Setiap kartu menampilkan foto barang, nama, kode <code>FND-…</code>, kategori, status, properti/kota/negara, dan tanggal ditemukan.</li>
+<li>Jika Anda menemukan barang milik Anda, klik <strong>"Ini barang saya — buat laporan"</strong> — wizard laporan terbuka dengan detail <strong>terisi otomatis</strong> dari barang temuan tersebut (nama, kategori, warna, merek, deskripsi, properti). Lengkapi tanggal &amp; lokasi kehilangan, foto, dan kontak, lalu kirim.</li>
+<li>AI akan mencocokkan laporan baru Anda dengan barang tersebut; Anda kemudian dapat mengajukan klaim dan petugas memverifikasi bukti kepemilikan.</li>
+</ol>
 <h3 id="42-melaporkan-barang-hilang-wizard-3-langkah">4.2 Melaporkan Barang Hilang (wizard 3 langkah)</h3>
 <p>Klik <strong>Report Lost Item</strong> di menu atau <strong>Report a lost item</strong> di hero.</p>
 <p><strong>Langkah 1 — Item details</strong></p>
@@ -683,9 +692,10 @@ Aksi untuk kandidat <strong>Pending</strong>:
 <p><strong>Keputusan:</strong>
 1. <strong>Approve claim</strong>
    - Pilih <strong>Return method</strong>: <em>Pickup at property</em> atau <em>Shipping</em>.
-   - Isi <strong>Review notes</strong> (opsional).
+   - Pilih <strong>Status pengembalian langsung</strong> (mempersingkat langkah): <strong>Ready for Collection — siap diambil (default)</strong>, <strong>Shipped — kirim sekarang (wajib nomor resi)</strong>, <strong>Preparing for Return</strong>, atau <strong>Claim Approved — proses nanti di Returns</strong>.
+   - Isi <strong>Review notes</strong> (opsional) — gunakan tombol <strong>Quick fill</strong> untuk menambahkan kalimat standar.
    - Klik <strong>Confirm approval</strong>.
-   - Efek: klaim <code>approved</code>, laporan <code>resolved</code>, barang temuan <code>approved</code>, dibuat <strong>return record</strong> baru berstatus <code>claim_approved</code>, tamu menerima notifikasi <em>Claim approved</em> + <em>Item being prepared for return</em>.
+   - Efek: klaim <code>approved</code>, laporan <code>resolved</code>, barang temuan <code>approved</code>, dibuat <strong>return record</strong> dengan status yang dipilih; tamu langsung menerima notifikasi yang sesuai (<em>Claim approved</em> + <em>Item ready for collection</em> / <em>Return status updated</em> berisi resi / <em>Item being prepared for return</em>). Setelah disetujui, muncul banner <strong>"Buka Returns"</strong> untuk melanjutkan bila perlu.
 2. <strong>Reject claim</strong>
    - <strong>Rejection reason wajib diisi</strong> — alasan ini dikirim ke tamu melalui notifikasi &amp; tampil di halaman klaim tamu.
    - Klik <strong>Confirm rejection</strong>.
@@ -906,8 +916,13 @@ Flask API
 <td>Guest</td>
 </tr>
 <tr>
+<td>Cari barang temuan</td>
+<td><code>/guest/search</code></td>
+<td>Guest</td>
+</tr>
+<tr>
 <td>Report lost item (wizard)</td>
-<td><code>/guest/new</code></td>
+<td><code>/guest/new</code> (<code>?from=&lt;id&gt;</code> terisi otomatis dari katalog)</td>
 <td>Guest</td>
 </tr>
 <tr>
