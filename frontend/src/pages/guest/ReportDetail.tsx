@@ -141,6 +141,7 @@ export default function ReportDetail() {
         }
       />
 
+      {isGuest ? (
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
@@ -238,14 +239,62 @@ export default function ReportDetail() {
             </Card>
           )}
 
-          {isGuest && (
-            <p className="px-1 text-xs leading-relaxed text-slate-400">
-              Anda dapat langsung mengajukan klaim pada kandidat yang belum ditolak petugas. Petugas tetap memverifikasi bukti kepemilikan sebelum barang dikembalikan. Pantau status di halaman{' '}
-              <Link to="/guest/claims" className="font-medium text-navy-600 hover:underline">Claims &amp; Returns</Link>.
-            </p>
-          )}
+          <p className="px-1 text-xs leading-relaxed text-slate-400">
+            Anda dapat langsung mengajukan klaim pada kandidat yang belum ditolak petugas. Petugas tetap memverifikasi bukti kepemilikan sebelum barang dikembalikan. Pantau status di halaman{' '}
+            <Link to="/guest/claims" className="font-medium text-navy-600 hover:underline">Claims &amp; Returns</Link>.
+          </p>
         </div>
       </div>
+      ) : (
+        /* Tampilan staf: fokus pada rincian laporan (tanpa menampilkan kandidat barang lain di halaman ini) */
+        <div className="grid items-start gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+          <Card className="overflow-hidden">
+            <CardHeader title="Foto barang" subtitle="Foto yang diunggah tamu saat melaporkan." />
+            <div className="bg-[#F5F5F5] p-4 sm:p-5">
+              {report.image_signed_url ? (
+                <img src={report.image_signed_url} alt={report.item_name} className="mx-auto max-h-[460px] w-full rounded-[14px] bg-white object-contain" />
+              ) : (
+                <div className="flex h-72 items-center justify-center rounded-[14px] border border-dashed border-[#D4D4D4] bg-white text-sm text-[#8A8A8A]">Tamu tidak mengunggah foto</div>
+              )}
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader title="Rincian informasi" subtitle="Detail laporan kehilangan yang dikirim tamu." />
+            <div className="p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={reportStatusTone(report.status) as BadgeTone}>{REPORT_STATUS_LABELS[report.status] ?? report.status}</Badge>
+                <Badge tone="slate">{report.category}</Badge>
+              </div>
+              <dl className="mt-3 divide-y divide-[#F2F2F2]">
+                <DetailRow label="Kode laporan"><span className="font-mono">{report.report_code}</span></DetailRow>
+                <DetailRow label="Nama barang">{report.item_name}</DetailRow>
+                <DetailRow label="Kategori">{report.category}</DetailRow>
+                <DetailRow label="Properti">
+                  <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#707070]" />{report.property_name}{report.property_city ? `, ${report.property_city}` : ''}{report.property_country ? `, ${report.property_country}` : ''}</span>
+                </DetailRow>
+                {report.lost_location && <DetailRow label="Lokasi terakhir">{report.lost_location}</DetailRow>}
+                <DetailRow label="Tanggal hilang">{formatDate(report.lost_date)}</DetailRow>
+                <DetailRow label="Warna / Merek">{[report.color, report.brand].filter(Boolean).join(' · ') || '—'}</DetailRow>
+                <DetailRow label="Tamu / Pelapor">
+                  {report.guest_name}
+                  <span className="block text-xs text-[#707070]">{report.guest_email}</span>
+                </DetailRow>
+                {(contact.phone || contact.preferred_contact) && (
+                  <DetailRow label="Kontak">
+                    {[contact.phone, contact.preferred_contact ? `prefers ${contact.preferred_contact}` : ''].filter(Boolean).join(' · ')}
+                  </DetailRow>
+                )}
+                <DetailRow label="Deskripsi"><span className="whitespace-pre-line leading-relaxed">{report.description}</span></DetailRow>
+              </dl>
+              <p className="mt-4 rounded-[14px] bg-[#FAFAFA] p-3.5 text-xs leading-relaxed text-[#707070]">
+                Kandidat barang temuan dan keputusan setujui/tolak ditinjau di halaman{' '}
+                <Link to="/admin/matches" className="font-semibold text-ink underline-offset-4 hover:underline">AI Matches</Link>.
+              </p>
+            </div>
+          </Card>
+        </div>
+      )}
 
       <Modal
         open={!!claimMatch}

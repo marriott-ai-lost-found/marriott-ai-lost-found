@@ -32,8 +32,10 @@ test.describe.serial('Admin verification flow', () => {
     // buka detail laporan pertama yang punya match
     await page.getByRole('link', { name: 'Review' }).first().click();
     await expect(page).toHaveURL(/\/admin\/reports\/[0-9a-f-]{36}$/);
-    await expect(page.getByText('AI match candidates')).toBeVisible();
-    await expect(page.getByText('Visual similarity (CLIP)').first()).toBeVisible({ timeout: 35_000 });
+    // Halaman detail laporan staf fokus pada rincian laporan; kandidat barang lain hanya di menu AI Matches.
+    await expect(page.getByText('Rincian informasi')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Foto barang')).toBeVisible();
+    await expect(page.getByText('AI match candidates')).toHaveCount(0);
     await shot(page, '15-admin-report-detail');
     await page.goBack();
 
