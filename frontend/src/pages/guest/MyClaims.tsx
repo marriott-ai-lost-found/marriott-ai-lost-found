@@ -125,6 +125,12 @@ export default function MyClaims() {
                               <span className="font-medium">Staff notes: </span>{c.review_notes}
                             </p>
                           )}
+                          {c.status === 'approved' && c.certificate_code && (
+                            <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                              <span className="font-medium text-navy-900">Surat Tanda Kehilangan: </span>
+                              <span className="font-mono font-semibold text-navy-900">{c.certificate_code}</span> — tunjukkan kode/surat ini ke resepsionis beserta identitas resmi saat mengambil barang.
+                            </p>
+                          )}
                         </div>
                       </div>
                       <div className="text-right">
@@ -160,7 +166,7 @@ export default function MyClaims() {
                     {r.notes && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600"><span className="font-medium text-navy-800">Notes: </span>{r.notes}</p>}
                     {r.return_status === 'ready_for_collection' && (
                       <p className="mt-3 rounded-lg bg-gold-50 px-3 py-2 text-sm text-gold-800">
-                        Silakan ambil barang di <span className="font-semibold">{r.found_property_name}</span>{r.found_property_address ? `, ${r.found_property_address}` : ''}. Tunjukkan kode laporan <span className="font-mono font-semibold">{r.report_code}</span> kepada petugas.
+                        Silakan ambil barang di <span className="font-semibold">{r.found_property_name}</span>{r.found_property_address ? `, ${r.found_property_address}` : ''}. Tunjukkan Surat Tanda Kehilangan <span className="font-mono font-semibold">{r.certificate_code || r.report_code}</span> kepada petugas.
                       </p>
                     )}
                   </div>

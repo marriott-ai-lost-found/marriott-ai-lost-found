@@ -138,6 +138,7 @@ export default function ReturnsPage() {
                       <td>
                         <p className="text-sm font-medium text-navy-900">{r.found_item_name}</p>
                         <p className="font-mono text-xs text-slate-500">{r.item_code} · {r.report_code}</p>
+                        {r.certificate_code && <p className="mt-0.5 font-mono text-[11px] font-semibold text-emerald-700">STK: {r.certificate_code}</p>}
                       </td>
                       <td className="text-sm text-slate-700">{r.guest_name}</td>
                       <td className="text-sm text-slate-600">{r.found_property_name}</td>
@@ -188,6 +189,7 @@ export default function ReturnsPage() {
               <div className="divide-y divide-slate-100">
                 <DetailRow label="Guest">{active.guest_name}<span className="block text-xs text-slate-500">{active.guest_email}</span></DetailRow>
                 <DetailRow label="Found item">{active.found_item_name}</DetailRow>
+                <DetailRow label="Surat Tanda Kehilangan"><span className="font-mono text-xs font-semibold">{active.certificate_code || '—'}</span></DetailRow>
                 <DetailRow label="Storage">{active.storage_location || '—'}</DetailRow>
               </div>
               <div className="divide-y divide-slate-100">

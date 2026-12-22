@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock, Copy, Info, Loader2, MapPin, PackageSearch, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Copy, FileCheck2, Info, Loader2, MapPin, PackageSearch, Printer, Search } from 'lucide-react';
 import { PublicContainer } from '../../components/public/PublicLayout';
 import HeroBanner from '../../components/HeroBanner';
+import { openCertificatePrint } from '../../lib/certificate';
 import MatchCard from '../../components/MatchCard';
 import { Badge, Button, Card, CardHeader, DetailRow, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, Textarea } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
@@ -54,6 +55,11 @@ interface PublicClaim {
   return_notes?: string | null;
   returned_at?: string | null;
   return_updated_at?: string | null;
+  certificate_code?: string | null;
+  certificate_issued_at?: string | null;
+  certificate_email_status?: string | null;
+  certificate_email_to?: string | null;
+  certificate_emailed_at?: string | null;
 }
 
 interface TrackData {
@@ -176,6 +182,7 @@ export function PublicTrackPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   const [claimTarget, setClaimTarget] = useState<MatchResult | null>(null);
   const [details, setDetails] = useState('');
@@ -265,7 +272,35 @@ export function PublicTrackPage() {
   const contact = report.contact_information || {};
   const contactText = [contact.email, contact.phone].filter(Boolean).join(' · ');
   const activeClaim = claims.find((c) => c.status === 'pending' || c.status === 'approved');
+  const approvedClaim = claims.find((c) => c.status === 'approved' && c.certificate_code);
   const place = [report.property_name, report.property_city, report.property_country].filter(Boolean).join(' · ');
+
+  const copyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(true);
+      toast.push(`Kode ${code} disalin.`, 'success');
+      window.setTimeout(() => setCopiedCode(false), 2400);
+    } catch {
+      toast.push('Salin kode dari kotak kode verifikasi secara manual.', 'info');
+    }
+  };
+
+  const printCertificate = (c: PublicClaim) => {
+    if (!c.certificate_code) return;
+    const ok = openCertificatePrint({
+      code: c.certificate_code,
+      reportCode: report.report_code,
+      itemName: c.found_item_name || report.item_name,
+      itemCode: c.item_code,
+      propertyName: place,
+      issuedAt: c.certificate_issued_at || c.reviewed_at,
+      guestContact: contactText,
+      returnStatusLabel: c.return_status ? RETURN_STATUS_LABELS[c.return_status] ?? c.return_status : undefined,
+      emailSentTo: c.certificate_email_status === 'sent' ? c.certificate_email_to : undefined,
+    });
+    if (!ok) toast.push('Izinkan pop-up di browser untuk mencetak surat, lalu coba lagi.', 'info');
+  };
 
   return (
     <PublicContainer>
@@ -309,6 +344,76 @@ export function PublicTrackPage() {
             <CheckCircle2 className="h-3.5 w-3.5 text-[#FFB59F]" /> Tanpa akun · {report.report_code}
           </span>
         </HeroBanner>
+
+        {/* SURAT TANDA KEHILANGAN — terbit otomatis setelah klaim disetujui admin */}
+        {approvedClaim && approvedClaim.certificate_code && (
+          <section aria-label="Surat Tanda Kehilangan" className="overflow-hidden rounded-2xl border border-[#DCDCDC] bg-white shadow-[0_18px_44px_-34px_rgba(28,28,28,0.35)]">
+            <div className="grid gap-0 lg:grid-cols-[1.35fr_1fr]">
+              <div className="p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF6EF] text-[#1F8A55]">
+                    <FileCheck2 className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[1.2px] text-[#1F8A55]">Surat Tanda Kehilangan · Disetujui</p>
+                    <h2 className="text-[22px] font-bold leading-tight tracking-[-0.015em]">Tanda pengambilan barang Anda</h2>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#555]">
+                  Klaim Anda untuk <b className="text-ink">{approvedClaim.found_item_name || report.item_name}</b> telah disetujui petugas. Bawa surat ini atau sebutkan kode verifikasi kepada resepsionis <b className="text-ink">{report.property_name || 'hotel'}</b> beserta identitas resmi (KTP/paspor).
+                </p>
+                <dl className="mt-4">
+                  <DetailRow label="Nama barang">
+                    {approvedClaim.found_item_name || report.item_name}
+                    {approvedClaim.item_code && <span className="ml-1 font-mono text-xs text-[#707070]">({approvedClaim.item_code})</span>}
+                  </DetailRow>
+                  <DetailRow label="Kode laporan"><span className="font-mono">{report.report_code}</span></DetailRow>
+                  <DetailRow label="Properti">{place || '-'}</DetailRow>
+                  <DetailRow label="Disetujui">
+                    {approvedClaim.certificate_issued_at || approvedClaim.reviewed_at
+                      ? formatDateTime((approvedClaim.certificate_issued_at || approvedClaim.reviewed_at) as string)
+                      : '-'}
+                  </DetailRow>
+                  {approvedClaim.return_status && (
+                    <DetailRow label="Status pengembalian">
+                      <Badge tone={returnStatusTone(approvedClaim.return_status)}>{RETURN_STATUS_LABELS[approvedClaim.return_status] ?? approvedClaim.return_status}</Badge>
+                    </DetailRow>
+                  )}
+                </dl>
+                <p className="mt-3 text-xs leading-relaxed text-[#707070]">
+                  {approvedClaim.certificate_email_status === 'sent' ? (
+                    <>Surat telah dikirim ke email <b className="text-ink">{approvedClaim.certificate_email_to || 'Anda'}</b>. Anda juga dapat mencetak atau menyimpannya sebagai PDF dari halaman ini.</>
+                  ) : (
+                    <>Email belum terkirim — Anda tetap dapat mencetak surat ini atau menunjukkan kode verifikasi di samping langsung ke resepsionis.</>
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-col justify-between gap-4 border-t border-[#EEEEEE] bg-[#1C1C1C] p-5 text-white sm:p-6 lg:border-l lg:border-t-0">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-white/60">Kode verifikasi</p>
+                  <p className="mt-2 select-all font-mono text-[26px] font-bold tracking-[0.08em] sm:text-[30px]">{approvedClaim.certificate_code}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-white/65">Tunjukkan kode ini kepada resepsionis. Petugas mencocokkannya dengan data klaim di sistem sebelum menyerahkan barang.</p>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => printCertificate(approvedClaim)}
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-ink transition-colors hover:bg-white/90"
+                  >
+                    <Printer className="h-4 w-4" /> Cetak / Simpan PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copyCode(approvedClaim.certificate_code as string)}
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/40 px-4 text-sm font-bold text-white transition-colors hover:bg-white/10"
+                  >
+                    {copiedCode ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copiedCode ? 'Kode tersalin' : 'Salin kode'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
           {/* Kandidat AI */}
@@ -419,6 +524,11 @@ export function PublicTrackPage() {
                               <p className="text-xs font-bold uppercase tracking-[1.1px] text-[#707070]">Pengembalian</p>
                               {returnLabel && <Badge tone={returnStatusTone(c.return_status || '')}>{returnLabel}</Badge>}
                             </div>
+                            {c.certificate_code && (
+                              <p className="rounded-[12px] border border-[#DCDCDC] bg-[#FAFAFA] px-3 py-2 text-xs text-[#555]">
+                                Surat Tanda Kehilangan: <span className="font-mono font-bold text-ink">{c.certificate_code}</span>
+                              </p>
+                            )}
                             {c.return_method && (
                               <p className="text-xs text-[#555]">Metode: <b className="text-ink">{c.return_method === 'shipping' ? 'Dikirim (shipping)' : 'Diambil di properti (pickup)'}</b></p>
                             )}
@@ -427,7 +537,8 @@ export function PublicTrackPage() {
                             )}
                             {c.return_status === 'ready_for_collection' && (
                               <p className="rounded-[12px] bg-[#EAF6EF] p-3 text-xs leading-relaxed text-[#174A30]">
-                                Barang siap diambil di resepsionis properti. Tunjukkan kode laporan <b className="font-mono">{report.report_code}</b> dan identitas Anda.
+                                Barang siap diambil di resepsionis properti. Tunjukkan Surat Tanda Kehilangan{' '}
+                                {c.certificate_code ? <b className="font-mono">{c.certificate_code}</b> : <>dengan kode laporan <b className="font-mono">{report.report_code}</b></>} dan identitas resmi Anda.
                               </p>
                             )}
                             {c.return_status === 'preparing_for_return' && (

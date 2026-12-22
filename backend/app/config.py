@@ -24,6 +24,19 @@ class Config:
     AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "http://127.0.0.1:8001").rstrip("/")
     AI_TIMEOUT = int(os.getenv("AI_TIMEOUT", "180"))
 
+    # Surat Tanda Kehilangan: URL publik frontend (tautan di email) & pengiriman email.
+    # Pengiriman memakai Resend (RESEND_API_KEY) atau SMTP (SMTP_HOST). Bila keduanya belum
+    # diatur, surat tetap tersimpan di tabel email_outbox (status not_configured).
+    APP_PUBLIC_URL = os.getenv("APP_PUBLIC_URL", "https://marriott-ai-lost-found.vercel.app").rstrip("/")
+    EMAIL_FROM = os.getenv("EMAIL_FROM", "Marriott Bonvoy Lost & Found <onboarding@resend.dev>")
+    RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+    SMTP_HOST = os.getenv("SMTP_HOST", "")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER = os.getenv("SMTP_USER", "")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+    SMTP_FROM = os.getenv("SMTP_FROM", "") or EMAIL_FROM
+    SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "").strip().lower() in ("1", "true", "yes")
+
     # Bobot & ambang AI (dapat dikonfigurasi untuk evaluasi — PRD FR-06)
     AI_VISUAL_WEIGHT = float(os.getenv("AI_VISUAL_WEIGHT", "0.6"))
     AI_TEXT_WEIGHT = float(os.getenv("AI_TEXT_WEIGHT", "0.4"))

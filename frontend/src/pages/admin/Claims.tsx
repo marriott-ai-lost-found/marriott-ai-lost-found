@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ClipboardCheck, Eye, Search, X } from 'lucide-react';
+import { ArrowRight, Check, ClipboardCheck, Eye, Mail, Search, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
@@ -9,6 +9,23 @@ import { CLAIM_STATUS_LABELS, claimStatusTone, cn, formatDateTime, RETURN_STATUS
 import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, Input, LoadingBlock, TableSkeleton, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
 
 const PER_PAGE = 10;
+
+interface CertificateEmailResult {
+  status: 'sent' | 'failed' | 'not_configured' | 'skipped' | string;
+  to?: string | null;
+  code?: string | null;
+  provider?: string | null;
+  error?: string | null;
+}
+
+function certEmailNote(em?: CertificateEmailResult | null): string {
+  if (!em) return '';
+  if (em.status === 'sent') return `Surat dikirim ke email ${em.to || 'tamu'}.`;
+  if (em.status === 'not_configured') return 'Email belum terkirim karena penyedia email belum dikonfigurasi.';
+  if (em.status === 'skipped') return 'Email belum terkirim karena tamu tidak mencantumkan alamat email.';
+  if (em.status === 'failed') return `Pengiriman email gagal${em.error ? `: ${em.error}` : '.'}`;
+  return '';
+}
 
 export default function ClaimsPage() {
   const { user } = useAuth();
@@ -31,7 +48,9 @@ export default function ClaimsPage() {
   const [tracking, setTracking] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [lastApproved, setLastApproved] = useState<{ item: string; guest: string } | null>(null);
+  const [certBusy, setCertBusy] = useState(false);
+  const [certMsg, setCertMsg] = useState<{ tone: 'ok' | 'warn' | 'err'; text: string } | null>(null);
+  const [lastApproved, setLastApproved] = useState<{ item: string; guest: string; code?: string; emailNote?: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -61,11 +80,34 @@ export default function ClaimsPage() {
     setInitialStatus('ready_for_collection');
     setTracking('');
     setFormError(null);
+    setCertMsg(null);
+    setCertBusy(false);
     try {
       const res = await api.get<{ item: Claim }>(`/claims/${claim.id}`);
       setActive(res.item);
     } catch {
       /* gunakan data list */
+    }
+  };
+
+  const sendCertificate = async () => {
+    if (!active || active.status !== 'approved') return;
+    setCertBusy(true);
+    setCertMsg(null);
+    try {
+      const res = await api.post<{ item: Claim; certificate_email?: CertificateEmailResult | null }>(`/claims/${active.id}/certificate/email`);
+      setActive(res.item);
+      const note = certEmailNote(res.certificate_email);
+      const ok = res.certificate_email?.status === 'sent';
+      setCertMsg({ tone: ok ? 'ok' : res.certificate_email?.status === 'failed' ? 'err' : 'warn', text: note || 'Permintaan kirim surat diproses.' });
+      toast.push(note || 'Permintaan kirim surat diproses.', ok ? 'success' : 'info');
+      void load();
+    } catch (err) {
+      const text = err instanceof Error ? err.message : 'Gagal mengirim surat ke email';
+      setCertMsg({ tone: 'err', text });
+      toast.push(text, 'error');
+    } finally {
+      setCertBusy(false);
     }
   };
 
@@ -77,16 +119,20 @@ export default function ClaimsPage() {
     setFormError(null);
     setSubmitting(true);
     try {
-      await api.patch(`/claims/${active.id}/review`, {
+      const res = await api.patch<{ item: Claim; certificate_email?: CertificateEmailResult | null }>(`/claims/${active.id}/review`, {
         decision,
         review_notes: notes.trim() || undefined,
         return_method: decision === 'approved' ? (initialStatus === 'shipped' ? 'shipping' : method) : undefined,
         initial_return_status: decision === 'approved' ? initialStatus : undefined,
         tracking_number: decision === 'approved' && initialStatus === 'shipped' ? tracking.trim() : undefined,
       });
-      toast.push(decision === 'approved' ? 'Klaim disetujui. Data pengembalian dibuat dan tamu mendapat notifikasi.' : 'Klaim ditolak. Tamu mendapat notifikasi.', 'success');
       if (decision === 'approved') {
-        setLastApproved({ item: active.found_item_name || active.item_code || 'item', guest: active.guest_name || 'tamu' });
+        const code = res.item?.certificate_code || '';
+        const emailNote = certEmailNote(res.certificate_email);
+        toast.push(`Klaim disetujui. Surat Tanda Kehilangan ${code ? `${code} ` : ''}diterbitkan.${emailNote ? ` ${emailNote}` : ''}`, 'success');
+        setLastApproved({ item: active.found_item_name || active.item_code || 'item', guest: active.guest_name || 'tamu', code, emailNote });
+      } else {
+        toast.push('Klaim ditolak. Tamu mendapat notifikasi.', 'success');
       }
       setActive(null);
       await load();
@@ -111,8 +157,12 @@ export default function ClaimsPage() {
               <Check className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-bold text-ink">Klaim {lastApproved.item} disetujui, lanjutkan pengembalian</p>
-              <p className="mt-0.5 text-xs text-[#4B6B5A]">Langkah terakhir: atur metode pengambilan/pengiriman hingga barang diterima {lastApproved.guest}. Kasus otomatis ditutup setelah barang diserahkan.</p>
+              <p className="text-sm font-bold text-ink">
+                Klaim {lastApproved.item} disetujui{lastApproved.code ? ` · Surat Tanda Kehilangan ${lastApproved.code}` : ''}
+              </p>
+              <p className="mt-0.5 text-xs text-[#4B6B5A]">
+                {lastApproved.emailNote ? `${lastApproved.emailNote} ` : ''}Langkah terakhir: atur metode pengambilan/pengiriman hingga barang diterima {lastApproved.guest}. Kasus otomatis ditutup setelah barang diserahkan.
+              </p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -132,7 +182,7 @@ export default function ClaimsPage() {
             }}
           >
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input placeholder="Cari nama barang, kode laporan, kode barang..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari klaim" />
+            <Input placeholder="Cari nama barang, kode laporan, kode barang, atau kode STK..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari klaim" />
           </form>
           {user?.role === 'global_manager' && (
             <Select value={propertyFilter} onChange={(e) => { setPage(1); setPropertyFilter(e.target.value); }} className="xl:w-52" aria-label="Filter properti">
@@ -183,7 +233,10 @@ export default function ClaimsPage() {
                         </div>
                       </td>
                       <td className="text-sm text-slate-700">{c.guest_name}<p className="text-xs text-slate-500">{c.guest_email}</p></td>
-                      <td className="font-mono text-xs text-slate-600">{c.report_code}</td>
+                      <td>
+                        <span className="font-mono text-xs text-slate-600">{c.report_code}</span>
+                        {c.certificate_code && <span className="mt-1 block font-mono text-[11px] font-semibold text-emerald-700">{c.certificate_code}</span>}
+                      </td>
                       <td className="text-sm text-slate-600">{c.found_property_name}</td>
                       <td className="whitespace-nowrap text-xs text-slate-500">{formatDateTime(c.created_at)}</td>
                       <td><Badge tone={claimStatusTone(c.status)}>{CLAIM_STATUS_LABELS[c.status] ?? c.status}</Badge></td>
@@ -262,6 +315,9 @@ export default function ClaimsPage() {
                 </div>
                 {decision === 'approved' && (
                   <>
+                    <p className="rounded-lg bg-[#EAF6EF] px-3 py-2 text-xs leading-relaxed text-[#174A30]">
+                      Setelah disetujui, <b>Surat Tanda Kehilangan</b> dengan kode verifikasi unik terbit otomatis dan dikirim ke email tamu. Tamu membawa surat/kode tersebut ke resepsionis sebagai bukti kepemilikan.
+                    </p>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Return method" htmlFor="claim-method" hint="Pickup di properti atau dikirim.">
                         <Select id="claim-method" value={method} onChange={(e) => setMethod(e.target.value as 'pickup' | 'shipping')}>
@@ -305,6 +361,31 @@ export default function ClaimsPage() {
                 </div>
               </div>
             ) : (
+              <>
+              {active.status === 'approved' && active.certificate_code && (
+                <div className="rounded-xl border border-[#DCDCDC] bg-[#FAFAFA] p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[1.1px] text-[#707070]">
+                        Surat Tanda Kehilangan{active.certificate_issued_at ? ` · ${formatDateTime(active.certificate_issued_at)}` : ''}
+                      </p>
+                      <p className="mt-1 font-mono text-xl font-bold tracking-[0.06em] text-ink">{active.certificate_code}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#555]">Cocokkan kode ini dengan surat yang dibawa tamu di resepsionis sebelum menyerahkan barang.</p>
+                    </div>
+                    <Button size="sm" variant="outline" loading={certBusy} onClick={sendCertificate} icon={!certBusy ? <Mail className="h-3.5 w-3.5" /> : undefined}>
+                      {certBusy ? 'Mengirim...' : 'Kirim surat ke email'}
+                    </Button>
+                  </div>
+                  {certMsg && (
+                    <p className={`mt-3 rounded-lg px-3 py-2 text-xs leading-relaxed ${certMsg.tone === 'ok' ? 'bg-[#EAF6EF] text-[#174A30]' : certMsg.tone === 'err' ? 'bg-[#FDF2F2] text-[#A0101F]' : 'bg-[#FFF5E8] text-[#8A5210]'}`}>
+                      {certMsg.text}
+                    </p>
+                  )}
+                  <p className="mt-3 text-xs leading-relaxed text-[#707070]">
+                    Kontak tamu: <b className="text-ink">{active.guest_email || '-'}</b>. Tamu dapat melihat, mencetak, dan menyimpan surat sebagai PDF dari halaman pelacakan.
+                  </p>
+                </div>
+              )}
               <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
                 <p><span className="font-medium text-navy-900">Decision: </span>{CLAIM_STATUS_LABELS[active.status]}{active.reviewed_by_name ? ` by ${active.reviewed_by_name}` : ''}{active.reviewed_at ? ` · ${formatDateTime(active.reviewed_at)}` : ''}</p>
                 {active.review_notes && <p className="mt-1"><span className="font-medium text-navy-900">Notes: </span>{active.review_notes}</p>}
@@ -312,6 +393,7 @@ export default function ClaimsPage() {
                   <p className="mt-1"><span className="font-medium text-navy-900">Return: </span>{active.return_record.return_method} · {RETURN_STATUS_LABELS[active.return_record.return_status] ?? active.return_record.return_status}{active.return_record.tracking_number ? ` · Tracking ${active.return_record.tracking_number}` : ''}</p>
                 )}
               </div>
+              </>
             )}
           </div>
         )}

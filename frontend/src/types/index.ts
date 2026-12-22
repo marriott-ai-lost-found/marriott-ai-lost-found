@@ -171,6 +171,8 @@ export interface Claim {
   guest_name?: string;
   guest_email?: string;
   reviewed_by_name?: string | null;
+  certificate_code?: string | null;
+  certificate_issued_at?: string | null;
   return_id?: string | null;
   return_status?: string | null;
   return_method?: string | null;
@@ -207,6 +209,8 @@ export interface ReturnRecord {
   processed_by_name?: string | null;
   storage_location?: string | null;
   claim_status?: string;
+  certificate_code?: string | null;
+  certificate_issued_at?: string | null;
   history?: Array<{ action: string; details: Record<string, unknown>; created_at: string }>;
 }
 

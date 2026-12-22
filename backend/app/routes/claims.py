@@ -7,6 +7,7 @@ from ..errors import bad_request, conflict, forbidden, not_found
 from ..middleware.auth import require_auth, require_roles
 from ..services import storage
 from ..services.audit import add_audit, add_notification, notify_property_admins
+from ..services.certificates import generate_unique_certificate_code, send_claim_certificate
 from ..utils.public_display import apply_guest_contact
 from ..utils.validation import clean_str, is_uuid, parse_int
 
@@ -160,8 +161,8 @@ def list_claims():
         params.append(status)
     search = (request.args.get("search") or "").strip()
     if search:
-        where.append("(lr.report_code ilike %s or fi.item_code ilike %s or fi.item_name ilike %s or lr.item_name ilike %s)")
-        params.extend([f"%{search}%"] * 4)
+        where.append("(lr.report_code ilike %s or fi.item_code ilike %s or fi.item_name ilike %s or lr.item_name ilike %s or coalesce(c.certificate_code,'') ilike %s)")
+        params.extend([f"%{search}%"] * 5)
     page = parse_int(request.args, "page", 1, 1, 100000)
     per_page = parse_int(request.args, "per_page", 10, 1, 100)
     base = """from public.claims c
@@ -174,6 +175,7 @@ def list_claims():
     items = fetch_all(
         f"""select c.id, c.lost_report_id, c.found_item_id, c.guest_id, c.verification_details, c.status,
                    c.reviewed_by, c.review_notes, c.reviewed_at, c.created_at, c.updated_at,
+                   c.certificate_code, c.certificate_issued_at,
                    lr.report_code, lr.item_name as lost_item_name, lr.description as lost_description,
                    lr.is_anonymous, lr.contact_information,
                    fi.item_code, fi.item_name as found_item_name, fi.description as found_description,
@@ -246,15 +248,27 @@ def review_claim(claim_id: str):
         return_method = "shipping"
     elif initial_status == "ready_for_collection" and data.get("return_method") is None:
         return_method = "pickup"
+    # Surat Tanda Kehilangan: kode verifikasi unik dibuat saat klaim disetujui.
+    cert_code = generate_unique_certificate_code() if decision == "approved" else None
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """update public.claims set status = %s, reviewed_by = %s, review_notes = %s, reviewed_at = now()
-                   where id = %s returning *""",
-                (decision, g.user["id"], review_notes, claim_id),
-            )
+            if decision == "approved":
+                cur.execute(
+                    """update public.claims set status = %s, reviewed_by = %s, review_notes = %s, reviewed_at = now(),
+                              certificate_code = coalesce(certificate_code, %s),
+                              certificate_issued_at = coalesce(certificate_issued_at, now())
+                       where id = %s returning *""",
+                    (decision, g.user["id"], review_notes, cert_code, claim_id),
+                )
+            else:
+                cur.execute(
+                    """update public.claims set status = %s, reviewed_by = %s, review_notes = %s, reviewed_at = now()
+                       where id = %s returning *""",
+                    (decision, g.user["id"], review_notes, claim_id),
+                )
             updated = row(cur.fetchone())
             if decision == "approved":
+                cert_code = (updated or {}).get("certificate_code") or cert_code
                 cur.execute("update public.lost_reports set status = 'resolved' where id = %s", (claim["lost_report_id"],))
                 cur.execute("update public.found_items set status = 'approved' where id = %s", (claim["found_item_id"],))
                 cur.execute("select id from public.return_records where claim_id = %s", (claim_id,))
@@ -270,7 +284,7 @@ def review_claim(claim_id: str):
                         cur,
                         claim["guest_id"],
                         "Claim approved",
-                        f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui.",
+                        f"Klaim Anda untuk {found['item_name']} ({found['item_code']}) disetujui. Surat Tanda Kehilangan {cert_code} telah diterbitkan — tunjukkan surat/kode ini ke resepsionis saat mengambil barang.",
                         "claim_approved",
                         claim["lost_report_id"],
                     )
@@ -279,7 +293,7 @@ def review_claim(claim_id: str):
                             cur,
                             claim["guest_id"],
                             "Item ready for collection",
-                            f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found.get('storage_location') or 'penerimaan properti'}. Tunjukkan kode laporan Anda.",
+                            f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found.get('storage_location') or 'penerimaan properti'}. Tunjukkan Surat Tanda Kehilangan {cert_code} kepada resepsionis.",
                             "return_ready_for_collection",
                             claim["lost_report_id"],
                         )
@@ -317,5 +331,21 @@ def review_claim(claim_id: str):
                         "claim_rejected",
                         claim["lost_report_id"],
                     )
-            add_audit(cur, g.user["id"], "review_claim", "claims", claim_id, {"decision": decision, "return_method": return_method if decision == "approved" else None, "initial_return_status": initial_status if decision == "approved" else None})
-    return {"item": _claim_detail(claim_id, g.token)}
+            add_audit(cur, g.user["id"], "review_claim", "claims", claim_id, {"decision": decision, "return_method": return_method if decision == "approved" else None, "initial_return_status": initial_status if decision == "approved" else None, "certificate_code": cert_code if decision == "approved" else None})
+    # Kirim Surat Tanda Kehilangan ke email tamu setelah transaksi tersimpan (kegagalan email tidak membatalkan approval).
+    certificate_email = send_claim_certificate(claim_id) if decision == "approved" else None
+    return {"item": _claim_detail(claim_id, g.token), "certificate_email": certificate_email}
+
+
+@bp.post("/<claim_id>/certificate/email")
+@require_roles("admin", "global_manager")
+def email_claim_certificate(claim_id: str):
+    """Kirim ulang Surat Tanda Kehilangan (kode + surat) ke email tamu."""
+    claim = _get_claim(claim_id)
+    found = fetch_one("select property_id from public.found_items where id = %s", (claim["found_item_id"],))
+    if not _can_admin_claim(claim, str(found["property_id"]), g.user):
+        raise forbidden("Klaim ini bukan untuk barang pada properti yang ditugaskan kepada Anda")
+    if str(claim["status"]) != "approved" or not claim.get("certificate_code"):
+        raise conflict("Surat Tanda Kehilangan hanya tersedia untuk klaim yang sudah disetujui")
+    certificate_email = send_claim_certificate(claim_id)
+    return {"certificate_email": certificate_email, "item": _claim_detail(claim_id, g.token)}

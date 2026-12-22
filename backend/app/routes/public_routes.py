@@ -303,6 +303,7 @@ def track_report(token: str):
 
     claims = fetch_all(
         """select c.id, c.status, c.verification_details, c.review_notes, c.reviewed_at, c.created_at,
+                  c.certificate_code, c.certificate_issued_at,
                   fi.item_code, fi.item_name as found_item_name,
                   rr.return_status, rr.return_method, rr.tracking_number, rr.notes as return_notes,
                   rr.returned_at, rr.updated_at as return_updated_at
@@ -313,12 +314,27 @@ def track_report(token: str):
            order by c.created_at desc""",
         (report_id,),
     )
+    email_by_claim: dict[str, dict] = {}
+    claim_ids = [str(cl["id"]) for cl in claims]
+    if claim_ids:
+        outbox = fetch_all(
+            """select distinct on (claim_id) claim_id, status, to_email, sent_at
+               from public.email_outbox
+               where template = 'claim_certificate' and claim_id = any(%s::uuid[])
+               order by claim_id, created_at desc""",
+            (claim_ids,),
+        )
+        email_by_claim = {str(r["claim_id"]): r for r in outbox}
     for cl in claims:
         cl["status"] = str(cl["status"])
         if cl.get("return_status") is not None:
             cl["return_status"] = str(cl["return_status"])
         if cl.get("return_method") is not None:
             cl["return_method"] = str(cl["return_method"])
+        mail = email_by_claim.get(str(cl["id"]))
+        cl["certificate_email_status"] = str(mail["status"]) if mail else None
+        cl["certificate_email_to"] = (mail.get("to_email") if mail else None) or None
+        cl["certificate_emailed_at"] = mail.get("sent_at") if mail else None
 
     return {"report": report_view, "matches": matches, "claims": claims}
 

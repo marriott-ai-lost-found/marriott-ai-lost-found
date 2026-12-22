@@ -50,7 +50,7 @@ def _get_return(return_id: str) -> dict:
 def _detail(return_id: str, token: str) -> dict | None:
     d = fetch_one(
         """select rr.*, c.status as claim_status, c.guest_id, c.lost_report_id, c.found_item_id,
-                  c.verification_details, c.review_notes, c.reviewed_at,
+                  c.verification_details, c.review_notes, c.reviewed_at, c.certificate_code, c.certificate_issued_at,
                   lr.report_code, lr.item_name as lost_item_name, lr.status as lost_report_status,
                   lr.is_anonymous, lr.contact_information,
                   fi.item_code, fi.item_name as found_item_name, fi.image_url as found_image_path, fi.status as found_item_status,
@@ -100,8 +100,8 @@ def list_returns():
         params.append(status)
     search = (request.args.get("search") or "").strip()
     if search:
-        where.append("(lr.report_code ilike %s or fi.item_code ilike %s or fi.item_name ilike %s or coalesce(rr.tracking_number,'') ilike %s)")
-        params.extend([f"%{search}%"] * 4)
+        where.append("(lr.report_code ilike %s or fi.item_code ilike %s or fi.item_name ilike %s or coalesce(rr.tracking_number,'') ilike %s or coalesce(c.certificate_code,'') ilike %s)")
+        params.extend([f"%{search}%"] * 5)
     page = parse_int(request.args, "page", 1, 1, 100000)
     per_page = parse_int(request.args, "per_page", 10, 1, 100)
     base = """from public.return_records rr
@@ -114,7 +114,7 @@ def list_returns():
     items = fetch_all(
         f"""select rr.id, rr.claim_id, rr.return_method, rr.return_status, rr.tracking_number, rr.notes,
                    rr.processed_by, rr.returned_at, rr.created_at, rr.updated_at,
-                   c.guest_id, c.lost_report_id, c.found_item_id, c.status as claim_status,
+                   c.guest_id, c.lost_report_id, c.found_item_id, c.status as claim_status, c.certificate_code,
                    lr.report_code, lr.item_name as lost_item_name, lr.status as lost_report_status,
                    lr.is_anonymous, lr.contact_information,
                    fi.item_code, fi.item_name as found_item_name, fi.image_url as found_image_path,
@@ -200,6 +200,8 @@ def update_return(return_id: str):
             if new_status == "ready_for_collection":
                 title = "Item ready for collection"
                 msg = f"Barang {found['item_name']} ({found['item_code']}) siap diambil di {found['storage_location'] or 'penerimaan properti'}."
+                if claim.get("certificate_code"):
+                    msg += f" Tunjukkan Surat Tanda Kehilangan {claim['certificate_code']} kepada resepsionis."
             elif new_status == "returned_to_guest":
                 title = "Item returned"
                 msg = f"Barang {found['item_name']} ({found['item_code']}) telah dikembalikan kepada Anda."
