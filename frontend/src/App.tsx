@@ -30,11 +30,11 @@ function ScrollToTop() {
 
 function NotFound() {
   return (
-    <div className="page-aurora flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-gold-400 shadow-lifted"><Compass className="h-7 w-7" /></div>
-      <p className="mt-6 font-display text-5xl font-semibold text-navy-900">404</p>
-      <h1 className="mt-2 text-lg font-semibold text-navy-900">Halaman tidak ditemukan</h1>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">Halaman yang Anda cari tidak tersedia atau Anda tidak memiliki akses ke alamat tersebut.</p>
+    <div className="page-aurora flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1C1C1C] text-white"><Compass className="h-7 w-7" /></div>
+      <p className="mt-6 text-5xl font-bold tracking-[-0.02em] text-ink">404</p>
+      <h1 className="mt-2 text-lg font-bold text-ink">Halaman tidak ditemukan</h1>
+      <p className="mt-1 max-w-sm text-sm text-[#707070]">Halaman yang Anda cari tidak tersedia atau Anda tidak memiliki akses ke alamat tersebut.</p>
       <Link to="/" className="mt-6"><Button>Back to home</Button></Link>
     </div>
   );

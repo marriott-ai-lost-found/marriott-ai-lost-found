@@ -13,15 +13,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
 }
 
+// Gaya tombol resmi Marriott: pil (radius 52px), CTA utama hitam pekat #1C1C1C,
+// sekunder outline hitam, tanpa gradien/shadow. Varian "gold" disamakan dengan primary.
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-gradient-to-b from-navy-800 to-navy-900 text-white hover:from-navy-700 hover:to-navy-900 shadow-sm btn-glow-navy disabled:from-navy-300 disabled:to-navy-300 disabled:shadow-none',
-  gold: 'bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 bg-[length:200%_100%] bg-left text-navy-950 hover:bg-right shadow-sm btn-glow-gold font-semibold disabled:from-gold-200 disabled:via-gold-200 disabled:to-gold-200 disabled:shadow-none',
-  outline: 'border border-slate-300 bg-white text-navy-900 hover:bg-slate-50 hover:border-gold-400',
-  ghost: 'text-navy-800 hover:bg-navy-50',
-  danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm disabled:bg-red-300',
-  subtle: 'bg-navy-50 text-navy-900 hover:bg-navy-100',
+  primary: 'bg-[#1C1C1C] text-white hover:bg-black/85 disabled:bg-[#C4C4C4]',
+  gold: 'bg-[#1C1C1C] text-white hover:bg-black/85 disabled:bg-[#C4C4C4]',
+  outline: 'border border-[#1C1C1C] bg-transparent text-ink hover:bg-[#1C1C1C] hover:text-white disabled:opacity-50',
+  ghost: 'text-ink hover:underline underline-offset-4',
+  danger: 'bg-[#D0021B] text-white hover:bg-[#B00217] disabled:bg-[#E59AA5]',
+  subtle: 'bg-[#EEEEEE] text-ink hover:bg-[#E2E2E2] disabled:opacity-50',
 };
-const buttonSizes = { sm: 'h-8 px-3 text-xs gap-1.5', md: 'h-10 px-4 text-sm gap-2', lg: 'h-12 px-6 text-sm gap-2' };
+const buttonSizes = { sm: 'h-9 px-4 text-xs gap-1.5', md: 'h-11 px-5 text-sm gap-2', lg: 'h-[52px] px-6 text-base gap-2' };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'md', loading, icon, className, children, disabled, type = 'button', ...rest },
@@ -33,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-xl font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-full font-bold tracking-[0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed',
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -107,7 +109,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-shimmer rounded-lg', className)} />;
+  return <div className={cn('animate-pulse rounded-lg bg-[#EEEEEE]', className)} />;
 }
 
 export function CardSkeleton({ rows = 3 }: { rows?: number }) {
@@ -129,10 +131,10 @@ export function CardSkeleton({ rows = 3 }: { rows?: number }) {
 
 export function CardHeader({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4', className)}>
+    <div className={cn('flex flex-wrap items-start justify-between gap-3 border-b border-[#EEEEEE] px-5 py-4', className)}>
       <div>
-        <h3 className="text-base font-semibold text-navy-900">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+        <h3 className="text-base font-bold text-ink">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-sm text-[#707070]">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -141,18 +143,18 @@ export function CardHeader({ title, subtitle, action, className }: { title: Reac
 
 /* --------------------------------- Badge ----------------------------------- */
 const badgeTones: Record<BadgeTone, string> = {
-  navy: 'bg-navy-50 text-navy-800 ring-navy-200',
-  gold: 'bg-gold-50 text-gold-800 ring-gold-300',
-  green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  red: 'bg-red-50 text-red-700 ring-red-200',
-  slate: 'bg-slate-100 text-slate-600 ring-slate-200',
-  blue: 'bg-sky-50 text-sky-700 ring-sky-200',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+  navy: 'bg-[#F2F2F2] text-[#1C1C1C] ring-[#DCDCDC]',
+  gold: 'bg-[#FFF1EC] text-[#B84A2B] ring-[#FFCDBD]',
+  green: 'bg-[#EAF6EF] text-[#1F6B44] ring-[#BFE3CD]',
+  red: 'bg-[#FDECEC] text-[#A0101F] ring-[#F5C2C7]',
+  slate: 'bg-[#F5F5F5] text-[#555555] ring-[#E3E3E3]',
+  blue: 'bg-[#EEF3FB] text-[#1D4F91] ring-[#C9D9F0]',
+  amber: 'bg-[#FFF5E8] text-[#8A5210] ring-[#F3D7AD]',
 };
 
 export function Badge({ tone = 'slate', children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset', badgeTones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[11px] font-bold tracking-[0.02em] ring-1 ring-inset', badgeTones[tone], className)}>
       {children}
     </span>
   );
@@ -196,25 +198,25 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-navy-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className={cn('max-h-[92vh] w-full overflow-hidden rounded-t-2xl bg-white shadow-lifted outline-none animate-fade-in sm:rounded-2xl', modalSizes[size])}
+        className={cn('max-h-[92vh] w-full overflow-hidden rounded-t-2xl bg-white shadow-[0_24px_64px_rgba(28,28,28,0.24)] outline-none animate-fade-in sm:rounded-2xl', modalSizes[size])}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#EEEEEE] px-5 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-navy-900">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <h2 className="text-lg font-bold text-ink">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-[#707070]">{subtitle}</p>}
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup dialog">
+          <button onClick={onClose} className="-mr-1 rounded-full p-2 text-[#707070] transition-colors hover:bg-[#F2F2F2] hover:text-ink" aria-label="Tutup dialog">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="max-h-[calc(92vh-9rem)] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3.5">{footer}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-[#EEEEEE] bg-[#FAFAFA] px-5 py-3.5">{footer}</div>}
       </div>
     </div>
   );
@@ -222,7 +224,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 
 /* ------------------------------ States & misc ------------------------------ */
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn('h-5 w-5 animate-spin text-navy-600', className)} />;
+  return <Loader2 className={cn('h-5 w-5 animate-spin text-ink', className)} />;
 }
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
@@ -244,7 +246,7 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
 
 export function LoadingBlock({ label = 'Memuat data...' }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-14 text-slate-500">
+    <div className="flex flex-col items-center justify-center gap-3 py-14 text-[#707070]">
       <Spinner className="h-6 w-6" />
       <p className="text-sm">{label}</p>
     </div>
@@ -254,9 +256,9 @@ export function LoadingBlock({ label = 'Memuat data...' }: { label?: string }) {
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-50 text-navy-500">{icon ?? <Inbox className="h-6 w-6" />}</div>
-      <h3 className="text-base font-semibold text-navy-900">{title}</h3>
-      {description && <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>}
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EEEEEE] text-ink">{icon ?? <Inbox className="h-6 w-6" />}</div>
+      <h3 className="text-base font-bold text-ink">{title}</h3>
+      {description && <p className="mt-1 max-w-md text-sm text-[#707070]">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -265,12 +267,12 @@ export function EmptyState({ title, description, action, icon }: { title: string
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center" role="alert">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FDECEC] text-[#A0101F]">
         <AlertTriangle className="h-6 w-6" />
       </div>
       <div>
-        <h3 className="text-base font-semibold text-navy-900">Terjadi kesalahan</h3>
-        <p className="mt-1 max-w-md text-sm text-slate-500">{message}</p>
+        <h3 className="text-base font-bold text-ink">Terjadi kesalahan</h3>
+        <p className="mt-1 max-w-md text-sm text-[#707070]">{message}</p>
       </div>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
@@ -287,19 +289,19 @@ export function Pagination({ page, perPage, total, onChange }: { page: number; p
   const from = (page - 1) * perPage + 1;
   const to = Math.min(total, page * perPage);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm text-slate-500">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEEEE] px-5 py-3 text-sm text-[#707070]">
       <span>
-        Menampilkan <span className="font-medium text-navy-900">{from}</span>–<span className="font-medium text-navy-900">{to}</span> dari{' '}
-        <span className="font-medium text-navy-900">{total}</span> data
+        Menampilkan <span className="font-bold text-ink">{from}</span>–<span className="font-bold text-ink">{to}</span> dari{' '}
+        <span className="font-bold text-ink">{total}</span> data
       </span>
       <div className="flex items-center gap-1">
-        <button onClick={() => onChange(page - 1)} disabled={page <= 1} className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 disabled:opacity-40" aria-label="Halaman sebelumnya">
+        <button onClick={() => onChange(page - 1)} disabled={page <= 1} className="rounded-full p-2 text-ink transition-colors hover:bg-[#F2F2F2] disabled:opacity-40" aria-label="Halaman sebelumnya">
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="px-2 text-xs font-medium text-slate-600">
+        <span className="px-2 text-xs font-semibold text-[#555]">
           {page} / {pages}
         </span>
-        <button onClick={() => onChange(page + 1)} disabled={page >= pages} className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 disabled:opacity-40" aria-label="Halaman berikutnya">
+        <button onClick={() => onChange(page + 1)} disabled={page >= pages} className="rounded-full p-2 text-ink transition-colors hover:bg-[#F2F2F2] disabled:opacity-40" aria-label="Halaman berikutnya">
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
@@ -307,32 +309,16 @@ export function Pagination({ page, perPage, total, onChange }: { page: number; p
   );
 }
 
-export function StatCard({ label, value, icon, hint, tone = 'navy' }: { label: string; value: ReactNode; icon?: ReactNode; hint?: string; tone?: 'navy' | 'gold' | 'green' | 'amber' | 'red' }) {
-  const tones: Record<string, string> = {
-    navy: 'from-navy-800 to-navy-600 text-white shadow-navy-900/20',
-    gold: 'from-gold-500 to-gold-300 text-navy-950 shadow-gold-500/30',
-    green: 'from-emerald-600 to-emerald-400 text-white shadow-emerald-600/20',
-    amber: 'from-amber-500 to-amber-300 text-navy-950 shadow-amber-500/25',
-    red: 'from-red-600 to-red-400 text-white shadow-red-600/20',
-  };
-  const bars: Record<string, string> = {
-    navy: 'from-navy-800 to-navy-300',
-    gold: 'from-gold-500 to-gold-200',
-    green: 'from-emerald-600 to-emerald-200',
-    amber: 'from-amber-500 to-amber-200',
-    red: 'from-red-600 to-red-200',
-  };
+export function StatCard({ label, value, icon, hint }: { label: string; value: ReactNode; icon?: ReactNode; hint?: string; tone?: 'navy' | 'gold' | 'green' | 'amber' | 'red' }) {
   return (
-    <div className="card-base group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lifted sm:p-5">
-      <div className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80', bars[tone])} />
-      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gold-100/40 blur-2xl transition group-hover:bg-gold-200/60" />
-      <div className="relative flex items-start justify-between gap-3">
+    <div className="card-base p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</p>
-          <p className="mt-1.5 font-display text-[28px] font-semibold leading-none tabular-nums text-navy-900">{value}</p>
-          {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
+          <p className="truncate text-[11px] font-bold uppercase tracking-[1.2px] text-[#707070]">{label}</p>
+          <p className="mt-2 text-[30px] font-bold leading-none tracking-[-0.01em] tabular-nums text-ink">{value}</p>
+          {hint && <p className="mt-2 text-xs text-[#707070]">{hint}</p>}
         </div>
-        {icon && <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition group-hover:scale-105', tones[tone])}>{icon}</div>}
+        {icon && <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2F2F2] text-ink">{icon}</div>}
       </div>
     </div>
   );
@@ -340,14 +326,14 @@ export function StatCard({ label, value, icon, hint, tone = 'navy' }: { label: s
 
 export function ScoreBar({ label, value, tone = 'navy' }: { label: string; value: number | null | undefined; tone?: 'navy' | 'gold' | 'green' }) {
   const pct = value === null || value === undefined ? 0 : Math.max(0, Math.min(100, Number(value)));
-  const bars: Record<string, string> = { navy: 'bg-navy-700', gold: 'bg-gold-500', green: 'bg-emerald-500' };
+  const bars: Record<string, string> = { navy: 'bg-[#1C1C1C]', gold: 'bg-[#FF8D6B]', green: 'bg-[#1F8A55]' };
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="font-medium text-slate-600">{label}</span>
-        <span className="font-semibold tabular-nums text-navy-900">{value === null || value === undefined ? '—' : `${pct.toFixed(1)}%`}</span>
+        <span className="font-medium text-[#555]">{label}</span>
+        <span className="font-bold tabular-nums text-ink">{value === null || value === undefined ? '—' : `${pct.toFixed(1)}%`}</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EEEEEE]" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
         <div className={cn('h-full rounded-full transition-all duration-500', bars[tone])} style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -394,8 +380,8 @@ export function ImageUpload({ file, onChange, existingUrl, required, error, maxM
           handlePick(e.dataTransfer.files?.[0] ?? null);
         }}
         className={cn(
-          'relative flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-slate-50/60 p-4 text-center transition hover:border-navy-400 hover:bg-navy-50/40',
-          error ? 'border-red-300' : 'border-slate-300',
+          'relative flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed bg-[#FAFAFA] p-4 text-center transition-colors hover:border-[#1C1C1C] hover:bg-[#F5F5F5]',
+          error ? 'border-[#E59AA5]' : 'border-[#C4C4C4]',
         )}
         onClick={() => inputRef.current?.click()}
         role="button"
@@ -404,12 +390,12 @@ export function ImageUpload({ file, onChange, existingUrl, required, error, maxM
         aria-label="Pilih gambar untuk diunggah"
       >
         {preview ? (
-          <img src={preview} alt="Pratinjau gambar" className="max-h-44 rounded-lg object-contain shadow-sm" />
+          <img src={preview} alt="Pratinjau gambar" className="max-h-44 rounded-xl object-contain" />
         ) : (
           <>
-            <ImagePlus className="mb-2 h-7 w-7 text-navy-400" />
-            <p className="text-sm font-medium text-navy-900">Klik atau seret gambar ke sini</p>
-            <p className="mt-1 text-xs text-slate-500">JPEG, PNG, atau WEBP — maksimal {maxMb} MB</p>
+            <ImagePlus className="mb-2 h-7 w-7 text-[#707070]" />
+            <p className="text-sm font-bold text-ink">Klik atau seret gambar ke sini</p>
+            <p className="mt-1 text-xs text-[#707070]">JPEG, PNG, atau WEBP · maksimal {maxMb} MB</p>
           </>
         )}
         <input
@@ -446,11 +432,11 @@ export function ImageUpload({ file, onChange, existingUrl, required, error, maxM
 
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: string; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {eyebrow && <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700">{eyebrow}</p>}
-        <h1 className="font-display text-2xl font-semibold text-navy-900 sm:text-[30px]">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">{subtitle}</p>}
+        {eyebrow && <p className="mb-1.5 text-[12px] font-medium uppercase tracking-[1.296px] text-[#707070]">{eyebrow}</p>}
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[32px]">{title}</h1>
+        {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#707070]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -459,9 +445,9 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: strin
 
 export function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-4">
-      <dt className="w-44 shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="min-w-0 flex-1 break-words text-sm text-navy-900">{children}</dd>
+    <div className="flex flex-col gap-0.5 border-b border-[#F2F2F2] py-2.5 last:border-b-0 sm:flex-row sm:gap-4">
+      <dt className="w-44 shrink-0 text-[11px] font-bold uppercase tracking-[1.1px] text-[#707070]">{label}</dt>
+      <dd className="min-w-0 flex-1 break-words text-sm font-medium text-ink">{children}</dd>
     </div>
   );
 }

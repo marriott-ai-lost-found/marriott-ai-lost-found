@@ -105,14 +105,14 @@ export default function ClaimsPage() {
         subtitle="Tinjau detail identifikasi dari tamu, lalu setujui atau tolak klaim. Keputusan tercatat beserta reviewer dan waktunya."
       />
       {lastApproved && (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-gold-50/60 p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#BFE3CD] bg-[#EAF6EF] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-400 text-white shadow-lg shadow-emerald-500/25">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1F8A55] text-white">
               <Check className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-navy-900">Klaim {lastApproved.item} disetujui — lanjutkan pengembalian</p>
-              <p className="mt-0.5 text-xs text-slate-600">Langkah terakhir: atur metode pengambilan/pengiriman hingga barang diterima {lastApproved.guest}. Kasus otomatis ditutup setelah barang diserahkan.</p>
+              <p className="text-sm font-bold text-ink">Klaim {lastApproved.item} disetujui, lanjutkan pengembalian</p>
+              <p className="mt-0.5 text-xs text-[#4B6B5A]">Langkah terakhir: atur metode pengambilan/pengiriman hingga barang diterima {lastApproved.guest}. Kasus otomatis ditutup setelah barang diserahkan.</p>
             </div>
           </div>
           <div className="flex shrink-0 gap-2">

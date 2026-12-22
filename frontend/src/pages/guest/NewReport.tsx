@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BrainCircuit, Camera, Check, CheckCircle2, Info,
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, ApiError } from '../../lib/api';
+import { compressImageForUpload } from '../../lib/image';
 import { CATEGORIES, cn, formatDate } from '../../lib/format';
 import type { FoundCatalogItem, LostReport, Property } from '../../types';
 import { Button, Card, CardHeader, Field, ImageUpload, Input, Select, Textarea } from '../../components/ui';
@@ -156,7 +157,7 @@ export default function NewReport() {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => v && fd.append(k, v));
       fd.append('contact_information', JSON.stringify({ email: form.contact_email || user?.email, phone: form.contact_phone || undefined }));
-      if (file) fd.append('image', file);
+      if (file) fd.append('image', await compressImageForUpload(file));
       const created = await api.post<{ item: LostReport }>('/lost-reports', fd);
       toast.push(`Laporan ${created.item.report_code} berhasil dikirim.`, 'success');
       setStage('matching');
@@ -223,24 +224,24 @@ export default function NewReport() {
                     key={s.id}
                     type="button"
                     onClick={() => { if (s.id < step) { setErrors({}); setStep(s.id); } }}
-                    className={cn('relative flex items-center gap-3 px-3 py-4 text-left transition sm:px-5', s.id < step && 'cursor-pointer hover:bg-slate-50', s.id > step && 'cursor-default', active && 'bg-gradient-to-b from-gold-50/80 to-white')}
+                    className={cn('relative flex items-center gap-3 px-3 py-4 text-left transition sm:px-5', s.id < step && 'cursor-pointer hover:bg-[#FAFAFA]', s.id > step && 'cursor-default', active && 'bg-[#FAFAFA]')}
                     aria-current={active ? 'step' : undefined}
                   >
-                    <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold transition', done ? 'bg-emerald-600 text-white' : active ? 'bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 shadow-md shadow-gold-500/30' : 'bg-slate-100 text-slate-400')}>
+                    <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition', done ? 'bg-[#1C1C1C] text-white' : active ? 'bg-[#1C1C1C] text-white' : 'bg-[#EEEEEE] text-[#8A8A8A]')}>
                       {done ? <Check className="h-4 w-4" /> : s.icon}
                     </span>
                     <span className="min-w-0">
-                      <span className={cn('block truncate text-[11px] font-semibold uppercase tracking-wide', active ? 'text-gold-700' : 'text-slate-400')}>Step {s.id}</span>
-                      <span className={cn('block truncate text-sm font-semibold', active || done ? 'text-navy-900' : 'text-slate-400')}>{s.title}</span>
-                      <span className="hidden text-[11px] text-slate-400 sm:block">{s.hint}</span>
+                      <span className={cn('block truncate text-[10px] font-bold uppercase tracking-[1.2px]', active ? 'text-[#C95A3A]' : 'text-[#9A9A9A]')}>Step {s.id}</span>
+                      <span className={cn('block truncate text-sm font-bold', active || done ? 'text-ink' : 'text-[#8A8A8A]')}>{s.title}</span>
+                      <span className="hidden text-[11px] text-[#8A8A8A] sm:block">{s.hint}</span>
                     </span>
-                    {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-gold-400 to-gold-600" />}
+                    {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#1C1C1C]" />}
                   </button>
                 );
               })}
             </div>
-            <div className="h-1 w-full bg-slate-100">
-              <div className="h-full rounded-r-full bg-gradient-to-r from-navy-800 via-gold-500 to-gold-400 transition-all duration-500" style={{ width: `${Math.max(8, progress)}%` }} />
+            <div className="h-1 w-full bg-[#EEEEEE]">
+              <div className="h-full rounded-r-full bg-[#1C1C1C] transition-all duration-500" style={{ width: `${Math.max(8, progress)}%` }} />
             </div>
           </Card>
 
@@ -250,8 +251,8 @@ export default function NewReport() {
               <CardHeader title="Item details" subtitle="Ceritakan barang yang hilang — bahasa Indonesia atau English sama-sama didukung." />
               <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
                 {fromFound && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-white to-gold-50/60 p-3.5 text-xs leading-relaxed text-navy-800 sm:col-span-2">
-                    <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600" />
+                  <div className="flex items-start gap-2.5 rounded-[14px] border border-[#FFD0C2] bg-[#FFF5F1] p-3.5 text-xs leading-relaxed text-ink sm:col-span-2">
+                    <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C95A3A]" />
                     <p>
                       Detail di bawah diisi otomatis dari barang temuan <span className="font-mono font-semibold">{fromFound.code}</span> — <span className="font-semibold">{fromFound.name}</span>. Periksa kebenarannya, lengkapi tanggal &amp; lokasi kehilangan Anda, lalu kirim agar AI mencocokkan dan petugas memverifikasi klaim.
                     </p>
@@ -385,8 +386,8 @@ export default function NewReport() {
               {preview || (selectedProperty ? <img src="/images/hero-lobby.jpg" alt="" className="h-full w-full object-cover opacity-60" /> : <img src="/images/hero-lobby.jpg" alt="" className="h-full w-full object-cover opacity-60" />)}
               <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">Live summary</p>
-                <p className="mt-0.5 truncate font-display text-lg font-semibold">{form.item_name || 'Your lost item'}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[1.3px] text-white/80">Live summary</p>
+                <p className="mt-0.5 truncate text-[18px] font-bold">{form.item_name || 'Your lost item'}</p>
               </div>
             </div>
             <dl className="space-y-2.5 p-4 text-sm">
@@ -397,22 +398,22 @@ export default function NewReport() {
             </dl>
           </Card>
 
-          <Card className="overflow-hidden border-gold-200/70 bg-gradient-to-b from-gold-50/70 to-white">
+          <Card className="overflow-hidden border-[#FFDDD1] bg-[#FFF9F6]">
             <div className="p-5">
-              <div className="flex items-center gap-2 text-navy-900">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950"><Sparkles className="h-4 w-4" /></span>
+              <div className="flex items-center gap-2 text-ink">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF8D6B] text-ink"><Sparkles className="h-4 w-4" /></span>
                 <div>
-                  <p className="font-semibold">What happens next</p>
-                  <p className="text-[11px] text-slate-500">Otomatis setelah laporan dikirim</p>
+                  <p className="font-bold">What happens next</p>
+                  <p className="text-[11px] text-[#707070]">Otomatis setelah laporan dikirim</p>
                 </div>
               </div>
               <ol className="mt-4 space-y-3.5">
                 {AI_PIPELINE.map((p, i) => (
                   <li key={p.title} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-navy-700 ring-1 ring-slate-200">{p.icon}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-[#E3E3E3]">{p.icon}</span>
                     <div>
-                      <p className="text-sm font-medium text-navy-900">{i + 1}. {p.title}</p>
-                      <p className="text-xs leading-relaxed text-slate-500">{p.text}</p>
+                      <p className="text-sm font-bold text-ink">{i + 1}. {p.title}</p>
+                      <p className="text-xs leading-relaxed text-[#707070]">{p.text}</p>
                     </div>
                   </li>
                 ))}

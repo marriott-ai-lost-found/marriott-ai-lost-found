@@ -12,7 +12,6 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
   User as UserIcon,
   UserRound,
   Users,
@@ -20,7 +19,6 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../../components/ProtectedRoute';
 import { Button, Field, Input } from '../../components/ui';
-import { Particles } from '../../components/Futuristic';
 import BrandLogo from '../../components/BrandLogo';
 import { cn } from '../../lib/format';
 
@@ -39,75 +37,54 @@ const DEMO_ACCOUNTS = [
 
 function AuthShell({ children, heading, subheading }: { children: React.ReactNode; heading: string; subheading: string }) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-navy-950 text-white">
-      <img src="/images/hero-lobby.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover animate-kenburns" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
-      <div className="absolute inset-0 hero-shade" />
-      <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/25 to-navy-950/70" />
-      <div className="pointer-events-none absolute inset-0 hud-grid-dark opacity-45" />
-      <div className="aurora-blob aurora-gold -right-24 -top-24 h-96 w-96 opacity-60" />
-      <div className="aurora-blob aurora-cyan -bottom-32 -left-24 h-96 w-96 opacity-45" style={{ animationDelay: '-7s' }} />
-      <div className="orbit-ring right-[6%] top-[14%] hidden h-64 w-64 lg:block" />
-      <div className="orbit-ring reverse right-[10%] top-[20%] hidden h-40 w-40 lg:block" />
-      <div className="pointer-events-none absolute inset-0 sweep-host opacity-40" />
-      <Particles count={12} />
-
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-6">
-        <header className="flex items-center justify-between">
+    <div className="flex min-h-screen flex-col bg-white text-ink">
+      <header className="border-b border-[#EEEEEE] bg-white">
+        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
           <Link to="/" className="flex items-center" aria-label="Marriott Bonvoy — ke beranda">
-            <BrandLogo variant="light" size="md" tagline="Lost & Found AI" />
+            <BrandLogo variant="dark" size="md" tagline="Lost & Found AI" />
           </Link>
-          <Link to="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur transition hover:bg-white/20">
+          <Link to="/" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#1C1C1C] px-4 text-xs font-bold text-ink transition-colors hover:bg-[#1C1C1C] hover:text-white">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to home
           </Link>
-        </header>
+        </div>
+      </header>
 
-        <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-10">
-          <div className="hidden lg:block">
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-200 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5" /> Luxury hospitality · AI matching
+      <main className="mx-auto grid w-full max-w-[1280px] flex-1 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="relative hidden overflow-hidden bg-[#1C1C1C] text-white lg:block">
+          <img src="/images/hero-lobby.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+          <div className="absolute inset-0 bg-[rgba(28,28,28,0.58)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+          <div className="relative flex h-full flex-col justify-end p-12 xl:p-16">
+            <p className="text-[12px] font-bold uppercase tracking-[1.5px] text-white/85">Luxury hospitality · AI matching</p>
+            <h2 className="mt-4 max-w-xl text-[40px] font-bold leading-[1.08] tracking-[-0.02em] xl:text-[46px]">Reunite guests with what matters most.</h2>
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/85">
+              An intelligent lost &amp; found workspace for Marriott properties, from the first report to the final handover.
             </p>
-            <h2 className="mt-6 max-w-xl font-display text-5xl font-semibold leading-[1.08] tracking-tight xl:text-[54px]">
-              Reunite guests with what matters <span className="gradient-anim-text italic text-glow-gold">most.</span>
-            </h2>
-            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-navy-100">
-              An intelligent lost &amp; found workspace for Marriott properties — from the first report to the final handover.
-            </p>
-            <div className="mt-9 space-y-4">
+            <ul className="mt-9 max-w-md space-y-4">
               {FEATURES.map((f) => (
-                <div key={f.title} className="flex max-w-md items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.07] p-3.5 backdrop-blur-md">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950">{f.icon}</div>
+                <li key={f.title} className="flex items-start gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 text-[#FFB59F]">{f.icon}</span>
                   <div>
-                    <p className="text-sm font-semibold text-white">{f.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-navy-100/85">{f.text}</p>
+                    <p className="text-sm font-bold text-white">{f.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-white/75">{f.text}</p>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
-            <div className="mt-8 flex gap-3">
-              {['/images/hero-resort.jpg', '/images/hero-suite.jpg', '/images/hero-hotel-night.jpg', '/images/hero-lobby.jpg'].map((src, i) => (
-                <div key={src} className={cn('h-20 w-20 overflow-hidden rounded-2xl border-2 border-white/20 shadow-lifted', i === 1 && 'h-24 w-24 -translate-y-2')}>
-                  <img src={src} alt="" className="h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).parentElement!.style.display = 'none')} />
-                </div>
-              ))}
-            </div>
+            </ul>
           </div>
+        </section>
 
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="pointer-events-none absolute -inset-3 -z-10 rounded-[32px] bg-gradient-to-br from-gold-400/25 via-cyan-400/15 to-transparent blur-2xl" />
-            <div className="glass-card holo-frame relative p-6 text-ink sm:p-8">
-              <div className="mb-6 lg:hidden">
-                <BrandLogo variant="dark" size="sm" tagline="Lost & Found AI" className="items-start [&>span]:justify-start" />
-              </div>
-              <h1 className="font-display text-3xl font-semibold text-navy-900 sm:text-[34px]">{heading}</h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">{subheading}</p>
-              <div className="mt-7">{children}</div>
-            </div>
-            <p className="mt-4 text-center text-[11px] leading-relaxed text-navy-200/80">
+        <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
+          <div className="w-full max-w-[420px] animate-fade-in">
+            <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[36px]">{heading}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#707070]">{subheading}</p>
+            <div className="mt-8">{children}</div>
+            <p className="mt-6 text-center text-[11px] leading-relaxed text-[#8A8A8A]">
               Academic prototype for UAS AI dalam Bisnis. Independently developed, not an official Marriott International system.
             </p>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   );
 }
@@ -204,7 +181,7 @@ export function LoginPage() {
         </Field>
         <div className="flex items-center justify-between">
           <span />
-          <Link to="/forgot-password" className="text-sm font-medium text-navy-700 hover:text-gold-700 hover:underline">
+          <Link to="/forgot-password" className="text-sm font-semibold text-ink hover:underline underline-offset-4">
             Forgot password?
           </Link>
         </div>
@@ -213,30 +190,30 @@ export function LoginPage() {
         </Button>
         <p className="text-center text-sm text-slate-500">
           New guest?{' '}
-          <Link to="/register" className="font-semibold text-navy-800 hover:text-gold-700 hover:underline">
+          <Link to="/register" className="font-semibold text-ink hover:underline underline-offset-4">
             Create an account
           </Link>
         </p>
 
         <div className="pt-1">
-          <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" /> Demo accounts · one click <span className="h-px flex-1 bg-slate-200" />
+          <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[1.2px] text-[#8A8A8A]">
+            <span className="h-px flex-1 bg-[#E5E5E5]" /> Demo accounts · one click <span className="h-px flex-1 bg-[#E5E5E5]" />
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
             {DEMO_ACCOUNTS.map((d) => (
               <button
                 key={d.email}
                 type="button"
                 onClick={() => demoLogin(d.email)}
                 disabled={submitting || demoBusy !== null}
-                className="group flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-left text-xs font-medium text-navy-800 transition hover:border-gold-400 hover:bg-gold-50 disabled:opacity-60"
+                className="group flex items-center gap-2.5 rounded-[14px] border border-[#DCDCDC] bg-white px-3 py-2.5 text-left transition-colors hover:border-[#1C1C1C] hover:bg-[#FAFAFA] disabled:opacity-60"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition group-hover:bg-gold-500 group-hover:text-navy-950">
-                  {demoBusy === d.email ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-navy-700 border-t-transparent" /> : d.icon}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F2F2] text-ink">
+                  {demoBusy === d.email ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-ink border-t-transparent" /> : d.icon}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate">{d.label}</span>
-                  <span className="block truncate text-[10px] font-normal text-slate-400">password: Marriott#2026</span>
+                  <span className="block truncate text-[13px] font-bold text-ink">{d.label}</span>
+                  <span className="block truncate text-[10px] font-normal text-[#707070]">password: Marriott#2026</span>
                 </span>
               </button>
             ))}
@@ -283,9 +260,9 @@ export function RegisterPage() {
   return (
     <AuthShell heading="Create your guest account" subheading="Register to report lost items and track your claims.">
       {done ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-          <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-          <p className="mt-3 text-sm leading-relaxed text-emerald-900">{done}</p>
+        <div className="rounded-2xl border border-[#BFE3CD] bg-[#EAF6EF] p-6 text-center">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-[#1F8A55]" />
+          <p className="mt-3 text-sm leading-relaxed text-[#174A30]">{done}</p>
           <Link to="/login" className="mt-5 inline-flex">
             <Button variant="primary">Back to sign in</Button>
           </Link>
@@ -293,7 +270,7 @@ export function RegisterPage() {
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">
           {errors.form && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <div className="rounded-[14px] border border-[#F5C2C7] bg-[#FDF2F2] px-4 py-3 text-sm text-[#A0101F]" role="alert">
               {errors.form}
             </div>
           )}
@@ -333,7 +310,7 @@ export function RegisterPage() {
           <p className="text-center text-xs text-slate-500">Akun baru selalu terdaftar sebagai Guest. Role staf hanya diberikan oleh Global Manager.</p>
           <p className="text-center text-sm text-slate-500">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-navy-800 hover:text-gold-700 hover:underline">
+            <Link to="/login" className="font-semibold text-ink hover:underline underline-offset-4">
               Sign in
             </Link>
           </p>
@@ -371,10 +348,10 @@ export function ForgotPasswordPage() {
   return (
     <AuthShell heading="Reset your password" subheading="Kami akan mengirim tautan pemulihan ke email Anda.">
       {sent ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm leading-relaxed text-emerald-900">
+        <div className="rounded-2xl border border-[#BFE3CD] bg-[#EAF6EF] p-6 text-sm leading-relaxed text-[#174A30]">
           Jika email <span className="font-semibold">{email}</span> terdaftar, tautan reset password telah dikirim. Buka tautan tersebut untuk membuat password baru.
           <div className="mt-4">
-            <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-navy-800 hover:underline">
+            <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-ink hover:underline underline-offset-4">
               <ArrowLeft className="h-4 w-4" /> Back to sign in
             </Link>
           </div>
@@ -382,7 +359,7 @@ export function ForgotPasswordPage() {
       ) : (
         <form onSubmit={submit} noValidate className="space-y-5">
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <div className="rounded-[14px] border border-[#F5C2C7] bg-[#FDF2F2] px-4 py-3 text-sm text-[#A0101F]" role="alert">
               {error}
             </div>
           )}
@@ -396,7 +373,7 @@ export function ForgotPasswordPage() {
             Send reset link
           </Button>
           <p className="text-center text-sm">
-            <Link to="/login" className="inline-flex items-center gap-1.5 font-medium text-navy-700 hover:underline">
+            <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-ink hover:underline underline-offset-4">
               <ArrowLeft className="h-4 w-4" /> Back to sign in
             </Link>
           </p>
@@ -436,8 +413,8 @@ export function ResetPasswordPage() {
   return (
     <AuthShell heading="Choose a new password" subheading="Masukkan password baru untuk akun Anda.">
       {done ? (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm text-emerald-900">
-          <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-600" />
+        <div className="rounded-2xl border border-[#BFE3CD] bg-[#EAF6EF] p-6 text-center text-sm text-[#174A30]">
+          <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-[#1F8A55]" />
           Password berhasil diperbarui.
           <div className="mt-4">
             <Link to="/login">
@@ -448,7 +425,7 @@ export function ResetPasswordPage() {
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">
           {(error || linkError) && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <div className="rounded-[14px] border border-[#F5C2C7] bg-[#FDF2F2] px-4 py-3 text-sm text-[#A0101F]" role="alert">
               {error || 'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.'}
             </div>
           )}

@@ -4,6 +4,7 @@ import { Eye, MapPin, PackagePlus, Pencil, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, ApiError } from '../../lib/api';
+import { compressImageForUpload } from '../../lib/image';
 import type { FoundItem, Paged, Property } from '../../types';
 import { CATEGORIES, FOUND_STATUS_LABELS, formatDate, formatDateTime, foundStatusTone } from '../../lib/format';
 import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, ImageUpload, Input, LoadingBlock, TableSkeleton, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
@@ -90,7 +91,7 @@ export default function FoundItemsPage({ mode }: { mode: 'housekeeping' | 'admin
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => v && fd.append(k, v));
-      if (file) fd.append('image', file);
+      if (file) fd.append('image', await compressImageForUpload(file));
       await api.post('/found-items', fd);
       toast.push('Barang temuan berhasil dicatat.', 'success');
       setCreateOpen(false);

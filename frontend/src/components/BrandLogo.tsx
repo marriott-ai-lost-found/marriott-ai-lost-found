@@ -1,7 +1,7 @@
 import { cn } from '../lib/format';
 
 interface BrandLogoProps {
-  /** light = untuk latar gelap (wordmark emas), dark = untuk latar terang (wordmark navy). */
+  /** light = untuk latar gelap (wordmark putih), dark = untuk latar terang (wordmark navy). */
   variant?: 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
@@ -9,32 +9,32 @@ interface BrandLogoProps {
   tagline?: string;
 }
 
-const WORDMARK_HEIGHT = { sm: 18, md: 26, lg: 36 };
-const BONVOY_SIZE = { sm: 'text-[7px] tracking-[0.4em]', md: 'text-[9px] tracking-[0.44em]', lg: 'text-[11px] tracking-[0.46em]' };
+const WORDMARK_HEIGHT = { sm: 16, md: 22, lg: 30 };
+const BONVOY_SIZE = { sm: 'text-[6.5px] tracking-[0.4em]', md: 'text-[8px] tracking-[0.42em]', lg: 'text-[10px] tracking-[0.44em]' };
 
 /**
- * Lockup merek Marriott Bonvoy: wordmark Marriott (SVG vektor emas/navy dari Wikimedia Commons)
- * + label "BONVOY" bergaya letter-spaced dengan garis emas halus.
+ * Lockup merek Marriott Bonvoy bergaya situs resmi: wordmark Marriott (SVG vektor)
+ * dengan label "BONVOY" uppercase letter-spaced tepat di bawahnya, satu warna.
  */
 export default function BrandLogo({ variant = 'light', size = 'md', className, tagline }: BrandLogoProps) {
   const light = variant === 'light';
   return (
     <span className={cn('inline-flex select-none flex-col leading-none', className)}>
       <img
-        src={`/images/marriott-wordmark-${light ? 'gold' : 'navy'}.svg`}
+        src={`/images/marriott-wordmark-${light ? 'white' : 'navy'}.svg`}
         alt="Marriott Bonvoy"
         style={{ height: WORDMARK_HEIGHT[size] }}
-        className="w-auto"
+        className="w-auto self-start"
       />
-      <span className="mt-1 flex items-center gap-1.5">
-        <span className={cn('h-px flex-1 bg-gradient-to-r from-transparent', light ? 'via-gold-300/60 to-gold-300/80' : 'via-gold-500/50 to-gold-600/70')} />
-        <span className={cn('font-sans font-semibold uppercase', BONVOY_SIZE[size], light ? 'text-gold-200' : 'text-gold-700')} style={{ paddingLeft: '0.44em' }}>
-          Bonvoy
-        </span>
-        <span className={cn('h-px flex-1 bg-gradient-to-l from-transparent', light ? 'via-gold-300/60 to-gold-300/80' : 'via-gold-500/50 to-gold-600/70')} />
+      <span
+        className={cn('mt-[3px] self-start pl-[0.42em] font-sans font-bold uppercase', BONVOY_SIZE[size], light ? 'text-white' : 'text-[#1C1C1C]')}
+      >
+        Bonvoy
       </span>
       {tagline && (
-        <span className={cn('mt-1.5 block text-center text-[8px] font-semibold uppercase tracking-[0.3em]', light ? 'text-white/60' : 'text-slate-500')}>{tagline}</span>
+        <span className={cn('mt-1.5 block self-start text-[8px] font-bold uppercase tracking-[0.24em]', light ? 'text-white/65' : 'text-[#707070]')}>
+          {tagline}
+        </span>
       )}
     </span>
   );

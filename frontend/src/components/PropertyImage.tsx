@@ -38,13 +38,13 @@ interface Props {
   className?: string;
 }
 
-/** Foto kota/properti untuk kartu & hero. Jika file gambar belum tersedia, tampil gradien navy-gold. */
+/** Foto kota/properti untuk kartu & hero. Jika file gambar belum tersedia, tampil permukaan netral. */
 export default function PropertyImage({ code, city, country, alt, className }: Props) {
   const [failed, setFailed] = useState(false);
   const src = propertyImagePath(code, city, country);
   if (failed) {
     return (
-      <div className={cn('flex items-center justify-center bg-gradient-to-br from-navy-900 via-navy-700 to-gold-700 text-xs font-medium text-white/80', className)}>
+      <div className={cn('flex items-center justify-center bg-[#EEEEEE] text-xs font-semibold text-[#707070]', className)}>
         {city || country || 'Marriott'}
       </div>
     );

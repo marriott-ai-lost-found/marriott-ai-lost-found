@@ -4,9 +4,11 @@
 
 Aplikasi web untuk mengelola barang hilang & ditemukan lintas properti dengan AI matching (foto + deskripsi multibahasa), verifikasi klaim oleh petugas, pelacakan pengembalian, dan notifikasi in-app. Mengacu pada **PRD FINAL v2.0** dengan penyederhanaan MVP (tanpa dashboard/analitik di area pengguna).
 
-**Live (Vercel):** https://marriott-ai-lost-found.vercel.app · **API:** https://marriott-ai-lost-found-api.vercel.app/api/health
+**Live (Vercel):** https://marriott-ai-lost-found.vercel.app · **API:** https://marriott-ai-lost-found-api.vercel.app/api/health · **AI Service:** https://marriott-ai-service.vercel.app/health
 
 Repository GitHub: **https://github.com/marriott-ai-lost-found/marriott-ai-lost-found**
+
+Antarmuka mengikuti bahasa desain situs resmi Marriott.com: kanvas putih, tinta near-black `#1C1C1C`, aksen coral Bonvoy `#FF8D6B` sebatas dekorasi, tipografi sans Inter/Helvetica, tombol pil 52px, kartu radius 16px, hairline border, dan foto destinasi dengan scrim gelap.
 
 ---
 
@@ -16,7 +18,7 @@ Repository GitHub: **https://github.com/marriott-ai-lost-found/marriott-ai-lost-
 |---|---|---|
 | 1 | **Laporan proyek PDF 15 halaman** (di luar cover & lampiran: 5 halaman laporan + 10 halaman screenshot & penjelasan) | `docs/LAPORAN_UAS.pdf` (20 hal: cover + 15 + Lampiran A log coding agent, B tabel pengujian & evaluasi AI, C daftar pustaka). Sumber: `docs/LAPORAN_UAS.html`, generator `docs/build_laporan.py` + `docs/build_laporan_pdf.mjs`, screenshot di `docs/laporan-assets/` |
 | 2 | **Source code di repository Git** (riwayat commit proses) | Publik: https://github.com/marriott-ai-lost-found/marriott-ai-lost-found (branch `main`, 18 commit bertahap; `.env` tidak ikut ter-commit) |
-| 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | **Live:** https://marriott-ai-lost-found.vercel.app (frontend + backend API di Vercel, database & auth Supabase). Petunjuk instalasi lokal lengkap ada di README §5; panduan deploy di `docs/DEPLOYMENT.md`. AI Matching Service (CLIP + MiniLM) berjalan lokal (`:8001`) karena model ±1 GB tidak muat di serverless Vercel; set `AI_SERVICE_URL` di project Vercel backend bila AI di-host terpisah |
+| 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | **Live:** https://marriott-ai-lost-found.vercel.app (frontend + backend API + AI Matching Service di Vercel, database & auth Supabase). AI service ringan berbasis **ONNX INT8** (model CLIP vision + multilingual MiniLM, total ±213 MB) berjalan sebagai Vercel Function; kode di `ai-service-onnx/`. Petunjuk instalasi lokal ada di README §5; panduan deploy di `docs/DEPLOYMENT.md` |
 | 4 | **Log coding agent** (prompt penting, hasil, perbaikan) | `docs/AGENT_CODING_LOG.md` (juga diringkas di Lampiran A laporan) |
 | 5 | **Slide presentasi PDF** | `docs/SLIDES_PRESENTASI.pdf` (13 slide 16:9) — sumber `docs/build_slides.py` + `docs/build_slides_pdf.mjs` |
 | + | Guidebook pengguna (bonus) | `docs/GUIDEBOOK.pdf` (11 halaman: Guest, Housekeeping, Admin, Global Manager) |
@@ -32,23 +34,26 @@ git push
 > `.env`, `seed_assets/`, `node_modules/`, `dist/` sudah di-.gitignore. Jangan pernah meng-commit `.env` (berisi password DB). Jika tidak sengaja ter-commit, segera reset password database di Supabase.
 
 ### Deploy Online (Vercel)
-Aplikasi sudah di-deploy ke Vercel (akun `santiniputri26-4860`), dua project terpisah dari repo yang sama:
+Aplikasi sudah di-deploy penuh ke Vercel (akun `santiniputri26-4860`), tiga project terpisah dari repo yang sama:
 - **Frontend** `marriott-ai-lost-found` → https://marriott-ai-lost-found.vercel.app (`frontend/vercel.json`, SPA rewrites; env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://marriott-ai-lost-found-api.vercel.app/api`).
-- **Backend API** `marriott-ai-lost-found-api` → https://marriott-ai-lost-found-api.vercel.app (Flask sebagai Vercel Function di `backend/index.py` + `vercel.json`, region `fra1` dekat pooler Supabase; env: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS`, `AI_TIMEOUT`).
+- **Backend API** `marriott-ai-lost-found-api` → https://marriott-ai-lost-found-api.vercel.app (Flask sebagai Vercel Function di `backend/index.py` + `vercel.json`, region `fra1` dekat pooler Supabase, `maxDuration` 120 dtk; env: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS`, `AI_SERVICE_URL=https://marriott-ai-service.vercel.app`, `AI_TIMEOUT=50`).
+- **AI Matching Service** `marriott-ai-service` → https://marriott-ai-service.vercel.app (Flask + ONNX Runtime, `ai-service-onnx/index.py` + `vercel.json`, region `fra1`; model INT8 ±213 MB di `ai-service-onnx/models/` yang tidak di-commit; project memakai `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`).
 
 Redeploy manual dari folder masing-masing:
 ```powershell
 cd backend;  vercel deploy --prod
 cd ..\frontend; vercel deploy --prod
+# AI service (model ONNX harus sudah dibangun lokal, lihat ai-service-onnx/README.md):
+cd ..\ai-service-onnx; python build_models.py; vercel deploy --prod --archive=tgz
 ```
-**Catatan AI Matching di Vercel:** model CLIP + multilingual MiniLM (±1 GB, PyTorch CPU) tidak muat di batas serverless Vercel. Semua fitur lain (login, laporan, katalog, kandidat AI yang sudah tersimpan, klaim, pengembalian, notifikasi, manajemen properti) berjalan penuh di Vercel. Untuk menjalankan matching baru di produksi, host `ai-service/` di layanan terpisah (mis. Hugging Face Spaces / Railway / Render dengan RAM ≥ 2 GB), lalu set environment variable `AI_SERVICE_URL` pada project `marriott-ai-lost-found-api` ke URL publik service tersebut dan redeploy. Detail lengkap di `docs/DEPLOYMENT.md`.
+**Catatan AI Matching di Vercel:** model PyTorch asli (±1 GB) tidak muat di serverless, sehingga `ai-service-onnx/` mengekspor CLIP vision + MiniLM ke ONNX lalu mengkuantisasinya ke INT8 (CLIP 96 MB, MiniLM 118 MB). Inferensi berjalan di CPU Vercel; request pertama setelah idle melakukan cold start (muat sesi ONNX ±2 dtk). Evaluasi model ONNX: Precision@5 0,16 · Recall@5 1,00 · Top-1 1,00 · FMR@high 0% · FMR@medium 0% (lihat `ai-service-onnx/evaluate_onnx.py`). Foto besar (> 3,6 MB) dikompres otomatis di browser (`frontend/src/lib/image.ts`) agar tidak melewati batas body request Vercel 4,5 MB. Detail lengkap di `docs/DEPLOYMENT.md`.
 
 ## 0. Fitur Baru (Persingkat Tahapan & Maksimalkan MVP)
 
 - **Cari Barang Temuan (Guest)** — `/guest/search`: katalog barang temuan yang masih tersedia (`stored`/`matched`) dari seluruh properti, dengan pencarian teks & filter kategori. Tombol **"Ini barang saya — buat laporan"** membuka wizard lapor yang **terisi otomatis** dari data barang temuan tersebut; AI lalu mencocokkan dan petugas memverifikasi klaim. Endpoint: `GET /api/found-catalog`, `GET /api/found-catalog/:id` (tanpa data pribadi/lokasi penyimpanan internal). Migrasi `007` membuka foto barang temuan tersedia untuk guest yang login.
 - **Satu langkah lebih singkat untuk Admin**: di modal verifikasi klaim, setelah memilih Approve admin dapat langsung menetapkan status pengembalian — **Ready for Collection (default)**, **Shipped (+ resi)**, **Preparing**, atau Claim Approved — sehingga barang bisa langsung siap diambil/dikirim tanpa langkah tambahan di halaman Returns. Tersedia **Quick fill** catatan verifikasi.
 - **Klaim lebih cepat**: guest bisa klaim kandidat yang belum ditolak; tombol klaim muncul langsung di kartu kandidat; setelah klaim otomatis diarahkan ke Claims & Returns.
-- **Desain futuristik–luxury**: partikel cahaya melayang, pita marquee kapabilitas AI, orbit ring, aurora gold/cyan, HUD grid & corner bracket, beam line, holographic frame, light sweep, ikon beranimasi (lonceng notifikasi, ikon langkah, loader orbit), transisi halaman fade-up.
+- **Desain mengikuti situs resmi Marriott.com**: kanvas putih dengan tinta near-black, aksen coral Bonvoy sebatas dekorasi (overline, ikon kecil, progress), tipografi sans Inter/Helvetica, tombol pil, kartu radius 16px dengan hairline border tanpa bayangan berat, foto destinasi dengan scrim gelap, dan header/navigasi horizontal bersih. Detail token ada di `frontend/tailwind.config.js` dan `frontend/src/index.css`.
 
 ## 0a. Fokus MVP (Sederhana & Ringan)
 
@@ -68,8 +73,8 @@ Menu sidebar per role hanya memuat tugas di atas + Notifications. Halaman dashbo
 ## 0b. Tampilan & Alur Pengguna
 
 - **Landing page publik ringan** (`/`) dengan hero foto resort, preview kartu AI match ilustratif, alur inti 3 langkah (Lapor → Dicocokkan AI → Verifikasi & kembali), dan showcase 6 properti (foto Bali, Jakarta, Singapore, Tokyo, Sydney, London).
-- **Auth berfoto**: latar hotel/resort dengan overlay navy sinematik, kartu kaca (glassmorphism), dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
-- **Nuansa futuristik & dinamis**: HUD grid halus di latar/hero, aurora blob beranimasi (gold + cyan), orbit ring berputar di landing/login/hero, holographic frame (`holo-frame`), sweep cahaya, teks gradien beranimasi, sidebar gelap dengan indikator neon, kartu AI match dengan glow skor — semuanya CSS murni (tanpa library tambahan, tetap ringan).
+- **Auth bergaya Marriott**: halaman masuk putih bersih dengan panel foto resort di kiri (scrim gelap + tipografi tegas), form di kanan, dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
+- **Konsisten di area kerja**: header putih dengan logo dan navigasi horizontal (active state garis bawah), kartu AI match & katalog barang temuan mengikuti pola kartu properti Marriott (foto, label, hairline border), modal radius 16px tanpa efek dekoratif berlebihan — ringan dan fokus.
 - **Halaman tugas tiap role** memakai hero banner berfoto yang ringkas (tanpa dashboard): Guest di My lost reports, Housekeeping di Found items, Admin di AI matching results, Global Manager di Property management. Thumbnail foto properti dan animasi halus (float, fade-up) tetap dipertahankan.
 - **Wizard lapor barang hilang 3 langkah** (Item details → Where & when → Photo & contact) dengan indikator progres, validasi per langkah, live summary, dan penjelasan pipeline AI. Klik "Continue" tidak lagi memicu submit dini (bug tombol berganti fungsi di posisi yang sama sudah diperbaiki).
 - **Halaman detail laporan** memakai hero berfoto dari foto barang (atau foto suite), ringkasan status, aksi Run/Re-run AI matching, kartu kandidat, ringkasan barang, timeline, dan modal klaim. Setelah klaim berhasil, tamu otomatis diarahkan ke **Claims & returns** agar statusnya langsung terlihat.
@@ -156,12 +161,17 @@ marriott-ai-lost-found/
 │   ├── scripts/seed_demo.py
 │   ├── run.py
 │   └── requirements.txt
-├── ai-service/
+├── ai-service/               # versi lokal (PyTorch)
 │   ├── app.py
 │   ├── models/registry.py
 │   ├── matching/engine.py
 │   ├── evaluation/{dataset.json,evaluate.py,evaluation_results.json}
 │   └── requirements.txt
+├── ai-service-onnx/          # versi ringan untuk Vercel (ONNX INT8, tanpa PyTorch)
+│   ├── index.py, registry_onnx.py, engine.py
+│   ├── build_models.py, validate_onnx.py, evaluate_onnx.py
+│   ├── requirements.txt, vercel.json
+│   └── models/               # artefak lokal (gitignored)
 ├── supabase/
 │   ├── migrations/001…007_*.sql
 │   └── apply_migrations.py
