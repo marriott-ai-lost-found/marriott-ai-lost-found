@@ -55,6 +55,34 @@ cd frontend; npm run build          # hasil: frontend/dist
 - AI service: proses terpisah dengan memori ≥ 2–3 GB; model diunduh ke cache; set `AI_SERVICE_URL` backend ke URL internal AI service.
 - Untuk hosting Supabase baru: terapkan migrasi `supabase/migrations/*.sql` berurutan, buat bucket private `lost-item-images` & `found-item-images` (limit 5 MB; MIME jpeg/png/webp), lalu isi env baru.
 
+### 4a. Deploy Vercel (sudah berjalan)
+| Project Vercel | Root Directory | URL produksi | Isi |
+|---|---|---|---|
+| `marriott-ai-lost-found` | `frontend/` | https://marriott-ai-lost-found.vercel.app | SPA Vite (rewrites SPA di `frontend/vercel.json`) |
+| `marriott-ai-lost-found-api` | `backend/` | https://marriott-ai-lost-found-api.vercel.app | Flask WSGI via `backend/index.py`, region `fra1`, `maxDuration` 60 dtk |
+
+Environment variable produksi yang di-set via `vercel env add`:
+- Backend: `DATABASE_URL` (pooler), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS=https://marriott-ai-lost-found.vercel.app,http://localhost:5173,http://127.0.0.1:5173`, `AI_TIMEOUT=50`, `MAX_UPLOAD_MB=5`.
+- Frontend (build-time): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://marriott-ai-lost-found-api.vercel.app/api`.
+
+Batasan serverless Vercel untuk backend:
+- Body request maksimum 4,5 MB (batas platform). Upload foto ≤ 5 MB secara teknis lolos validasi aplikasi, tetapi berkas > 4,5 MB akan ditolak Vercel; gunakan foto terkompresi saat demo online.
+- `GET /api/health` di Vercel menunjukkan `database: true` dan `ai_service.status: unavailable` selama AI service belum di-host terpisah.
+- Cold start Python function pertama kali ±1–3 detik; setelah hangat respons lebih cepat daripada lokal karena function berada di Frankfurt (dekat pooler `eu-west-1`).
+
+### 4b. Host AI Matching Service terpisah (agar matching baru jalan di produksi)
+Model CLIP + multilingual MiniLM (±1 GB) tidak muat di serverless Vercel. Opsi hosting:
+1. **Hugging Face Spaces (Docker, CPU gratis)** — buat Space baru, isi `Dockerfile` berbasis `python:3.12-slim`, install `torch` CPU + `requirements.txt`, pre-download model saat build, jalankan `gunicorn -b 0.0.0.0:7860 --timeout 300 app:app`. URL publik Space dipakai sebagai `AI_SERVICE_URL` (mis. `https://<user>-<space>.hf.space`).
+2. **Railway / Render / Fly.io** — container dengan RAM ≥ 2 GB, region sedekat mungkin dengan Frankfurt/Supabase; jalankan `gunicorn -b 0.0.0.0:$PORT --timeout 300 app:app`.
+
+Setelah URL AI didapat:
+```powershell
+cd backend
+"https://<url-ai-service>" | vercel env add AI_SERVICE_URL -e production --force
+vercel deploy --prod --yes
+```
+Lalu cek `https://marriott-ai-lost-found-api.vercel.app/api/health` → `ai_service.status` harus `ok` (panggil `POST <url-ai>/warmup` dulu bila model belum dimuat).
+
 ## 5. Checklist Sebelum Demo
 - [ ] `GET /api/health` → `database: true`, `ai_service.status: ok`.
 - [ ] `python backend/scripts/seed_demo.py` selesai tanpa error (database kosong).
@@ -75,12 +103,12 @@ cd frontend; npm run build          # hasil: frontend/dist
 | Login gagal "Email not confirmed" | mendaftar akun baru, email belum dikonfirmasi | konfirmasi via email atau gunakan akun demo seed |
 | Playwright error "channel chrome not found" | Chrome tidak terpasang | pasang Chrome atau ubah config ke `channel: 'msedge'` |
 
-## 7. Git/GitHub
+## 7. Git/GitHub & Vercel
+Repo publik: https://github.com/marriott-ai-lost-found/marriott-ai-lost-found (branch `main`). Alur update:
 ```powershell
 cd marriott-ai-lost-found
-git init
-git add .
-git status            # pastikan .env, seed_assets/, node_modules/, dist/ tidak ikut
-git commit -m "feat: Marriott AI Lost & Found Matching System (academic prototype)"
+git add -A
+git commit -m "deskripsi perubahan"
+git push
 ```
-Hubungkan remote dan push hanya setelah repo GitHub disiapkan oleh pemilik proyek.
+Vercel CLI sudah login di mesin pengembang (`npx vercel whoami` → `santiniputri26-4860`). Deploy ulang manual: `cd backend; npx vercel deploy --prod --yes` lalu `cd ..\frontend; npx vercel deploy --prod --yes`. Folder `.vercel/` dan `.env.local` buatan CLI sudah di-.gitignore.

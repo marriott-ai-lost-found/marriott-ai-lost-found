@@ -4,6 +4,8 @@
 
 Aplikasi web untuk mengelola barang hilang & ditemukan lintas properti dengan AI matching (foto + deskripsi multibahasa), verifikasi klaim oleh petugas, pelacakan pengembalian, dan notifikasi in-app. Mengacu pada **PRD FINAL v2.0** dengan penyederhanaan MVP (tanpa dashboard/analitik di area pengguna).
 
+**Live (Vercel):** https://marriott-ai-lost-found.vercel.app · **API:** https://marriott-ai-lost-found-api.vercel.app/api/health
+
 Repository GitHub: **https://github.com/marriott-ai-lost-found/marriott-ai-lost-found**
 
 ---
@@ -14,7 +16,7 @@ Repository GitHub: **https://github.com/marriott-ai-lost-found/marriott-ai-lost-
 |---|---|---|
 | 1 | **Laporan proyek PDF 15 halaman** (di luar cover & lampiran: 5 halaman laporan + 10 halaman screenshot & penjelasan) | `docs/LAPORAN_UAS.pdf` (20 hal: cover + 15 + Lampiran A log coding agent, B tabel pengujian & evaluasi AI, C daftar pustaka). Sumber: `docs/LAPORAN_UAS.html`, generator `docs/build_laporan.py` + `docs/build_laporan_pdf.mjs`, screenshot di `docs/laporan-assets/` |
 | 2 | **Source code di repository Git** (riwayat commit proses) | Publik: https://github.com/marriott-ai-lost-found/marriott-ai-lost-found (branch `main`, 18 commit bertahap; `.env` tidak ikut ter-commit) |
-| 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | Petunjuk instalasi lokal lengkap ada di README §5; panduan deploy di `docs/DEPLOYMENT.md`. Jalankan: AI service (:8001) → backend (:5000) → frontend (:5173) |
+| 3 | **Aplikasi bisa diakses** (link deploy atau petunjuk instalasi lokal) | **Live:** https://marriott-ai-lost-found.vercel.app (frontend + backend API di Vercel, database & auth Supabase). Petunjuk instalasi lokal lengkap ada di README §5; panduan deploy di `docs/DEPLOYMENT.md`. AI Matching Service (CLIP + MiniLM) berjalan lokal (`:8001`) karena model ±1 GB tidak muat di serverless Vercel; set `AI_SERVICE_URL` di project Vercel backend bila AI di-host terpisah |
 | 4 | **Log coding agent** (prompt penting, hasil, perbaikan) | `docs/AGENT_CODING_LOG.md` (juga diringkas di Lampiran A laporan) |
 | 5 | **Slide presentasi PDF** | `docs/SLIDES_PRESENTASI.pdf` (13 slide 16:9) — sumber `docs/build_slides.py` + `docs/build_slides_pdf.mjs` |
 | + | Guidebook pengguna (bonus) | `docs/GUIDEBOOK.pdf` (11 halaman: Guest, Housekeeping, Admin, Global Manager) |
@@ -29,10 +31,17 @@ git push
 ```
 > `.env`, `seed_assets/`, `node_modules/`, `dist/` sudah di-.gitignore. Jangan pernah meng-commit `.env` (berisi password DB). Jika tidak sengaja ter-commit, segera reset password database di Supabase.
 
-### Catatan Deploy Online (opsional, nilai tambah)
-- Frontend: Vercel/Netlify (`frontend/dist` dari `npm run build`; set env `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://<backend>/api`).
-- Backend & AI service: Railway/Render/Fly.io — pilih region yang sama dengan Supabase (`eu-west-1`) agar latensi rendah; jalankan `waitress-serve`/`gunicorn`; set env dari `.env.example`.
-- Alternatif tanpa deploy: lampirkan README ini + guidebook sebagai petunjuk instalasi lokal (sudah memenuhi syarat "petunjuk instalasi lokal di README").
+### Deploy Online (Vercel)
+Aplikasi sudah di-deploy ke Vercel (akun `santiniputri26-4860`), dua project terpisah dari repo yang sama:
+- **Frontend** `marriott-ai-lost-found` → https://marriott-ai-lost-found.vercel.app (`frontend/vercel.json`, SPA rewrites; env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=https://marriott-ai-lost-found-api.vercel.app/api`).
+- **Backend API** `marriott-ai-lost-found-api` → https://marriott-ai-lost-found-api.vercel.app (Flask sebagai Vercel Function di `backend/index.py` + `vercel.json`, region `fra1` dekat pooler Supabase; env: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CORS_ORIGINS`, `AI_TIMEOUT`).
+
+Redeploy manual dari folder masing-masing:
+```powershell
+cd backend;  vercel deploy --prod
+cd ..\frontend; vercel deploy --prod
+```
+**Catatan AI Matching di Vercel:** model CLIP + multilingual MiniLM (±1 GB, PyTorch CPU) tidak muat di batas serverless Vercel. Semua fitur lain (login, laporan, katalog, kandidat AI yang sudah tersimpan, klaim, pengembalian, notifikasi, manajemen properti) berjalan penuh di Vercel. Untuk menjalankan matching baru di produksi, host `ai-service/` di layanan terpisah (mis. Hugging Face Spaces / Railway / Render dengan RAM ≥ 2 GB), lalu set environment variable `AI_SERVICE_URL` pada project `marriott-ai-lost-found-api` ke URL publik service tersebut dan redeploy. Detail lengkap di `docs/DEPLOYMENT.md`.
 
 ## 0. Fitur Baru (Persingkat Tahapan & Maksimalkan MVP)
 
