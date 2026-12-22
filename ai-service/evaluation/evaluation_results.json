@@ -1,0 +1,473 @@
+{
+  "config": {
+    "weights": {
+      "visual": 0.6,
+      "text": 0.4
+    },
+    "thresholds": {
+      "high": 85.0,
+      "medium": 65.0
+    },
+    "dataset": "dataset.json"
+  },
+  "metrics": {
+    "precision_at_5": 0.16,
+    "recall_at_5": 1.0,
+    "recall_at_5_micro": 1.0,
+    "top_1_accuracy": 1.0,
+    "false_match_rate_at_medium": 0.0122,
+    "false_match_rate_at_high": 0.0,
+    "queries_total": 10,
+    "queries_with_relevant_item": 8,
+    "candidates_total": 9,
+    "pairs_total": 90,
+    "relevant_pairs": 8,
+    "non_relevant_pairs": 82
+  },
+  "per_query": [
+    {
+      "lost_id": "R_BACKPACK",
+      "relevant": [
+        "F_BACKPACK_JKT"
+      ],
+      "top5": [
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 66.37,
+          "visual": 53.29,
+          "text": 85.99,
+          "level": "medium"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 57.63,
+          "visual": 48.93,
+          "text": 70.69,
+          "level": "low"
+        },
+        {
+          "id": "F_UMBRELLA_LON",
+          "combined": 49.99,
+          "visual": 53.39,
+          "text": 44.9,
+          "level": "low"
+        },
+        {
+          "id": "F_WALLET_TYO",
+          "combined": 46.49,
+          "visual": 49.99,
+          "text": 41.24,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 46.43,
+          "visual": 52.77,
+          "text": 36.91,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_CAMERA",
+      "relevant": [
+        "F_CAMERA_BALI"
+      ],
+      "top5": [
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 66.85,
+          "visual": 52.59,
+          "text": 88.25,
+          "level": "medium"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 57.14,
+          "visual": 59.66,
+          "text": 53.37,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 53.3,
+          "visual": 62.53,
+          "text": 39.45,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 52.39,
+          "visual": 59.1,
+          "text": 42.32,
+          "level": "low"
+        },
+        {
+          "id": "F_UMBRELLA_LON",
+          "combined": 51.7,
+          "visual": 61.56,
+          "text": 36.92,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_SUNGLASSES",
+      "relevant": [
+        "F_SUNGLASSES_SIN"
+      ],
+      "top5": [
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 75.31,
+          "visual": 67.14,
+          "text": 87.57,
+          "level": "medium"
+        },
+        {
+          "id": "F_WATCH_BALI",
+          "combined": 62.49,
+          "visual": 60.45,
+          "text": 65.56,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 55.81,
+          "visual": 63.27,
+          "text": 44.61,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 55.46,
+          "visual": 62.08,
+          "text": 45.54,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 53.82,
+          "visual": 51.49,
+          "text": 57.31,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_WALLET",
+      "relevant": [
+        "F_WALLET_TYO"
+      ],
+      "top5": [
+        {
+          "id": "F_WALLET_TYO",
+          "combined": 69.65,
+          "visual": 61.35,
+          "text": 82.11,
+          "level": "medium"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 65.44,
+          "visual": 79.68,
+          "text": 44.07,
+          "level": "medium"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 56.85,
+          "visual": 65.35,
+          "text": 44.11,
+          "level": "low"
+        },
+        {
+          "id": "F_WATCH_BALI",
+          "combined": 52.95,
+          "visual": 67.09,
+          "text": 31.73,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 50.87,
+          "visual": 67.28,
+          "text": 26.26,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_WATCH",
+      "relevant": [
+        "F_WATCH_BALI"
+      ],
+      "top5": [
+        {
+          "id": "F_WATCH_BALI",
+          "combined": 79.38,
+          "visual": 73.37,
+          "text": 88.39,
+          "level": "medium"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 57.16,
+          "visual": 63.64,
+          "text": 47.44,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 49.82,
+          "visual": 59.69,
+          "text": 35.01,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 47.14,
+          "visual": 67.32,
+          "text": 16.87,
+          "level": "low"
+        },
+        {
+          "id": "F_BOTTLE_SYD",
+          "combined": 45.43,
+          "visual": 41.94,
+          "text": 50.66,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_BOTTLE",
+      "relevant": [
+        "F_BOTTLE_SYD"
+      ],
+      "top5": [
+        {
+          "id": "F_BOTTLE_SYD",
+          "combined": 56.93,
+          "visual": 36.39,
+          "text": 87.74,
+          "level": "low"
+        },
+        {
+          "id": "F_WATCH_BALI",
+          "combined": 44.23,
+          "visual": 43.22,
+          "text": 45.74,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 40.33,
+          "visual": 42.68,
+          "text": 36.8,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 38.57,
+          "visual": 41.8,
+          "text": 33.72,
+          "level": "low"
+        },
+        {
+          "id": "F_WALLET_TYO",
+          "combined": 37.65,
+          "visual": 40.49,
+          "text": 33.39,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_LAPTOP",
+      "relevant": [
+        "F_LAPTOP_JKT"
+      ],
+      "top5": [
+        {
+          "id": "F_LAPTOP_JKT",
+          "combined": 57.33,
+          "visual": 31.91,
+          "text": 95.47,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 51.97,
+          "visual": 58.09,
+          "text": 42.8,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 50.52,
+          "visual": 53.35,
+          "text": 46.27,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 49.46,
+          "visual": 49.75,
+          "text": 49.02,
+          "level": "low"
+        },
+        {
+          "id": "F_UMBRELLA_LON",
+          "combined": 42.0,
+          "visual": 45.98,
+          "text": 36.03,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_UMBRELLA",
+      "relevant": [
+        "F_UMBRELLA_LON"
+      ],
+      "top5": [
+        {
+          "id": "F_UMBRELLA_LON",
+          "combined": 62.61,
+          "visual": 61.43,
+          "text": 64.39,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 62.07,
+          "visual": 73.8,
+          "text": 44.48,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 60.69,
+          "visual": 72.4,
+          "text": 43.12,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 54.68,
+          "visual": 68.16,
+          "text": 34.47,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 51.31,
+          "visual": 53.53,
+          "text": 47.99,
+          "level": "low"
+        }
+      ],
+      "top1_hit": true
+    },
+    {
+      "lost_id": "R_HEADPHONE",
+      "relevant": [],
+      "top5": [
+        {
+          "id": "F_LAPTOP_JKT",
+          "combined": 49.77,
+          "visual": null,
+          "text": 49.77,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 47.29,
+          "visual": null,
+          "text": 47.29,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 40.45,
+          "visual": null,
+          "text": 40.45,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 40.4,
+          "visual": null,
+          "text": 40.4,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_BALI",
+          "combined": 35.75,
+          "visual": null,
+          "text": 35.75,
+          "level": "low"
+        }
+      ],
+      "top1_hit": false
+    },
+    {
+      "lost_id": "R_POWERBANK",
+      "relevant": [],
+      "top5": [
+        {
+          "id": "F_LAPTOP_JKT",
+          "combined": 63.0,
+          "visual": null,
+          "text": 63.0,
+          "level": "low"
+        },
+        {
+          "id": "F_BOTTLE_SYD",
+          "combined": 47.62,
+          "visual": null,
+          "text": 47.62,
+          "level": "low"
+        },
+        {
+          "id": "F_CAMERA_BALI",
+          "combined": 40.05,
+          "visual": null,
+          "text": 40.05,
+          "level": "low"
+        },
+        {
+          "id": "F_BACKPACK_JKT",
+          "combined": 34.78,
+          "visual": null,
+          "text": 34.78,
+          "level": "low"
+        },
+        {
+          "id": "F_SUNGLASSES_SIN",
+          "combined": 34.34,
+          "visual": null,
+          "text": 34.34,
+          "level": "low"
+        }
+      ],
+      "top1_hit": false
+    }
+  ],
+  "limitations": [
+    "Dataset kecil (10 laporan x 9 barang) dan hanya untuk prototipe akademik.",
+    "Sebagian foto diambil dari Wikimedia Commons (lisensi bervariasi) atau placeholder acak bila unduhan gagal.",
+    "Tidak ada fine-tuning; model pretrained zero-shot sehingga tidak ada pembagian train/test.",
+    "Label relevansi ditentukan oleh penyusun berdasarkan skenario, bukan penilaian petugas hotel nyata.",
+    "Recall@5 untuk query tanpa item relevan tidak didefinisikan dan dikecualikan dari rata-rata."
+  ],
+  "elapsed_seconds": 35.6
+}

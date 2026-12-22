@@ -1,0 +1,13 @@
+{
+  "name": "marriott-lost-found-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.2",
+    "typescript": "^5.6.2"
+  }
+}

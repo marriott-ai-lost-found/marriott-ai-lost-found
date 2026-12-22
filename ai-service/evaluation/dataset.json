@@ -1,0 +1,39 @@
+{
+  "description": "Labeled evaluation set for Marriott AI Lost & Found (academic prototype). 10 lost reports x 9 found items = 90 pairs, 8 relevant (ground truth), 82 non-relevant including hard negatives (e.g. two different black backpacks). Images are demo assets downloaded by backend/scripts/seed_demo.py into seed_assets/.",
+  "image_dir": "../../seed_assets",
+  "lost": [
+    {"id": "R_BACKPACK", "text": "Tas ransel hitam kanvas. Tas ransel hitam bahan kanvas, ada laptop dan charger di dalamnya, resleting samping sedikit rusak. Black Samsonite. Bag & Luggage", "image": "backpack_lost.jpg"},
+    {"id": "R_CAMERA", "text": "Kamera DSLR hitam. Kamera DSLR hitam dengan lensa kit 18-55mm dan tali hitam, ada goresan kecil di body. Black Nikon. Electronics", "image": "camera_lost.jpg"},
+    {"id": "R_SUNGLASSES", "text": "Kacamata hitam aviator. Kacamata hitam aviator frame metal silver, lensa gelap, disimpan dalam pouch kain. Black Ray-Ban. Eyewear", "image": "sunglasses_lost.jpg"},
+    {"id": "R_WALLET", "text": "Dompet kulit coklat. Dompet kulit coklat lipat dua, ada beberapa kartu nama dan kartu transportasi di dalamnya. Brown Coach. Wallet & Purse", "image": "wallet_lost.jpg"},
+    {"id": "R_WATCH", "text": "Jam tangan silver. Jam tangan analog silver dengan tali kulit coklat, ada goresan halus di kaca. Silver Seiko. Jewelry & Watches", "image": "watch_lost.jpg"},
+    {"id": "R_BOTTLE", "text": "Botol minum biru. Botol minum stainless steel biru dengan tutup flip hitam dan stiker kecil di samping. Blue Hydro Flask. Accessories", "image": "bottle_lost.jpg"},
+    {"id": "R_LAPTOP", "text": "Laptop hitam 14 inci. Laptop hitam 14 inci dengan stiker di bagian belakang, charger USB-C dan sleeve hitam. Black Lenovo. Electronics", "image": "laptop_lost.jpg"},
+    {"id": "R_UMBRELLA", "text": "Payung hitam lipat. Payung lipat hitam dengan tombol buka otomatis dan gagang kayu. Black. Accessories", "image": "umbrella_lost.jpg"},
+    {"id": "R_HEADPHONE", "text": "Headphone over-ear hitam. Headphone over-ear hitam dengan casing keras dan kabel audio cadangan. Black Sony. Electronics", "image": null},
+    {"id": "R_POWERBANK", "text": "Power bank hitam 20000mAh. Power bank hitam 20000mAh dengan kabel USB-C dan lampu indikator biru. Black Anker. Electronics", "image": null}
+  ],
+  "candidates": [
+    {"id": "F_BACKPACK_JKT", "text": "Black canvas backpack. Black canvas backpack with a padded laptop compartment, front zip pocket and a small charger inside. Black Samsonite. Bag & Luggage", "image": "backpack_found.jpg"},
+    {"id": "F_BACKPACK_BALI", "text": "Small black backpack. Small black nylon backpack for day trips, lightweight, one front pocket, no laptop sleeve. Black. Bag & Luggage", "image": "backpack_other.jpg"},
+    {"id": "F_CAMERA_BALI", "text": "Black Nikon DSLR camera. Black Nikon DSLR camera with 18-55mm kit lens, a small scratch on the body and a black neck strap. Black Nikon. Electronics", "image": "camera_found.jpg"},
+    {"id": "F_SUNGLASSES_SIN", "text": "Aviator sunglasses. Black aviator sunglasses with silver metal frame and dark lenses, comes with a soft pouch. Black Ray-Ban. Eyewear", "image": "sunglasses_found.jpg"},
+    {"id": "F_WALLET_TYO", "text": "Brown leather wallet. Brown leather bifold wallet with several business cards and a transit card inside. Brown Coach. Wallet & Purse", "image": "wallet_found.jpg"},
+    {"id": "F_WATCH_BALI", "text": "Silver wristwatch. Silver analog wristwatch with a brown leather strap and a scratch on the glass. Silver Seiko. Jewelry & Watches", "image": "watch_found.jpg"},
+    {"id": "F_BOTTLE_SYD", "text": "Blue stainless steel bottle. Blue stainless steel water bottle with a black flip lid and a small hotel sticker on the side. Blue Hydro Flask. Accessories", "image": "bottle_found.jpg"},
+    {"id": "F_UMBRELLA_LON", "text": "Black folding umbrella. Black compact folding umbrella with an automatic open button and a wooden handle. Black. Accessories", "image": "umbrella_found.jpg"},
+    {"id": "F_LAPTOP_JKT", "text": "Black 14-inch laptop. Black 14-inch laptop with stickers on the lid, a USB-C charger and a black sleeve. Black Lenovo. Electronics", "image": "laptop_found.jpg"}
+  ],
+  "qrels": {
+    "R_BACKPACK": ["F_BACKPACK_JKT"],
+    "R_CAMERA": ["F_CAMERA_BALI"],
+    "R_SUNGLASSES": ["F_SUNGLASSES_SIN"],
+    "R_WALLET": ["F_WALLET_TYO"],
+    "R_WATCH": ["F_WATCH_BALI"],
+    "R_BOTTLE": ["F_BOTTLE_SYD"],
+    "R_LAPTOP": ["F_LAPTOP_JKT"],
+    "R_UMBRELLA": ["F_UMBRELLA_LON"],
+    "R_HEADPHONE": [],
+    "R_POWERBANK": []
+  }
+}

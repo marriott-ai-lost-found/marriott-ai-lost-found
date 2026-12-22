@@ -1,0 +1,255 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Check, ClipboardCheck, Eye, Search, X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { api } from '../../lib/api';
+import type { Claim, Paged, Property } from '../../types';
+import { CLAIM_STATUS_LABELS, claimStatusTone, cn, formatDateTime, RETURN_STATUS_LABELS, returnStatusTone } from '../../lib/format';
+import { Badge, Button, Card, DetailRow, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, PageHeader, Pagination, Select, Textarea } from '../../components/ui';
+
+const PER_PAGE = 10;
+
+export default function ClaimsPage() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const [data, setData] = useState<Paged<Claim> | null>(null);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState('');
+  const [propertyFilter, setPropertyFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+
+  const [active, setActive] = useState<Claim | null>(null);
+  const [decision, setDecision] = useState<'approved' | 'rejected' | ''>('');
+  const [notes, setNotes] = useState('');
+  const [method, setMethod] = useState<'pickup' | 'shipping'>('pickup');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await api.get<Paged<Claim>>('/claims', { page, per_page: PER_PAGE, status, search: appliedSearch, property_id: propertyFilter }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat klaim');
+    } finally {
+      setLoading(false);
+    }
+  }, [page, status, appliedSearch, propertyFilter]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (user?.role === 'global_manager') api.get<{ items: Property[] }>('/properties').then((d) => setProperties(d.items)).catch(() => undefined);
+  }, [user?.role]);
+
+  const openReview = async (claim: Claim) => {
+    setActive(claim);
+    setDecision('');
+    setNotes('');
+    setMethod((claim.return_method as 'pickup' | 'shipping') || 'pickup');
+    setFormError(null);
+    try {
+      const res = await api.get<{ item: Claim }>(`/claims/${claim.id}`);
+      setActive(res.item);
+    } catch {
+      /* gunakan data list */
+    }
+  };
+
+  const submitReview = async () => {
+    if (!active) return;
+    if (!decision) return setFormError('Pilih keputusan: Approve atau Reject');
+    if (decision === 'rejected' && notes.trim().length < 3) return setFormError('Alasan penolakan wajib diisi');
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      await api.patch(`/claims/${active.id}/review`, { decision, review_notes: notes.trim() || undefined, return_method: decision === 'approved' ? method : undefined });
+      toast.push(decision === 'approved' ? 'Klaim disetujui. Data pengembalian dibuat dan tamu mendapat notifikasi.' : 'Klaim ditolak. Tamu mendapat notifikasi.', 'success');
+      setActive(null);
+      await load();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Gagal memproses klaim');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="animate-fade-in">
+      <PageHeader
+        title="Claim verification"
+        subtitle="Tinjau detail identifikasi dari tamu, lalu setujui atau tolak klaim. Keputusan tercatat beserta reviewer dan waktunya."
+      />
+      <Card>
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center">
+          <form
+            className="relative flex-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setPage(1);
+              setAppliedSearch(search.trim());
+            }}
+          >
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Input placeholder="Cari nama barang, kode laporan, kode barang..." className="pl-10" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari klaim" />
+          </form>
+          {user?.role === 'global_manager' && (
+            <Select value={propertyFilter} onChange={(e) => { setPage(1); setPropertyFilter(e.target.value); }} className="xl:w-52" aria-label="Filter properti">
+              <option value="">All properties</option>
+              {properties.map((p) => <option key={p.id} value={p.id}>{p.property_name}</option>)}
+            </Select>
+          )}
+          <Select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }} className="xl:w-48" aria-label="Filter status klaim">
+            <option value="">All claim statuses</option>
+            {Object.entries(CLAIM_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </Select>
+        </div>
+
+        {loading ? (
+          <LoadingBlock />
+        ) : error ? (
+          <ErrorState message={error} onRetry={load} />
+        ) : !data || data.items.length === 0 ? (
+          <EmptyState icon={<ClipboardCheck className="h-5 w-5" />} title="Tidak ada klaim" description="Klaim dari tamu akan muncul setelah kandidat AI matching disetujui dan tamu mengajukan klaim." />
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="table-base min-w-[980px]">
+                <thead>
+                  <tr>
+                    <th>Claim / Item</th>
+                    <th>Guest</th>
+                    <th>Report</th>
+                    <th>Property</th>
+                    <th>Submitted</th>
+                    <th>Claim status</th>
+                    <th>Return</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                            {c.found_image_url ? <img src={c.found_image_url} alt="" className="h-full w-full object-cover" /> : null}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-navy-900">{c.found_item_name}</p>
+                            <p className="font-mono text-xs text-slate-500">{c.item_code}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="text-sm text-slate-700">{c.guest_name}<p className="text-xs text-slate-500">{c.guest_email}</p></td>
+                      <td className="font-mono text-xs text-slate-600">{c.report_code}</td>
+                      <td className="text-sm text-slate-600">{c.found_property_name}</td>
+                      <td className="whitespace-nowrap text-xs text-slate-500">{formatDateTime(c.created_at)}</td>
+                      <td><Badge tone={claimStatusTone(c.status)}>{CLAIM_STATUS_LABELS[c.status] ?? c.status}</Badge></td>
+                      <td>{c.return_status ? <Badge tone={returnStatusTone(c.return_status)}>{RETURN_STATUS_LABELS[c.return_status] ?? c.return_status}</Badge> : <span className="text-xs text-slate-400">—</span>}</td>
+                      <td className="text-right">
+                        <Button size="sm" variant={c.status === 'pending' ? 'gold' : 'outline'} icon={<Eye className="h-3.5 w-3.5" />} onClick={() => openReview(c)}>
+                          {c.status === 'pending' ? 'Verify' : 'View'}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Pagination page={data.page} perPage={data.per_page} total={data.total} onChange={setPage} />
+          </>
+        )}
+      </Card>
+
+      <Modal
+        open={!!active}
+        onClose={() => !submitting && setActive(null)}
+        title={active?.status === 'pending' ? 'Claim verification' : 'Claim details'}
+        subtitle={active ? `${active.found_item_name} (${active.item_code}) · Report ${active.report_code}` : undefined}
+        size="lg"
+        footer={
+          active?.status === 'pending' ? (
+            <>
+              <Button variant="outline" onClick={() => setActive(null)} disabled={submitting}>Cancel</Button>
+              <Button variant="primary" loading={submitting} onClick={submitReview} icon={decision === 'rejected' ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}>
+                {decision === 'approved' ? 'Confirm approval' : decision === 'rejected' ? 'Confirm rejection' : 'Submit decision'}
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" onClick={() => setActive(null)}>Close</Button>
+          )
+        }
+      >
+        {active && (
+          <div className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+              <div>
+                {active.found_image_url ? <img src={active.found_image_url} alt={active.found_item_name} className="w-full rounded-xl object-cover" /> : <div className="flex h-36 items-center justify-center rounded-xl bg-slate-100 text-xs text-slate-400">No photo</div>}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <Badge tone={claimStatusTone(active.status)}>{CLAIM_STATUS_LABELS[active.status]}</Badge>
+                  {active.return_status && <Badge tone={returnStatusTone(active.return_status)}>{RETURN_STATUS_LABELS[active.return_status]}</Badge>}
+                </div>
+              </div>
+              <dl className="divide-y divide-slate-100">
+                <DetailRow label="Guest">{active.guest_name} <span className="block text-xs text-slate-500">{active.guest_email}</span></DetailRow>
+                <DetailRow label="Lost report"><span className="font-mono text-xs">{active.report_code}</span> · {active.lost_item_name}</DetailRow>
+                <DetailRow label="Found item"><span className="font-mono text-xs">{active.item_code}</span> · {active.found_item_name}</DetailRow>
+                <DetailRow label="Found item desc.">{active.found_description}{active.color || active.brand ? <span className="mt-1 block text-xs text-slate-500">{[active.color, active.brand].filter(Boolean).join(' · ')}</span> : null}</DetailRow>
+                <DetailRow label="Found at">{active.found_property_name}{active.found_city ? `, ${active.found_city}` : ''}{active.found_country ? `, ${active.found_country}` : ''}</DetailRow>
+                <DetailRow label="Submitted">{formatDateTime(active.created_at)}</DetailRow>
+              </dl>
+            </div>
+
+            <div className="rounded-xl border border-gold-200 bg-gold-50/70 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">Guest verification details</p>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-navy-900">{active.verification_details}</p>
+            </div>
+
+            {active.status === 'pending' ? (
+              <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+                <p className="text-sm font-semibold text-navy-900">Your decision</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button type="button" onClick={() => { setDecision('approved'); setFormError(null); }} className={cn('rounded-xl border-2 p-3 text-left transition', decision === 'approved' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300')}>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-navy-900"><Check className="h-4 w-4 text-emerald-600" /> Approve claim</p>
+                    <p className="mt-1 text-xs text-slate-500">Identitas terverifikasi. Barang disiapkan untuk dikembalikan.</p>
+                  </button>
+                  <button type="button" onClick={() => { setDecision('rejected'); setFormError(null); }} className={cn('rounded-xl border-2 p-3 text-left transition', decision === 'rejected' ? 'border-red-500 bg-red-50' : 'border-slate-200 hover:border-slate-300')}>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-navy-900"><X className="h-4 w-4 text-red-600" /> Reject claim</p>
+                    <p className="mt-1 text-xs text-slate-500">Detail tidak sesuai. Barang tetap tersimpan.</p>
+                  </button>
+                </div>
+                {decision === 'approved' && (
+                  <Field label="Return method" htmlFor="claim-method" hint="Pickup: tamu mengambil di properti. Shipping: barang dikirim dengan nomor resi.">
+                    <Select id="claim-method" value={method} onChange={(e) => setMethod(e.target.value as 'pickup' | 'shipping')}>
+                      <option value="pickup">Pickup at property</option>
+                      <option value="shipping">Shipping</option>
+                    </Select>
+                  </Field>
+                )}
+                <Field label={decision === 'rejected' ? 'Rejection reason' : 'Review notes'} htmlFor="claim-notes" required={decision === 'rejected'} error={formError}>
+                  <Textarea id="claim-notes" rows={3} placeholder={decision === 'rejected' ? 'Jelaskan alasan penolakan untuk tamu...' : 'Catatan tambahan untuk tamu (opsional)...'} value={notes} onChange={(e) => setNotes(e.target.value)} invalid={!!formError} maxLength={2000} />
+                </Field>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                <p><span className="font-medium text-navy-900">Decision: </span>{CLAIM_STATUS_LABELS[active.status]}{active.reviewed_by_name ? ` by ${active.reviewed_by_name}` : ''}{active.reviewed_at ? ` · ${formatDateTime(active.reviewed_at)}` : ''}</p>
+                {active.review_notes && <p className="mt-1"><span className="font-medium text-navy-900">Notes: </span>{active.review_notes}</p>}
+                {active.return_record && (
+                  <p className="mt-1"><span className="font-medium text-navy-900">Return: </span>{active.return_record.return_method} · {RETURN_STATUS_LABELS[active.return_record.return_status] ?? active.return_record.return_status}{active.return_record.tracking_number ? ` · Tracking ${active.return_record.tracking_number}` : ''}</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

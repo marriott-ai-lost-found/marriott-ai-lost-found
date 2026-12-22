@@ -1,0 +1,196 @@
+{
+  "password_semua_akun_demo": "Marriott#2026",
+  "users": [
+    {
+      "email": "guest.ayu@marriott-demo.test",
+      "full_name": "Ayu Wijaya",
+      "role": "guest",
+      "property": null
+    },
+    {
+      "email": "guest.daniel@marriott-demo.test",
+      "full_name": "Daniel Tan",
+      "role": "guest",
+      "property": null
+    },
+    {
+      "email": "hk.bali@marriott-demo.test",
+      "full_name": "Wayan Putra",
+      "role": "housekeeping",
+      "property": "MAR-BALI"
+    },
+    {
+      "email": "hk.jakarta@marriott-demo.test",
+      "full_name": "Rina Lestari",
+      "role": "housekeeping",
+      "property": "MAR-JKT"
+    },
+    {
+      "email": "hk.singapore@marriott-demo.test",
+      "full_name": "Wei Ling Ong",
+      "role": "housekeeping",
+      "property": "MAR-SIN"
+    },
+    {
+      "email": "hk.tokyo@marriott-demo.test",
+      "full_name": "Haruto Sato",
+      "role": "housekeeping",
+      "property": "MAR-TYO"
+    },
+    {
+      "email": "hk.sydney@marriott-demo.test",
+      "full_name": "Olivia Brown",
+      "role": "housekeeping",
+      "property": "MAR-SYD"
+    },
+    {
+      "email": "hk.london@marriott-demo.test",
+      "full_name": "James Carter",
+      "role": "housekeeping",
+      "property": "MAR-LON"
+    },
+    {
+      "email": "admin.bali@marriott-demo.test",
+      "full_name": "Putu Santika",
+      "role": "admin",
+      "property": "MAR-BALI"
+    },
+    {
+      "email": "admin.jakarta@marriott-demo.test",
+      "full_name": "Budi Hartono",
+      "role": "admin",
+      "property": "MAR-JKT"
+    },
+    {
+      "email": "admin.singapore@marriott-demo.test",
+      "full_name": "Grace Lim",
+      "role": "admin",
+      "property": "MAR-SIN"
+    },
+    {
+      "email": "admin.tokyo@marriott-demo.test",
+      "full_name": "Yuki Tanaka",
+      "role": "admin",
+      "property": "MAR-TYO"
+    },
+    {
+      "email": "admin.sydney@marriott-demo.test",
+      "full_name": "Liam Wilson",
+      "role": "admin",
+      "property": "MAR-SYD"
+    },
+    {
+      "email": "admin.london@marriott-demo.test",
+      "full_name": "Charlotte Evans",
+      "role": "admin",
+      "property": "MAR-LON"
+    },
+    {
+      "email": "manager@marriott-demo.test",
+      "full_name": "Sari Dewi",
+      "role": "global_manager",
+      "property": null
+    }
+  ],
+  "properties": [
+    {
+      "code": "MAR-BALI",
+      "name": "Bali Nusa Dua Resort & Spa",
+      "country": "Indonesia",
+      "city": "Bali"
+    },
+    {
+      "code": "MAR-JKT",
+      "name": "Jakarta Sudirman Grand Hotel",
+      "country": "Indonesia",
+      "city": "Jakarta"
+    },
+    {
+      "code": "MAR-SIN",
+      "name": "Singapore Marina Bay Hotel",
+      "country": "Singapore",
+      "city": "Singapore"
+    },
+    {
+      "code": "MAR-TYO",
+      "name": "Tokyo Ginza Hotel",
+      "country": "Japan",
+      "city": "Tokyo"
+    },
+    {
+      "code": "MAR-SYD",
+      "name": "Sydney Harbour Hotel",
+      "country": "Australia",
+      "city": "Sydney"
+    },
+    {
+      "code": "MAR-LON",
+      "name": "London Kensington Hotel",
+      "country": "United Kingdom",
+      "city": "London"
+    }
+  ],
+  "reports": {
+    "R_BACKPACK": {
+      "id": "40390fd4-fec0-45d6-8fb2-c97d3f899f94",
+      "code": "LST-2026-0004"
+    },
+    "R_CAMERA": {
+      "id": "95149598-e55d-42f3-86b2-8dd1c89299b0",
+      "code": "LST-2026-0005"
+    },
+    "R_SUNGLASSES": {
+      "id": "12866576-1c9a-45df-9ef8-9ef66561872c",
+      "code": "LST-2026-0006"
+    },
+    "R_WALLET": {
+      "id": "5a2ba558-5792-4b4a-bc0f-093f9e834a0e",
+      "code": "LST-2026-0007"
+    },
+    "R_WATCH": {
+      "id": "61bb0033-39bb-4148-8ea3-3f4c88a948c0",
+      "code": "LST-2026-0008"
+    },
+    "R_BOTTLE": {
+      "id": "8d0a5360-57a1-48a0-858f-dc95e4a65c41",
+      "code": "LST-2026-0009"
+    },
+    "R_LAPTOP": {
+      "id": "30fcd778-48d8-42e5-bd51-c3aa50212bd1",
+      "code": "LST-2026-0010"
+    },
+    "R_UMBRELLA": {
+      "id": "d807d8f9-7b99-42df-8618-b3d557b5265f",
+      "code": "LST-2026-0011"
+    },
+    "R_HEADPHONE": {
+      "id": "7901641f-b20a-4a1f-9e1b-f80b6cb93a18",
+      "code": "LST-2026-0012"
+    },
+    "R_POWERBANK": {
+      "id": "4cfc4725-41c5-4b64-9c63-fe34c772ba01",
+      "code": "LST-2026-0013"
+    }
+  },
+  "found_items": {
+    "F_BACKPACK_JKT": "3f5321af-77a0-496a-abc8-027d746c4a50",
+    "F_BACKPACK_BALI": "8dbe4e1e-45c1-4bdd-8904-a77e5a4f70f7",
+    "F_CAMERA_BALI": "acbe6117-db5c-4d61-85be-7b05364eeca3",
+    "F_SUNGLASSES_SIN": "1bbb0f3c-a502-4b22-91ef-f6ee09e4223c",
+    "F_WALLET_TYO": "67c29778-c3d9-49da-8dbd-dbcc59153cca",
+    "F_WATCH_BALI": "6f529f39-6a03-4f04-bf59-2f17a2b09a3c",
+    "F_BOTTLE_SYD": "25e4f386-fb3b-43ee-8daf-b0634915ceef",
+    "F_UMBRELLA_LON": "475742ad-7e33-4672-9dda-d433ed9a21d1",
+    "F_LAPTOP_JKT": "c00f8563-7afe-4bad-b959-9e71a7f45e8b"
+  },
+  "ground_truth": {
+    "R_BACKPACK": "F_BACKPACK_JKT",
+    "R_CAMERA": "F_CAMERA_BALI",
+    "R_SUNGLASSES": "F_SUNGLASSES_SIN",
+    "R_WALLET": "F_WALLET_TYO",
+    "R_WATCH": "F_WATCH_BALI",
+    "R_BOTTLE": "F_BOTTLE_SYD",
+    "R_LAPTOP": "F_LAPTOP_JKT",
+    "R_UMBRELLA": "F_UMBRELLA_LON"
+  }
+}

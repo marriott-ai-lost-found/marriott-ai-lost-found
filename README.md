@@ -1,0 +1,276 @@
+# Marriott International – AI Lost & Found Matching System
+
+> **Academic prototype** untuk UAS AI dalam Bisnis. Dikembangkan secara independen dan **bukan** sistem resmi Marriott International. Seluruh data properti, pengguna, laporan, dan barang adalah data simulasi.
+
+Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas properti dengan AI matching (foto + deskripsi multibahasa), verifikasi klaim oleh petugas, pelacakan pengembalian, notifikasi in-app, dan dashboard analitik global. Mengacu pada **PRD FINAL v2.0**.
+
+---
+
+## 1. Fitur Utama
+
+| Role | Fitur |
+|---|---|
+| **Guest** | Registrasi & login (Supabase Auth), lapor barang hilang + unggah foto, melihat laporan sendiri & status, menjalankan AI matching, melihat kandidat, mengajukan klaim untuk kandidat yang disetujui petugas, melacak pengembalian, notifikasi |
+| **Housekeeping** | Login, dashboard properti, mencatat barang temuan + foto + lokasi penyimpanan, memperbarui lokasi & status penyimpanan (`stored`/`unclaimed`), daftar & pencarian barang temuan |
+| **Admin (Lost & Found Admin)** | Dashboard properti, laporan kehilangan properti, menjalankan/meninjau AI matching (approve/reject), verifikasi klaim (approve/reject + metode pengembalian), memproses pengembalian bertahap, mengelola barang temuan, notifikasi |
+| **Global Manager** | Dashboard global lintas properti, Reports & Analytics (filter tanggal/negara/properti, tren bulanan, per negara, per properti, performa AI, ekspor CSV), manajemen properti (CRUD), manajemen pengguna & role/properti, audit logs |
+
+**Alur utama:** `Lost Report Submitted → AI Matching → Admin Review → Guest Claim → Claim Verification → Approved/Rejected → Return Processing → Returned to Guest → Closed`.
+
+**AI Matching**
+- Image: **CLIP** `openai/clip-vit-base-patch32` (embedding visual).
+- Text: **multilingual Sentence Transformers** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`.
+- Cosine similarity → skor 0–100.
+- `Combined Score = 0.6 × Visual + 0.4 × Text` (bobot & ambang dapat dikonfigurasi via `.env` atau payload API).
+- Kategori: **High ≥ 85**, **Medium 65–84.99**, **Low < 65**.
+- Cross-property: laporan di Bali dapat cocok dengan barang temuan di Jakarta, Singapore, Tokyo, dst.
+- AI hanya memberi rekomendasi; **keputusan tetap oleh Admin** (human-in-the-loop).
+
+---
+
+## 2. Teknologi
+
+| Layer | Teknologi |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS 3, Lucide Icons, Recharts, React Router, `@supabase/supabase-js` |
+| Backend | Python 3.12, Flask 3, psycopg 3 (connection pool), Pillow, Werkzeug |
+| Database | Supabase PostgreSQL 17 (pooler session mode) |
+| Auth | Supabase Auth (email/password, JWT) |
+| Storage | Supabase Storage private buckets: `lost-item-images`, `found-item-images` |
+| AI Service | Python Flask, PyTorch (CPU), Hugging Face Transformers (CLIP), Sentence Transformers |
+| Testing | Playwright (Chrome, E2E + screenshot + console/network check), pytest (unit + RLS security) |
+
+---
+
+## 3. Arsitektur
+
+```
+┌────────────────────────────┐   login / session (JWT)   ┌──────────────────────┐
+│ React SPA (Vite + TS)      │ ────────────────────────► │ Supabase Auth        │
+│ localhost:5173             │                           └──────────────────────┘
+│  • AuthContext (session)   │
+│  • api.ts  ── Bearer JWT ──┼──────────────┐
+└────────────────────────────┘              ▼
+                                ┌──────────────────────────────┐   SQL (pooler)   ┌─────────────────────────┐
+                                │ Flask REST API  :5000        │ ───────────────► │ Supabase PostgreSQL 17  │
+                                │ • verifikasi JWT ke Auth     │                  │ 9 tabel + RLS + audit   │
+                                │ • otorisasi role + properti  │                  └─────────────────────────┘
+                                │ • storage upload/signed URL  │   JWT user       ┌─────────────────────────┐
+                                │ • notifikasi & audit log     │ ───────────────► │ Supabase Storage        │
+                                └──────────────┬───────────────┘                  │ private buckets         │
+                                               │ HTTP                             └─────────────────────────┘
+                                               ▼
+                                ┌──────────────────────────────┐
+                                │ AI Matching Service  :8001   │
+                                │ CLIP + multilingual MiniLM   │
+                                │ cosine + weighted score      │
+                                └──────────────────────────────┘
+```
+
+- Frontend **tidak** mengakses tabel bisnis langsung; semua data melalui Flask API (otorisasi server-side). Publishable key hanya untuk Supabase Auth.
+- Backend memakai koneksi langsung sebagai role `postgres` (tepercaya) untuk operasi bisnis; policy RLS tetap menjadi pertahanan berlapis dan diuji langsung memakai JWT tiap role (`tests/security`).
+- Upload gambar & pembuatan signed URL dilakukan backend memakai JWT user sehingga Storage RLS tetap berlaku.
+- Embedding AI di-cache di tabel `public.item_embeddings` (hanya backend) sehingga matching berulang cepat.
+
+---
+
+## 4. Struktur Proyek
+
+```
+marriott-ai-lost-found/
+├── frontend/                 # React + TS + Tailwind SPA
+│   ├── src/{components,context,lib,pages,types}
+│   └── .env.example
+├── backend/
+│   ├── app/{routes,services,middleware,utils}
+│   ├── scripts/seed_demo.py
+│   ├── run.py
+│   └── requirements.txt
+├── ai-service/
+│   ├── app.py
+│   ├── models/registry.py
+│   ├── matching/engine.py
+│   ├── evaluation/{dataset.json,evaluate.py,evaluation_results.json}
+│   └── requirements.txt
+├── supabase/
+│   ├── migrations/001…005_*.sql
+│   └── apply_migrations.py
+├── tests/
+│   ├── backend/test_scoring.py
+│   ├── security/test_rls.py
+│   └── frontend/ (Playwright: specs, screenshots, playwright-report)
+├── docs/
+│   ├── PHASE1_AUDIT.md       # audit database & temuan
+│   ├── TEST_REPORT.md        # hasil pengujian aktual (pytest, Playwright, evaluasi AI)
+│   ├── DEPLOYMENT.md         # panduan environment & deployment
+│   └── seed_summary.json     # akun demo & ID data hasil seed
+├── .opencode/skills/         # project skills: ui-ux-design, frontend-react, backend-flask,
+│                             # supabase-security, ai-matching, testing-playwright, devops-deployment
+├── .env.example
+└── README.md
+```
+
+---
+
+## 5. Menjalankan Proyek (Local)
+
+### Prasyarat
+- Python 3.12+, Node.js 20+ (diuji Node 26), Git, Google Chrome.
+
+### a. Environment
+Salin `.env.example` → `.env` (root) dan isi:
+```dotenv
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<publishable/anon key>
+DATABASE_URL=postgresql://postgres.<project-ref>:<DB_PASSWORD>@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
+```
+`frontend/.env` sudah berisi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL=/api`.
+
+> **Penting:** gunakan **Session Pooler** (`aws-0-<region>.pooler.supabase.com`), bukan host `db.<ref>.supabase.co` yang hanya IPv6. Jika password mengandung karakter khusus, URL-encode.
+
+### b. Instalasi dependensi
+```powershell
+python -m pip install -r backend/requirements.txt -r ai-service/requirements.txt
+cd frontend; npm install; cd ..
+cd tests/frontend; npm install; cd ../..
+```
+
+### c. Migrasi database (aditif, sudah diterapkan untuk proyek ini)
+```powershell
+python supabase/apply_migrations.py   # hanya jalankan file yang belum diterapkan
+```
+Isi migrasi:
+| File | Tujuan |
+|---|---|
+| `001_fix_grants.sql` | Cabut akses `anon`; beri DML `authenticated` (RLS tetap membatasi); `service_role` penuh; grant EXECUTE trigger; hardening fungsi helper |
+| `002_protect_profile_columns.sql` | Trigger penjaga: `role`, `property_id`, `email`, `id` di `profiles` hanya boleh diubah Global Manager / koneksi backend |
+| `003_fix_lost_image_storage_policy.sql` | Konvensi path `lost-item-images/<guest_uid>/<property_id>/<file>` + policy SELECT staf berdasarkan properti |
+| `004_staff_found_image_read_and_indexes.sql` | Staf boleh membaca foto barang temuan lintas properti (untuk peninjauan); index tanggal |
+| `005_embedding_cache.sql` | Tabel cache embedding `item_embeddings` (hanya backend, RLS aktif tanpa policy) |
+| `006_guest_matched_found_image_read.sql` | Guest boleh melihat (signed URL) foto barang temuan **hanya** yang menjadi kandidat AI matching untuk laporannya sendiri |
+
+### d. Jalankan tiga service (terminal terpisah)
+```powershell
+# 1) AI service — port 8001 (unduh model CLIP + MiniLM saat pertama kali, ± 1 GB)
+cd ai-service; python app.py
+# opsional: sekali saja untuk memuat model:  curl -X POST http://127.0.0.1:8001/warmup
+
+# 2) Backend — port 5000
+cd backend; python run.py
+
+# 3) Frontend — port 5173
+cd frontend; npm run dev
+```
+Buka **http://127.0.0.1:5173**. Cek kesehatan: `GET http://127.0.0.1:5000/api/health`.
+
+### e. Seed data demo (sekali, database kosong)
+```powershell
+python backend/scripts/seed_demo.py
+```
+Skrip ini membuat 6 properti, 15 akun demo, mengunggah foto contoh (Wikimedia Commons; fallback placeholder), membuat 9 found items + 10 lost reports melalui API, menjalankan AI matching, lalu memproses alur nyata: peninjauan kandidat, klaim disetujui/ditolak, pengembalian (closed, ready_for_collection, preparing_for_return, returned_to_guest), serta backdate sebagian data untuk tren 6 bulan.
+
+### Akun demo (password semua: `Marriott#2026`)
+| Role | Email |
+|---|---|
+| Guest | `guest.ayu@marriott-demo.test`, `guest.daniel@marriott-demo.test` |
+| Housekeeping | `hk.bali@…`, `hk.jakarta@…`, `hk.singapore@…`, `hk.tokyo@…`, `hk.sydney@…`, `hk.london@…` |
+| Admin | `admin.bali@…`, `admin.jakarta@…`, `admin.singapore@…`, `admin.tokyo@…`, `admin.sydney@…`, `admin.london@…` |
+| Global Manager | `manager@marriott-demo.test` |
+
+(`…` = `@marriott-demo.test`; daftar lengkap & ID data ada di `docs/seed_summary.json`.)
+
+---
+
+## 6. API Backend (ringkas)
+
+Semua endpoint berprefix `/api` dan (kecuali `/health`) membutuhkan header `Authorization: Bearer <access_token Supabase>`.
+
+| Area | Endpoint |
+|---|---|
+| Auth/health | `GET /health`, `GET /me` |
+| Properti | `GET /properties`; `POST/PATCH/DELETE /properties[/:id]` (GM) |
+| Pengguna | `GET /users` (GM), `PATCH /users/:id` (GM — role & properti) |
+| Laporan hilang | `POST /lost-reports` (guest, multipart), `GET /lost-reports`, `GET/PATCH /lost-reports/:id`, `GET /lost-reports/:id/matches`, `POST /lost-reports/:id/matches/run`, `GET /lost-reports/:id/timeline` |
+| Barang temuan | `POST /found-items` (hk/admin, multipart), `GET /found-items`, `GET/PATCH /found-items/:id` |
+| Hasil AI | `GET /matches`, `PATCH /matches/:id/review` (admin/GM) |
+| Klaim | `POST /claims` (guest), `GET /claims`, `GET /claims/:id`, `PATCH /claims/:id/review` (admin/GM) |
+| Pengembalian | `GET /returns`, `GET /returns/:id`, `PATCH /returns/:id` (admin/GM) |
+| Notifikasi | `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all` |
+| Analytics | `GET /analytics/overview?country=&property_id=&date_from=&date_to=` (admin/GM) |
+| Dashboard | `GET /dashboard` (ringkasan sesuai role) |
+| Audit | `GET /audit-logs` (GM) |
+
+Format error konsisten: `{"error": {"message": "...", "code": "...", "details": {...}}}`.
+
+### AI Service endpoints (`http://127.0.0.1:8001`)
+`GET /health`, `GET /config`, `POST /warmup`, `POST /embed/image`, `POST /embed/image-url`, `POST /embed/text`, `POST /embed/item`, `POST /score`, `POST /match`.
+
+Contoh scoring:
+```json
+POST /score
+{
+  "lost": {"image_embedding": [...], "text_embedding": [...]},
+  "candidates": [{"id": "...", "image_embedding": [...], "text_embedding": [...]}],
+  "weights": {"visual": 0.6, "text": 0.4},
+  "thresholds": {"high": 85, "medium": 65}
+}
+```
+Bila foto tidak tersedia pada salah satu sisi, bobot dinormalisasi ulang ke modalitas yang tersedia (mis. teks saja) — didokumentasikan di `matching/engine.py`.
+
+---
+
+## 7. Keamanan
+
+- **RLS aktif di 9 tabel** + `item_embeddings`; role `anon` tidak memiliki hak apa pun atas tabel aplikasi.
+- Guest hanya melihat laporan/klaim/pengembalian/notifikasi miliknya; housekeeping/admin dibatasi `property_id`; Global Manager lintas properti.
+- **Anti-eskalasi role**: trigger `trg_guard_profile_privileges` menolak perubahan `role`, `property_id`, `email`, `id` oleh pemilik akun; registrasi publik selalu menghasilkan role `guest` (trigger `handle_new_user`).
+- Validasi server-side di setiap endpoint (kepemilikan, status, transisi, field); otorisasi bukan hanya di UI.
+- Upload gambar divalidasi: MIME & format (JPEG/PNG/WEBP), ukuran ≤ 5 MB, isi file diverifikasi Pillow, dimensi minimum 32×32, nama file di-generate ulang.
+- Bucket private; akses via signed URL berumur pendek (default 600 detik) setelah otorisasi. Guest tidak dapat mengakses foto barang temuan; staf lintas properti dapat melihat foto barang temuan untuk peninjauan (bukan data pribadi tamu).
+- Secret hanya di `.env` (gitignored); `frontend/.env` hanya berisi publishable key. Password tidak pernah disimpan aplikasi (Supabase Auth + bcrypt).
+- Audit log untuk setiap aksi penting; notifikasi in-app untuk seluruh peristiwa yang diminta PRD.
+- Header keamanan dasar (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`), CORS dibatasi origin frontend.
+
+---
+
+## 8. Pengujian
+
+```powershell
+# Unit test engine AI (tanpa model)
+python -m pytest tests/backend -q
+
+# Security: RLS & Storage policies via Supabase REST dengan JWT tiap role
+python -m pytest tests/security -q
+
+# E2E Playwright (butuh ketiga service berjalan + data seed)
+cd tests/frontend; npx playwright test
+
+# Evaluasi AI berlabel (Precision@5, Recall@5, Top-1, FMR)
+python ai-service/evaluation/evaluate.py
+```
+
+### Hasil pengujian terakhir (22 Desember 2026)
+| Suite | Hasil |
+|---|---|
+| Unit test engine AI | **15 passed** |
+| Security RLS + Storage | **17 passed** |
+| E2E Playwright (4 role + responsive) | **20 passed** (5,4 menit), 33 screenshot |
+| Frontend `tsc --noEmit` + `npm run build` | lulus |
+| Evaluasi AI | Precision@5 0.16 (maks 0.20), Recall@5 1.00, Top-1 Accuracy 1.00, FMR@medium 1.22%, FMR@high 0.00% |
+
+Detail lengkap, cakupan tiap test, bug yang ditemukan selama pengujian, dan catatan performa ada di **`docs/TEST_REPORT.md`** (lihat juga `tests/frontend/screenshots/` dan `ai-service/evaluation/evaluation_results.json`).
+
+> **Catatan performa:** latensi round-trip database dari mesin uji ke pooler Supabase region `eu-west-1` ±0,8 detik per query, sehingga dashboard lokal saat ini ±5–8 detik (di atas target NFR-02 ≤3 detik). AI matching baru ±12–19 detik termasuk embedding CLIP di CPU. Untuk demo lokal fungsi berjalan normal; untuk memenuhi target performa, deploy backend/AI di region yang sama dengan database dan gabungkan query.
+
+---
+
+## 9. Keterbatasan & Catatan Akademik
+
+- Prototype akademik dengan data simulasi; tidak terhubung ke sistem operasional Marriott.
+- Model AI memakai pretrained zero-shot (tanpa fine-tuning); evaluasi memakai dataset kecil buatan penyusun (10 laporan × 9 barang) — lihat bagian limitations di `evaluation_results.json`.
+- Email konfirmasi pendaftaran memakai layanan email default Supabase; akun demo sudah dikonfirmasi.
+- Prediksi biaya/KPI di PRD bersifat ilustratif, bukan hasil pengukuran operasional.
+- Foto contoh berasal dari Wikimedia Commons (lisensi bervariasi, hanya untuk demo akademik) atau placeholder acak bila unduhan gagal.
+
+## 10. Lisensi
+Proyek akademik — bebas digunakan untuk keperluan pembelajaran UAS AI dalam Bisnis.
