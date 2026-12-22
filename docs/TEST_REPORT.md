@@ -99,6 +99,13 @@ Sesuai arahan, aplikasi difokuskan ke inti: **lapor barang hilang/temuan → AI 
 - Polish lanjutan: hero berfoto di halaman detail laporan & Claims/Returns, auto-redirect ke Claims setelah klaim terkirim, eyebrow konsisten di halaman admin, dan perbaikan deadlock `navigator.locks` pada AuthContext (token provider kini membaca `sessionRef`, `loadMe` ditunda keluar dari callback `onAuthStateChange`) yang sebelumnya membuat login sesekali menggantung.
 - Playwright disesuaikan & dijalankan ulang: **19 passed** (01: 4, 02: 4, 03: 2, 04: 4, 05: 3, 06: 2). Tiga bug alur ditemukan & diperbaiki: (a) tautan sidebar "Record Found Item" (`/hk/found?new=1`) tidak membuka modal saat sudah berada di `/hk/found` — efek kini bereaksi terhadap query param; (b) peringatan React `fetchPriority` pada gambar landing dihapus; (c) race kondisi saat filter/pencarian diganti cepat di My Reports (respons lama menimpa hasil filter baru) — ditambahkan penomoran urutan request (`requestSeq`).
 
+## 6d. Perbaikan Fokus Input di Modal (Bug Report Pengguna)
+**Gejala:** saat mengetik deskripsi di modal "Record a found item", setiap satu ketikan membuat fokus berpindah sehingga pengguna harus mengklik input lagi untuk setiap kata.
+**Akar masalah:** effect di komponen `Modal` (`frontend/src/components/ui.tsx`) memiliki dependency `[open, onClose]`; karena `onClose` adalah arrow function baru di setiap render, effect berjalan ulang tiap ketikan dan memanggil `panelRef.current.focus()` — fokus pindah dari `<input>/<textarea>` ke panel dialog.
+**Perbaikan:** `onClose` disimpan di `useRef` sehingga effect hanya berjalan saat `open` berubah; `ImageUpload` juga memakai `useMemo` untuk object URL preview agar tidak dibuat/di-revoke tiap render.
+**Regresi test:** spec `03-housekeeping-flow` kini mengetik satu kalimat penuh ke `#fi-desc` dengan `pressSequentially` dan memverifikasi `toHaveValue(kalimat lengkap)` — akan gagal bila fokus hilang di tengah pengetikan.
+**Verifikasi ulang:** pytest **32 passed** (15 unit + 17 security), Playwright **19 passed**, `tsc --noEmit` + `npm run build` lulus, health check backend/DB/AI/frontend OK.
+
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell
 python -m pytest tests/backend tests/security -q

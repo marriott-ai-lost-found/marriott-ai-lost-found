@@ -36,7 +36,11 @@ test.describe.serial('Housekeeping flow', () => {
     await dialog.locator('#fi-brand').fill('Anker');
     await dialog.locator('#fi-found').fill('Room 1204');
     await dialog.locator('#fi-storage').fill('Lost & Found Room B-01');
-    await dialog.locator('#fi-desc').fill('Black universal travel adapter with two USB-C ports, small scratch on the side, stored with a short cable.');
+    // Regresi fokus: mengetik satu kalimat penuh harus masuk tanpa kehilangan fokus per kata.
+    const descriptionText = 'Black universal travel adapter with two USB-C ports, small scratch on the side, stored with a short cable.';
+    await dialog.locator('#fi-desc').click();
+    await dialog.locator('#fi-desc').pressSequentially(descriptionText, { delay: 3 });
+    await expect(dialog.locator('#fi-desc')).toHaveValue(descriptionText);
     await dialog.locator('input[type=file]').setInputFiles(asset('laptop_found.jpg'));
     await expect(dialog.getByAltText('Pratinjau gambar')).toBeVisible();
     await shot(page, '10-found-item-modal');

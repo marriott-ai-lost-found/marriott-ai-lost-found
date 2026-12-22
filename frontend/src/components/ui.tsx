@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useMemo, useRef } from 'react';
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, ImagePlus, Inbox, Loader2, X } from 'lucide-react';
 import { cn } from '../lib/format';
@@ -172,10 +172,15 @@ const modalSizes = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w
 
 export function Modal({ open, onClose, title, subtitle, children, footer, size = 'md' }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Simpan onClose terbaru di ref agar effect di bawah hanya berjalan saat `open` berubah.
+  // Jika `onClose` (fungsi inline dari parent) masuk dependency, effect jalan ulang setiap
+  // render → panelRef.focus() dipanggil terus → input kehilangan fokus tiap satu ketikan.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
@@ -185,7 +190,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-navy-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -357,12 +362,14 @@ interface ImageUploadProps {
 }
 export function ImageUpload({ file, onChange, existingUrl, required, error, maxMb = 5 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const preview = file ? URL.createObjectURL(file) : existingUrl || null;
+  // Object URL dibuat stabil per file (bukan tiap render) agar preview tidak berkedip saat mengetik.
+  const localUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  const preview = localUrl || existingUrl || null;
   useEffect(() => {
     return () => {
-      if (file) URL.revokeObjectURL(preview as string);
+      if (localUrl) URL.revokeObjectURL(localUrl);
     };
-  }, [file, preview]);
+  }, [localUrl]);
   const handlePick = (f: File | null) => {
     if (!f) return onChange(null);
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) {
