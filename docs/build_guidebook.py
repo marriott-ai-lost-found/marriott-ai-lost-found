@@ -7,7 +7,11 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent
 md_text = (ROOT / "GUIDEBOOK.md").read_text(encoding="utf-8")
-body = markdown.markdown(md_text, extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"title": "Daftar Isi"}})
+_md = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"], extension_configs={"toc": {"title": "", "toc_depth": "2-3"}})
+body = _md.convert(md_text)
+# Markdown 'toc' extension menaruh HTML daftar isi di properti .toc (tanpa wrapper <div class="toc">)
+toc_html = getattr(_md, "toc", "") or ""
+toc_html = toc_html.replace('<div class="toc">', "").replace("</div>", "", 1) if toc_html.startswith('<div class="toc">') else toc_html
 
 CSS = """
 :root{--navy:#14263D;--navy2:#0C1828;--gold:#B9975B;--gold2:#D5BB85;--bg:#F2F4F7;--ink:#1F2937;--muted:#64748B;--line:#E2E8F0}
@@ -77,8 +81,8 @@ html = f"""<!doctype html>
   <div class="chips"><span class="chip"><b>Guest</b> · lapor &amp; klaim</span><span class="chip"><b>Housekeeping</b> · catat barang temuan</span><span class="chip"><b>Admin</b> · verifikasi &amp; pengembalian</span><span class="chip"><b>Global Manager</b> · properti &amp; akses</span></div>
 </header>
 <div class="wrap">
-  <nav class="toc"><div class="toctitle">Daftar Isi</div>{body_toc if (body_toc := '') else ''}{__import__('re').search(r'(<div class="toc">.*?</div>)', body, __import__('re').S).group(1) if '<div class="toc">' in body else ''}</nav>
-  <article>{__import__('re').sub(r'<div class="toc">.*?</div>', '', body, flags=__import__('re').S)}</article>
+  <nav class="toc"><div class="toctitle">Daftar Isi</div>{toc_html}</nav>
+  <article>{body}</article>
 </div>
 <footer class="footer">Marriott International – AI Lost &amp; Found Matching System · Guidebook v1.0 · Academic Prototype · UAS AI dalam Bisnis</footer>
 </body>
