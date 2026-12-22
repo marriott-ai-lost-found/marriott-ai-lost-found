@@ -6,6 +6,13 @@ test.describe('Responsive interface', () => {
 
   test('login and guest dashboard render on mobile without horizontal overflow', async ({ page }) => {
     const errs = trackErrors(page);
+    // Landing page publik dengan foto hero juga harus rapi di mobile
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /Every lost item has a way home/i })).toBeVisible({ timeout: 25_000 });
+    const overflowLanding = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflowLanding).toBe(false);
+    await shot(page, '00-landing-mobile');
+
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     const overflowLogin = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

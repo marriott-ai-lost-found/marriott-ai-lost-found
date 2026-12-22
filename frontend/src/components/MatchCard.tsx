@@ -13,19 +13,37 @@ interface Props {
 
 export default function MatchCard({ match, perspective, onClaim, onReview, reviewing }: Props) {
   const combined = match.combined_similarity ?? 0;
+  const ringColor = match.match_level === 'high' ? '#059669' : match.match_level === 'medium' ? '#B9975B' : '#64748B';
+  const pct = Math.max(0, Math.min(100, combined));
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-      <div className="grid gap-0 sm:grid-cols-[190px_1fr]">
-        <div className="relative h-44 bg-gradient-to-br from-navy-50 to-slate-100 sm:h-full sm:min-h-[200px]">
+    <div className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-gold-200 hover:shadow-lifted">
+      <div className="grid gap-0 sm:grid-cols-[210px_1fr]">
+        <div className="relative h-48 bg-gradient-to-br from-navy-100 to-slate-100 sm:h-full sm:min-h-[220px]">
           {match.found_image_url ? (
-            <img src={match.found_image_url} alt={match.found_item_name || 'Found item'} className="h-full w-full object-cover" loading="lazy" />
+            <img src={match.found_image_url} alt={match.found_item_name || 'Found item'} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
           ) : (
             <div className="flex h-full items-center justify-center text-xs text-slate-400">No photo</div>
           )}
-          <div className="absolute left-3 top-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-transparent to-navy-950/20" />
+          <div className="absolute left-3 top-3 flex flex-col gap-1.5">
             <Badge tone={matchLevelTone(match.match_level)} className="shadow-sm">
               <Sparkles className="h-3 w-3" /> {MATCH_LEVEL_LABELS[match.match_level] ?? match.match_level}
             </Badge>
+          </div>
+          <div className="absolute bottom-3 left-3 flex items-center gap-2.5">
+            <div
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full shadow-lg"
+              style={{ background: `conic-gradient(${ringColor} ${pct * 3.6}deg, rgba(255,255,255,0.28) 0deg)` }}
+              title="Combined similarity"
+            >
+              <span className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/95 text-[13px] font-bold tabular-nums text-navy-900">
+                {formatPercent(combined, 0)}
+              </span>
+            </div>
+            <div className="text-white drop-shadow">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-gold-200">Combined score</p>
+              <p className="text-xs font-medium">0.6 × visual + 0.4 × text</p>
+            </div>
           </div>
         </div>
 
@@ -34,7 +52,7 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-semibold text-navy-900">{match.found_item_name || match.item_name}</h3>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">{match.item_code}</span>
+                <span className="rounded-md bg-navy-50 px-1.5 py-0.5 font-mono text-[11px] text-navy-700">{match.item_code}</span>
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1">
@@ -62,15 +80,11 @@ export default function MatchCard({ match, perspective, onClaim, onReview, revie
           </p>
 
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <ScoreBar label="Visual similarity (CLIP)" value={match.visual_similarity} tone="navy" />
               <ScoreBar label="Text similarity (multilingual)" value={match.text_similarity} tone="gold" />
             </div>
-            <div>
-              <ScoreBar label="Combined score" value={match.combined_similarity} tone={combined >= 85 ? 'green' : 'navy'} />
-              <p className="mt-1 text-[11px] text-slate-400">0.6 × visual + 0.4 × text</p>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2 sm:items-end">
               {perspective === 'staff' && onReview && match.review_status === 'pending' && (
                 <>
                   <Button size="sm" variant="outline" icon={<X className="h-3.5 w-3.5" />} disabled={reviewing} onClick={() => onReview(match, 'rejected')}>

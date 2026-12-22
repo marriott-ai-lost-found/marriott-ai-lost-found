@@ -14,9 +14,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-navy-900 text-white hover:bg-navy-800 shadow-sm disabled:bg-navy-300',
-  gold: 'bg-gold-500 text-navy-950 hover:bg-gold-400 shadow-sm font-semibold disabled:bg-gold-200',
-  outline: 'border border-slate-300 bg-white text-navy-900 hover:bg-slate-50 hover:border-slate-400',
+  primary: 'bg-gradient-to-b from-navy-800 to-navy-900 text-white hover:from-navy-700 hover:to-navy-900 shadow-sm btn-glow-navy disabled:from-navy-300 disabled:to-navy-300 disabled:shadow-none',
+  gold: 'bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 bg-[length:200%_100%] bg-left text-navy-950 hover:bg-right shadow-sm btn-glow-gold font-semibold disabled:from-gold-200 disabled:via-gold-200 disabled:to-gold-200 disabled:shadow-none',
+  outline: 'border border-slate-300 bg-white text-navy-900 hover:bg-slate-50 hover:border-gold-400',
   ghost: 'text-navy-800 hover:bg-navy-50',
   danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm disabled:bg-red-300',
   subtle: 'bg-navy-50 text-navy-900 hover:bg-navy-100',
@@ -33,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-lg font-medium transition focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-xl font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100',
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -104,6 +104,27 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 /* ---------------------------------- Card ----------------------------------- */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn('card-base', className)}>{children}</div>;
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn('animate-shimmer rounded-lg', className)} />;
+}
+
+export function CardSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="card-base space-y-4 p-5" aria-hidden>
+      <Skeleton className="h-5 w-1/3" />
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function CardHeader({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
@@ -263,21 +284,30 @@ export function Pagination({ page, perPage, total, onChange }: { page: number; p
 
 export function StatCard({ label, value, icon, hint, tone = 'navy' }: { label: string; value: ReactNode; icon?: ReactNode; hint?: string; tone?: 'navy' | 'gold' | 'green' | 'amber' | 'red' }) {
   const tones: Record<string, string> = {
-    navy: 'bg-navy-50 text-navy-800',
-    gold: 'bg-gold-50 text-gold-700',
-    green: 'bg-emerald-50 text-emerald-700',
-    amber: 'bg-amber-50 text-amber-700',
-    red: 'bg-red-50 text-red-700',
+    navy: 'from-navy-800 to-navy-600 text-white shadow-navy-900/20',
+    gold: 'from-gold-500 to-gold-300 text-navy-950 shadow-gold-500/30',
+    green: 'from-emerald-600 to-emerald-400 text-white shadow-emerald-600/20',
+    amber: 'from-amber-500 to-amber-300 text-navy-950 shadow-amber-500/25',
+    red: 'from-red-600 to-red-400 text-white shadow-red-600/20',
+  };
+  const bars: Record<string, string> = {
+    navy: 'from-navy-800 to-navy-300',
+    gold: 'from-gold-500 to-gold-200',
+    green: 'from-emerald-600 to-emerald-200',
+    amber: 'from-amber-500 to-amber-200',
+    red: 'from-red-600 to-red-200',
   };
   return (
-    <div className="card-base p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <div className="card-base group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-lifted sm:p-5">
+      <div className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80', bars[tone])} />
+      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gold-100/40 blur-2xl transition group-hover:bg-gold-200/60" />
+      <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-navy-900">{value}</p>
-          {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+          <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+          <p className="mt-1.5 font-display text-[28px] font-semibold leading-none tabular-nums text-navy-900">{value}</p>
+          {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
         </div>
-        {icon && <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', tones[tone])}>{icon}</div>}
+        {icon && <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition group-hover:scale-105', tones[tone])}>{icon}</div>}
       </div>
     </div>
   );
@@ -387,12 +417,13 @@ export function ImageUpload({ file, onChange, existingUrl, required, error, maxM
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: string; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-navy-900 sm:text-[28px]">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-sm text-slate-500">{subtitle}</p>}
+        {eyebrow && <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-700">{eyebrow}</p>}
+        <h1 className="font-display text-2xl font-semibold text-navy-900 sm:text-[30px]">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

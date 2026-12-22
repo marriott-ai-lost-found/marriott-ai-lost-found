@@ -10,7 +10,7 @@ test.describe.serial('Global Manager flow', () => {
     await expect(page.getByRole('heading', { name: 'Global operations' })).toBeVisible();
     await expect(page.getByText('Reports by country')).toBeVisible();
     await expect(page.getByText('Recent system activity')).toBeVisible();
-    const statValue = page.locator('.card-base p.text-2xl').first();
+    const statValue = page.locator('.card-base p.tabular-nums').first();
     await expect(statValue).toBeVisible();
     const num = Number((await statValue.innerText()).replace(/,/g, ''));
     expect(num).toBeGreaterThan(0);
@@ -113,6 +113,9 @@ test.describe.serial('Global Manager flow', () => {
 
     await page.getByRole('link', { name: 'Audit Logs' }).click();
     await expect(page).toHaveURL(/\/gm\/audit$/);
+    await expect(page.getByRole('heading', { name: 'Audit logs' })).toBeVisible();
+    await page.getByLabel('Cari audit log').fill('review_claim');
+    await page.getByLabel('Cari audit log').press('Enter');
     await expect(page.getByText('review_claim').first()).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Cari audit log').fill('create_lost_report');
     await page.getByLabel('Cari audit log').press('Enter');

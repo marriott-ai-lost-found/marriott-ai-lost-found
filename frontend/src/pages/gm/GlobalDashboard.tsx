@@ -4,7 +4,8 @@ import { Activity, Building2, CheckCircle2, ClipboardCheck, ClipboardList, Globe
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { formatNumber, ROLE_LABELS, timeAgo } from '../../lib/format';
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard } from '../../components/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, StatCard } from '../../components/ui';
+import HeroBanner, { HeroChip } from '../../components/HeroBanner';
 
 interface GmDash {
   stats: { lost_reports: number; found_items: number; ai_matches: number; pending_claims: number; approved_claims: number; returned_items: number; properties: number; staff: number };
@@ -39,17 +40,24 @@ export default function GlobalDashboard() {
   const s = data.stats;
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        image="/images/hero-hotel-night.jpg"
+        eyebrow="Global Manager · Cross-property overview"
         title="Global operations"
-        subtitle={`Selamat datang, ${user?.full_name}. Pantau performa Lost & Found di seluruh properti Marriott (cakupan simulasi).`}
+        subtitle={`Selamat datang, ${user?.full_name}. Pantau performa Lost & Found di seluruh properti Marriott dalam cakupan prototipe — dari laporan tamu hingga barang kembali.`}
         actions={
           <>
-            <Link to="/gm/reports"><Button variant="outline" icon={<Globe2 className="h-4 w-4" />}>Reports &amp; analytics</Button></Link>
+            <Link to="/gm/reports"><Button variant="outline" className="border-white/25 bg-white/10 text-white hover:border-gold-300 hover:bg-white/20 hover:text-white" icon={<Globe2 className="h-4 w-4" />}>Reports &amp; analytics</Button></Link>
             <Link to="/gm/properties"><Button variant="gold" icon={<Building2 className="h-4 w-4" />}>Manage properties</Button></Link>
           </>
         }
-      />
+      >
+        <HeroChip label="Lost reports" value={formatNumber(s.lost_reports)} icon={<ClipboardList className="h-5 w-5" />} />
+        <HeroChip label="Found items" value={formatNumber(s.found_items)} icon={<PackageSearch className="h-5 w-5" />} />
+        <HeroChip label="AI matches" value={formatNumber(s.ai_matches)} icon={<Sparkles className="h-5 w-5" />} />
+        <HeroChip label="Properties" value={formatNumber(s.properties)} icon={<Building2 className="h-5 w-5" />} />
+      </HeroBanner>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Total lost reports" value={formatNumber(s.lost_reports)} icon={<ClipboardList className="h-5 w-5" />} hint="Semua properti" />
@@ -62,7 +70,7 @@ export default function GlobalDashboard() {
         <StatCard label="Staff accounts" value={formatNumber(s.staff)} icon={<Users className="h-5 w-5" />} tone="gold" hint="Housekeeping & admin" />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader title="Reports by country" subtitle="Jumlah laporan kehilangan per negara" action={<Link to="/gm/reports" className="text-sm font-medium text-navy-700 hover:underline">Details</Link>} />
           {data.country_stats.length === 0 ? (

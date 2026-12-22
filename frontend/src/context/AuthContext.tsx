@@ -120,7 +120,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         emailRedirectTo: `${window.location.origin}/login`,
       },
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('rate limit')) {
+        throw new Error(
+          'Batas pengiriman email Supabase sedang tercapai (email rate limit). Gunakan akun demo untuk preview, atau minta admin mengonfirmasi akun Anda secara manual.',
+        );
+      }
+      throw new Error(error.message);
+    }
     if (data.session) {
       setSession(data.session);
       await loadMe();
@@ -142,7 +150,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (error.message.toLowerCase().includes('rate limit')) {
+        throw new Error('Batas pengiriman email Supabase sedang tercapai. Coba lagi beberapa saat lagi atau hubungi admin properti.');
+      }
+      throw new Error(error.message);
+    }
   }, []);
 
   const updatePassword = useCallback(async (password: string) => {

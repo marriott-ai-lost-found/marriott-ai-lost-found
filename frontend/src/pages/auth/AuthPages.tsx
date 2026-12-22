@@ -1,66 +1,108 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Camera,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Globe2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  User as UserIcon,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { homeForRole } from '../../components/ProtectedRoute';
 import { Button, Field, Input } from '../../components/ui';
 import { cn } from '../../lib/format';
 
 const FEATURES = [
-  { icon: <Sparkles className="h-5 w-5" />, title: 'AI Photo & Description Matching', text: 'CLIP vision embeddings combined with multilingual sentence transformers.' },
-  { icon: <ShieldCheck className="h-5 w-5" />, title: 'Human-in-the-Loop Verification', text: 'AI recommends, hotel staff verify ownership and manage every claim.' },
-  { icon: <KeyRound className="h-5 w-5" />, title: 'Role-Based & Cross-Property', text: 'Secure access for guests, housekeeping, property admins and global managers.' },
+  { icon: <Camera className="h-5 w-5" />, title: 'AI photo & description matching', text: 'CLIP vision embeddings combined with multilingual sentence transformers.' },
+  { icon: <ShieldCheck className="h-5 w-5" />, title: 'Human-in-the-loop verification', text: 'AI recommends; hotel staff verify ownership and manage every claim.' },
+  { icon: <Globe2 className="h-5 w-5" />, title: 'Role-based & cross-property', text: 'Secure access for guests, housekeeping, property admins and global managers.' },
+];
+
+const DEMO_ACCOUNTS = [
+  { label: 'Global Manager', email: 'manager@marriott-demo.test', icon: <Globe2 className="h-4 w-4" /> },
+  { label: 'Property Admin', email: 'admin.bali@marriott-demo.test', icon: <Building2 className="h-4 w-4" /> },
+  { label: 'Housekeeping', email: 'hk.bali@marriott-demo.test', icon: <Users className="h-4 w-4" /> },
+  { label: 'Guest', email: 'guest.ayu@marriott-demo.test', icon: <UserRound className="h-4 w-4" /> },
 ];
 
 function AuthShell({ children, heading, subheading }: { children: React.ReactNode; heading: string; subheading: string }) {
   return (
-    <div className="flex min-h-screen bg-canvas">
-      <div className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex xl:p-14">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-navy-500/30 blur-3xl" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-500 font-display text-2xl font-bold text-navy-950">M</div>
-            <div>
-              <p className="font-display text-xl font-semibold tracking-wide">Marriott</p>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-gold-300">Lost &amp; Found AI Matching</p>
-            </div>
-          </div>
-          <h2 className="mt-16 max-w-md font-display text-4xl font-semibold leading-tight xl:text-[42px]">
-            Reunite guests with what matters <span className="text-gold-400">most.</span>
-          </h2>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-navy-100">
-            An intelligent lost &amp; found workspace for Marriott properties — from the first report to the final handover.
-          </p>
-        </div>
-        <div className="relative space-y-5">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="flex gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold-400 ring-1 ring-white/10">{f.icon}</div>
-              <div>
-                <p className="text-sm font-semibold text-white">{f.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-navy-200">{f.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="relative text-[11px] leading-relaxed text-navy-300">
-          Academic prototype for UAS AI dalam Bisnis. Independently developed, not an official Marriott International system.
-        </p>
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-navy-950 text-white">
+      <img src="/images/hero-lobby.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover animate-kenburns" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+      <div className="absolute inset-0 hero-shade" />
+      <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/25 to-navy-950/70" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-500/25 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-navy-500/40 blur-3xl" />
 
-      <div className="flex flex-1 items-center justify-center p-5 sm:p-10">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-900 font-display text-xl font-bold text-gold-400">M</div>
-            <div>
-              <p className="font-display text-lg font-semibold text-navy-900">Marriott</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-gold-700">Lost &amp; Found AI Matching</p>
+      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 sm:py-6">
+        <header className="flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</span>
+            <span>
+              <span className="block font-display text-xl font-semibold tracking-wide">Marriott</span>
+              <span className="block text-[10px] uppercase tracking-[0.24em] text-gold-300">Lost &amp; Found AI Matching</span>
+            </span>
+          </Link>
+          <Link to="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur transition hover:bg-white/20">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to home
+          </Link>
+        </header>
+
+        <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-10">
+          <div className="hidden lg:block">
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-200 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5" /> Luxury hospitality · AI matching
+            </p>
+            <h2 className="mt-6 max-w-xl font-display text-5xl font-semibold leading-[1.08] tracking-tight xl:text-[54px]">
+              Reunite guests with what matters <span className="text-gradient-gold italic">most.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-navy-100">
+              An intelligent lost &amp; found workspace for Marriott properties — from the first report to the final handover.
+            </p>
+            <div className="mt-9 space-y-4">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="flex max-w-md items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.07] p-3.5 backdrop-blur-md">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950">{f.icon}</div>
+                  <div>
+                    <p className="text-sm font-semibold text-white">{f.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-navy-100/85">{f.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8 flex gap-3">
+              {['/images/hero-resort.jpg', '/images/hero-suite.jpg', '/images/hero-dining.jpg', '/images/hero-hotel-night.jpg'].map((src, i) => (
+                <div key={src} className={cn('h-20 w-20 overflow-hidden rounded-2xl border-2 border-white/20 shadow-lifted', i === 1 && 'h-24 w-24 -translate-y-2')}>
+                  <img src={src} alt="" className="h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).parentElement!.style.display = 'none')} />
+                </div>
+              ))}
             </div>
           </div>
-          <h1 className="font-display text-3xl font-semibold text-navy-900">{heading}</h1>
-          <p className="mt-2 text-sm text-slate-500">{subheading}</p>
-          <div className="mt-8">{children}</div>
+
+          <div className="mx-auto w-full max-w-md">
+            <div className="glass-card p-6 text-ink sm:p-8">
+              <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 font-display text-lg font-bold text-gold-400">M</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-700">Marriott · Lost &amp; Found AI</span>
+              </div>
+              <h1 className="font-display text-3xl font-semibold text-navy-900 sm:text-[34px]">{heading}</h1>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{subheading}</p>
+              <div className="mt-7">{children}</div>
+            </div>
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-navy-200/80">
+              Academic prototype for UAS AI dalam Bisnis. Independently developed, not an official Marriott International system.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -104,8 +146,21 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [demoBusy, setDemoBusy] = useState<string | null>(null);
 
   if (!authLoading && user) return <Navigate to={location.state?.from || homeForRole(user.role)} replace />;
+
+  const demoLogin = async (demoEmail: string) => {
+    setErrors({});
+    setDemoBusy(demoEmail);
+    try {
+      await signIn(demoEmail, 'Marriott#2026');
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : 'Gagal masuk dengan akun demo' });
+    } finally {
+      setDemoBusy(null);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,6 +214,31 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
+
+        <div className="pt-1">
+          <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" /> Demo accounts · one click <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {DEMO_ACCOUNTS.map((d) => (
+              <button
+                key={d.email}
+                type="button"
+                onClick={() => demoLogin(d.email)}
+                disabled={submitting || demoBusy !== null}
+                className="group flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-left text-xs font-medium text-navy-800 transition hover:border-gold-400 hover:bg-gold-50 disabled:opacity-60"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-700 transition group-hover:bg-gold-500 group-hover:text-navy-950">
+                  {demoBusy === d.email ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-navy-700 border-t-transparent" /> : d.icon}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate">{d.label}</span>
+                  <span className="block truncate text-[10px] font-normal text-slate-400">password: Marriott#2026</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </form>
     </AuthShell>
   );

@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import type { Property } from '../../types';
 import { formatDate } from '../../lib/format';
 import { Button, Card, EmptyState, ErrorState, Field, Input, LoadingBlock, Modal, PageHeader, Textarea } from '../../components/ui';
+import PropertyImage from '../../components/PropertyImage';
 
 interface FormState { property_name: string; property_code: string; country: string; city: string; address: string; timezone: string }
 const EMPTY: FormState = { property_name: '', property_code: '', country: '', city: '', address: '', timezone: '' };
@@ -104,6 +105,7 @@ export default function PropertiesPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
+        eyebrow="Global Manager · Network"
         title="Property management"
         subtitle="Kelola informasi properti dalam cakupan prototipe: nama, kode, negara, kota, alamat, dan zona waktu."
         actions={<Button variant="gold" icon={<Plus className="h-4 w-4" />} onClick={openCreate}>Add property</Button>}
@@ -132,8 +134,15 @@ export default function PropertiesPage() {
                 {items.map((p) => (
                   <tr key={p.id}>
                     <td>
-                      <p className="font-medium text-navy-900">{p.property_name}</p>
-                      <p className="max-w-xs truncate text-xs text-slate-500">{p.address || 'Alamat belum diisi'}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="h-12 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100 shadow-sm">
+                          <PropertyImage code={p.property_code} city={p.city} country={p.country} alt="" className="h-full w-full" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-navy-900">{p.property_name}</p>
+                          <p className="max-w-xs truncate text-xs text-slate-500">{p.address || 'Alamat belum diisi'}</p>
+                        </div>
+                      </div>
                     </td>
                     <td><span className="rounded bg-navy-50 px-2 py-1 font-mono text-xs font-semibold text-navy-800">{p.property_code}</span></td>
                     <td className="text-sm text-slate-600">{p.city}, {p.country}</td>

@@ -214,19 +214,28 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   if (!user) return null;
   const items = navForRole(user.role);
   return (
-    <div className="flex h-full flex-col bg-navy-900 text-white">
-      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-500 font-display text-xl font-bold text-navy-950">M</div>
-        <div className="min-w-0">
-          <p className="font-display text-lg font-semibold leading-tight tracking-wide">Marriott</p>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-gold-300">Lost &amp; Found AI</p>
+    <div className="relative flex h-full flex-col overflow-hidden bg-navy-950 text-white">
+      <div className="relative overflow-hidden px-5 pb-6 pt-6">
+        <img src="/images/hero-hotel-night.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-40" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-950/50 via-navy-950/80 to-navy-950" />
+        <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-gold-500/25 blur-2xl" />
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 font-display text-2xl font-bold text-navy-950 shadow-lg shadow-gold-500/30">M</div>
+          <div className="min-w-0">
+            <p className="font-display text-xl font-semibold leading-tight tracking-wide">Marriott</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gold-300">Lost &amp; Found AI</p>
+          </div>
         </div>
       </div>
-      <div className="mx-5 mb-4 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
-        <p className="text-[10px] uppercase tracking-wider text-navy-200">Signed in as</p>
-        <p className="truncate text-sm font-medium text-white">{user.full_name}</p>
-        <p className="truncate text-xs text-gold-300">{ROLE_LABELS[user.role]}{user.property_code ? ` · ${user.property_code}` : ''}</p>
+      <div className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-2.5 backdrop-blur">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy-600 to-navy-800 text-[11px] font-semibold text-gold-300 ring-1 ring-white/10">{initials(user.full_name)}</div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-white">{user.full_name}</p>
+          <p className="truncate text-[11px] text-gold-300">{ROLE_LABELS[user.role]}{user.property_code ? ` · ${user.property_code}` : ''}</p>
+          {user.property_name && <p className="truncate text-[10px] text-navy-200">{user.property_name}</p>}
+        </div>
       </div>
+      <div className="mx-4 mb-3 h-px bg-gradient-to-r from-transparent via-gold-500/40 to-transparent" />
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Main navigation">
         {items.map((item) => (
           <NavLink
@@ -236,18 +245,19 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
+                'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
                 isActive && !item.to.includes('?')
-                  ? 'bg-white/10 text-white shadow-inner ring-1 ring-white/10'
-                  : 'text-navy-100 hover:bg-white/5 hover:text-white',
+                  ? 'bg-gradient-to-r from-white/15 to-white/[0.04] text-white shadow-inner ring-1 ring-white/10'
+                  : 'text-navy-100 hover:translate-x-0.5 hover:bg-white/5 hover:text-white',
                 isActive && item.to.includes('?') && 'bg-white/10 text-white',
               )
             }
           >
             {({ isActive }) => (
               <>
-                <span className={cn(isActive ? 'text-gold-400' : 'text-navy-200')}>{item.icon}</span>
+                <span className={cn('transition', isActive ? 'text-gold-400' : 'text-navy-200 group-hover:text-gold-300')}>{item.icon}</span>
                 {item.label}
+                {isActive && !item.to.includes('?') && <span className="absolute right-2 h-1.5 w-1.5 rounded-full bg-gold-400" />}
               </>
             )}
           </NavLink>
@@ -279,7 +289,7 @@ export default function AppLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="page-aurora min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
         <SidebarContent />
       </aside>
@@ -297,16 +307,16 @@ export default function AppLayout() {
       )}
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/80 px-4 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-navy-800 hover:bg-navy-50 lg:hidden" aria-label="Buka menu navigasi">
+            <button onClick={() => setMobileOpen(true)} className="rounded-xl p-2 text-navy-800 hover:bg-navy-50 lg:hidden" aria-label="Buka menu navigasi">
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 text-sm text-slate-500">
-              <FileText className="hidden h-4 w-4 sm:block" />
+              <span className="hidden h-8 w-8 items-center justify-center rounded-xl bg-navy-900 text-gold-300 sm:flex"><FileText className="h-4 w-4" /></span>
               <span className="hidden sm:inline">Lost &amp; Found Management</span>
               <span className="hidden text-slate-300 sm:inline">/</span>
-              <span className="font-medium text-navy-900">{ROLE_LABELS[user?.role ?? 'guest']} Portal</span>
+              <span className="font-semibold text-navy-900">{ROLE_LABELS[user?.role ?? 'guest']} Portal</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">

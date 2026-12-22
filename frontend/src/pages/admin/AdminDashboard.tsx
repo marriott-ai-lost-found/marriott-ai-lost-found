@@ -5,7 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import type { Claim, MatchResult } from '../../types';
 import { formatDate, formatPercent, matchLevelTone, MATCH_LEVEL_LABELS, timeAgo } from '../../lib/format';
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard } from '../../components/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, StatCard } from '../../components/ui';
+import HeroBanner, { HeroChip } from '../../components/HeroBanner';
+import { propertyImagePath } from '../../components/PropertyImage';
 
 interface AdminDash {
   stats: { lost_reports: number; found_items: number; pending_matches: number; pending_claims: number; active_returns: number; approved_claims: number };
@@ -42,17 +44,23 @@ export default function AdminDashboard() {
   const s = data.stats;
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        image={propertyImagePath(user?.property_code)}
+        eyebrow={`Lost & Found Admin · ${user?.property_name ?? 'Properti Anda'}`}
         title="Property operations"
-        subtitle={`${user?.property_name ?? 'Properti Anda'} · Tinjau kandidat AI, verifikasi klaim, dan kelola pengembalian barang.`}
+        subtitle="Tinjau kandidat AI matching, verifikasi klaim tamu dengan teliti, dan kelola pengembalian barang hingga tuntas."
         actions={
           <>
-            <Link to="/admin/matches"><Button variant="outline" icon={<Sparkles className="h-4 w-4" />}>AI matches</Button></Link>
+            <Link to="/admin/matches"><Button variant="outline" className="border-white/25 bg-white/10 text-white hover:border-gold-300 hover:bg-white/20 hover:text-white" icon={<Sparkles className="h-4 w-4" />}>AI matches</Button></Link>
             <Link to="/admin/claims"><Button variant="gold" icon={<ClipboardCheck className="h-4 w-4" />}>Review claims</Button></Link>
           </>
         }
-      />
+      >
+        <HeroChip label="Pending matches" value={s.pending_matches} icon={<Sparkles className="h-5 w-5" />} />
+        <HeroChip label="Pending claims" value={s.pending_claims} icon={<Clock className="h-5 w-5" />} />
+        <HeroChip label="Active returns" value={s.active_returns} icon={<Package className="h-5 w-5" />} />
+      </HeroBanner>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-6">
         <StatCard label="Lost reports" value={s.lost_reports} icon={<ClipboardList className="h-5 w-5" />} hint="Properti Anda" />
@@ -63,7 +71,7 @@ export default function AdminDashboard() {
         <StatCard label="Approved claims" value={s.approved_claims} icon={<CheckCircle2 className="h-5 w-5" />} tone="green" hint="Sepanjang waktu" />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader
             title="AI matches awaiting review"

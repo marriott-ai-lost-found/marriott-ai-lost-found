@@ -6,6 +6,15 @@ Aplikasi web enterprise untuk mengelola barang hilang & ditemukan lintas propert
 
 ---
 
+## 0. Tampilan & Alur Pengguna
+
+- **Landing page publik** (`/`) dengan hero foto resort, preview kartu AI match ilustratif, fitur bergambar, alur 5 langkah, dan showcase 6 properti (foto Bali, Jakarta, Singapore, Tokyo, Sydney, London).
+- **Auth berfoto**: latar hotel/resort dengan overlay navy sinematik, kartu kaca (glassmorphism), dan **quick demo login** satu klik untuk Global Manager / Property Admin / Housekeeping / Guest.
+- **Dashboard tiap role** memakai hero banner berfoto + chip statistik kaca, kartu statistik bergradien, thumbnail foto properti, dan animasi halus (ken-burns, float, fade-up).
+- **Wizard lapor barang hilang 3 langkah** (Item details → Where & when → Photo & contact) dengan indikator progres, validasi per langkah, live summary, dan penjelasan pipeline AI. Klik "Continue" tidak lagi memicu submit dini (bug tombol berganti fungsi di posisi yang sama sudah diperbaiki).
+- **Kartu AI match** menampilkan foto barang temuan (guest hanya melihat foto kandidat match laporannya), ring skor gabungan, bar skor visual/teks, dan aksi klaim/review.
+- Aset foto: `frontend/public/images/` (Unsplash, untuk demo akademik) — dapat diunduh ulang dengan `python frontend/scripts/fetch_images.py`. Jika gambar tidak tersedia, komponen jatuh ke gradien navy–gold.
+
 ## 1. Fitur Utama
 
 | Role | Fitur |

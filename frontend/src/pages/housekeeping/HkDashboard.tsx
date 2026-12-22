@@ -5,7 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import type { FoundItem } from '../../types';
 import { FOUND_STATUS_LABELS, formatDate, foundStatusTone } from '../../lib/format';
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard } from '../../components/ui';
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, LoadingBlock, StatCard } from '../../components/ui';
+import HeroBanner, { HeroChip } from '../../components/HeroBanner';
+import { propertyImagePath } from '../../components/PropertyImage';
 
 interface HkDash {
   stats: { found_items: number; stored_items: number; returned_items: number; this_month: number };
@@ -40,16 +42,22 @@ export default function HkDashboard() {
   const s = data.stats;
 
   return (
-    <div className="animate-fade-in">
-      <PageHeader
+    <div className="animate-fade-in space-y-6">
+      <HeroBanner
+        image={propertyImagePath(user?.property_code)}
+        eyebrow={`Housekeeping · ${user?.property_name ?? 'Properti Anda'}`}
         title="Housekeeping workspace"
-        subtitle={`${user?.property_name ?? 'Properti Anda'} · Catat barang temuan dan kelola lokasi penyimpanannya.`}
+        subtitle="Catat barang temuan dengan foto dan deskripsi yang baik, lalu kelola lokasi penyimpanannya agar mudah dikembalikan kepada tamu."
         actions={
           <Link to="/hk/found?new=1">
             <Button variant="gold" icon={<PackagePlus className="h-4 w-4" />}>Record found item</Button>
           </Link>
         }
-      />
+      >
+        <HeroChip label="Found items" value={s.found_items} icon={<PackageSearch className="h-5 w-5" />} />
+        <HeroChip label="Stored" value={s.stored_items} icon={<Archive className="h-5 w-5" />} />
+        <HeroChip label="Returned" value={s.returned_items} icon={<CheckCircle2 className="h-5 w-5" />} />
+      </HeroBanner>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Found items" value={s.found_items} icon={<PackageSearch className="h-5 w-5" />} hint="Total di properti Anda" />
         <StatCard label="Stored" value={s.stored_items} icon={<Archive className="h-5 w-5" />} tone="gold" hint="Tersimpan & belum diklaim" />
@@ -57,7 +65,7 @@ export default function HkDashboard() {
         <StatCard label="This month" value={s.this_month} icon={<Sparkles className="h-5 w-5" />} tone="amber" hint="Barang ditemukan bulan ini" />
       </div>
 
-      <Card className="mt-6">
+      <Card>
         <CardHeader
           title="Recently recorded items"
           subtitle="5 barang temuan terbaru di properti Anda"

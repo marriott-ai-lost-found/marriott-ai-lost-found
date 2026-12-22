@@ -86,6 +86,11 @@ Semua test memakai browser Chrome nyata dan `trackErrors` yang menggagalkan test
 - `GET /api/dashboard` (guest) ±7–8 detik; `GET /api/lost-reports` ±5 detik; `GET /api/claims` ±6 detik; `GET /api/me` ±2,5 detik pada kondisi uji ini — **belum memenuhi target NFR-02 (≤3 detik)** karena latensi jaringan/region dan dapat diperbaiki dengan men-deploy backend di region yang sama dengan database serta menggabungkan query.
 - AI matching end-to-end lewat backend: 12–19 detik saat pertama kali menjalankan laporan baru (termasuk embedding gambar CLIP pada CPU + beberapa round-trip DB), selaras dengan batas PRD ≤15 detik pada kondisi uji tertentu dan dapat turun dengan cache/gambar yang sudah ter-embed.
 
+## 6b. Pengujian Ulang Setelah Redesign UI/UX
+Setelah elevate desain (landing berfoto, auth glass + quick demo login, hero dashboard, wizard lapor 3 langkah, kartu match dengan ring skor, thumbnail properti) seluruh suite Playwright dijalankan ulang: **20 passed**. Dua bug alur ditemukan & diperbaiki saat redesign:
+- Tombol "Continue" pada wizard berada di posisi DOM yang sama dengan tombol submit langkah 3 sehingga klik Continue dapat langsung men-submit form; diperbaiki dengan `type="button"` eksplisit + guard `submitting`.
+- Test selector statistik & audit log disesuaikan dengan desain baru dan data yang makin banyak (pencarian audit log sebelum assertion).
+
 ## 7. Cara Menjalankan Ulang Pengujian
 ```powershell
 python -m pytest tests/backend tests/security -q

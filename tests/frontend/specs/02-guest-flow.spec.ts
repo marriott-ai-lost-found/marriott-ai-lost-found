@@ -11,8 +11,8 @@ test.describe.serial('Guest lost & found flow', () => {
     await page.getByRole('link', { name: 'Report Lost Item' }).click();
     await expect(page).toHaveURL(/\/guest\/new$/);
 
-    // validasi sisi klien
-    await page.getByRole('button', { name: /Submit report & run AI matching/i }).click();
+    // Wizard langkah 1 — validasi sisi klien saat klik Continue dengan form kosong
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByText('Nama barang minimal 2 karakter')).toBeVisible();
     await expect(page.getByText('Deskripsi minimal 10 karakter agar AI dapat mencocokkan dengan baik')).toBeVisible();
 
@@ -21,16 +21,26 @@ test.describe.serial('Guest lost & found flow', () => {
     await page.locator('#color').fill('Black');
     await page.locator('#brand').fill('Sony');
     await page.locator('#description').fill('Kamera mirrorless hitam dengan lensa kit, ada tas kamera hitam dan pengisi daya di dalamnya.');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+    // Langkah 2 — lokasi & tanggal
+    await expect(page.locator('#lost_date')).toBeVisible();
     const today = new Date().toISOString().slice(0, 10);
     await page.locator('#lost_date').fill(today);
     await page.locator('#property_id').selectOption({ label: 'Bali Nusa Dua Resort & Spa — Bali, Indonesia' });
     await page.locator('#lost_location').fill('Pool Deck');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+    // Langkah 3 — foto & kontak, lalu submit
+    await expect(page.getByText('Photo of the item').first()).toBeVisible();
     await page.locator('#contact_phone').fill('+62 812 1000 1001');
     await page.locator('input[type=file]').setInputFiles(asset('camera_lost.jpg'));
     await expect(page.getByAltText('Pratinjau gambar')).toBeVisible();
     await shot(page, '03-new-report-form');
 
-    await page.getByRole('button', { name: /Submit report & run AI matching/i }).click();
+    // Klik via DOM: tombol langsung berubah label ("Mengunggah laporan...") dan halaman berpindah
+    // setelah submit, sehingga pengecekan actionability Playwright bisa kehilangan elemen.
+    await page.getByRole('button', { name: /Submit report & run AI matching/i }).evaluate((el) => (el as HTMLButtonElement).click());
     // redirect ke detail laporan setelah laporan + AI matching selesai
     await page.waitForURL(/\/guest\/reports\/[0-9a-f-]{36}$/, { timeout: 170_000 });
     await expect(page.getByRole('heading', { name: reportName })).toBeVisible();
