@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, BellRing, Camera, CheckCircle2, ClipboardCheck, Globe2, MapPin, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react';
+import { ArrowRight, BellRing, CheckCircle2, ClipboardCheck, Globe2, MapPin, ScanSearch, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { homeForRole, FullScreenLoader } from '../components/ProtectedRoute';
 import PropertyImage from '../components/PropertyImage';
@@ -51,8 +51,8 @@ export default function Landing() {
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:pb-20">
-          <div className="animate-fade-up">
+        <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12 lg:pb-24">
+          <div className="max-w-3xl animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-100 backdrop-blur">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-70" /><span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" /></span>
               AI Matching Engine · Online
@@ -75,44 +75,6 @@ export default function Landing() {
               {['CLIP photo matching', 'Multilingual description', 'Cross-property', 'Human-verified claim'].map((t) => (
                 <span key={t} className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-gold-400" /> {t}</span>
               ))}
-            </div>
-          </div>
-
-          {/* Contoh kartu hasil AI (ilustratif) dengan orbit futuristik */}
-          <div className="relative hidden lg:block">
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-300/20" />
-            <div className="orbit-ring left-1/2 top-1/2 h-[470px] w-[470px] -translate-x-1/2 -translate-y-1/2" />
-            <div className="orbit-ring reverse left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2" />
-            <div className="glass-card holo-frame sweep-host relative ml-auto w-[370px] overflow-hidden p-5 text-navy-900 shadow-[0_30px_80px_-30px_rgba(56,189,248,0.55)] animate-float-slow">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-700">Illustrative AI match</p>
-                  <p className="mt-0.5 text-sm font-semibold text-navy-900">Backpack · Bali → Jakarta</p>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">Medium match</span>
-              </div>
-              <div className="mt-4 flex gap-3">
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-navy-100">
-                  <img src="/images/hero-suite.jpg" alt="" loading="lazy" className="h-full w-full object-cover" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
-                </div>
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  {[
-                    ['Visual similarity (CLIP)', 72, 'bg-navy-800'],
-                    ['Text similarity (multilingual)', 88, 'bg-gold-500'],
-                    ['Combined score', 78, 'bg-emerald-500'],
-                  ].map(([label, val, bar]) => (
-                    <div key={label as string}>
-                      <div className="flex justify-between text-[11px] text-slate-500"><span>{label}</span><span className="font-semibold text-navy-900">{val}%</span></div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${bar as string}`} style={{ width: `${val}%` }} /></div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <p className="mt-4 rounded-xl bg-navy-50 px-3 py-2 text-[11px] leading-relaxed text-navy-700">AI hanya merekomendasikan kandidat — petugas hotel memverifikasi kepemilikan sebelum klaim disetujui.</p>
-            </div>
-            <div className="glass absolute -bottom-5 left-2 flex items-center gap-2.5 rounded-2xl px-4 py-3 text-white animate-float">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold-500 text-navy-950"><Camera className="h-4 w-4" /></span>
-              <span><span className="block text-xs font-semibold">Foto + deskripsi</span><span className="block text-[10px] text-navy-100">Satu skor gabungan</span></span>
             </div>
           </div>
         </div>
